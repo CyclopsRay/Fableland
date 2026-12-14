@@ -9,52 +9,65 @@ using Fableland.UI;
 namespace Fableland.Shelter;
 
 /// <summary>
-/// The campfire's window (NODES.gdd §5.5; the owner, 2026-12-14: "when you use the campfire you
+/// The campfire's window (NODES.gdd §5.5). The owner, 2026-12-14: "when you use the campfire you
 /// automatically gain 3 fire spirits, and in the open window you need to allocate them to the team. It
-/// must be allocated right now or those spirits will be gone"). The spirits are above, in the player's
-/// hand; the active team is listed below, each fighter with its face, its HP and a bar. <b>Give a
-/// spirit</b> on a fighter's card hands it one; <b>Take back</b> returns one to the hand, until the
-/// window is done with. Each card shows what its spirits will do before they do it: the HP healed and,
-/// where they heal past full, the max HP that becomes of it.
+/// must be allocated right now or those spirits will be gone" — and, on seeing the first window: "we can
+/// further simplify the window, each protagonist is a button and when the cursor move over it and click,
+/// the spirit is used up. You wouldn't think that the player needs to overthink in healing which
+/// protagonist and even regret, right?"
 ///
-/// Nothing is given until <b>Done</b>: the window then hands the split to whoever opened it (the
-/// shelter's screen gives the spirits, spends the Blessing and ends the day). With spirits still in
-/// hand, Done first says that they will be gone, and asks; only "Let them go" closes the window then.
-/// There is no other way out of it: the fire has been used.
+/// So: the spirits stand above; under them <b>each fighter of the active team is one button</b> — its face,
+/// its name, its HP and a bar. The cursor over a fighter lights it; a click gives it one spirit, there and
+/// then: the spirit is spent, the fighter's HP rises on its card, and that cannot be taken back. There is
+/// no Give, no Take back, no Done and nothing to confirm. What the next spirit would do to a fighter is on
+/// its card without reading (a pale stretch of its bar: the healing, and past the bar's end the max HP it
+/// would add) and in one light line under it. When the last spirit is given the window closes by itself.
+/// Leaving sooner is one small button that says its price on its face — "Leave the fire: 2 spirits will be
+/// gone" — and asks nothing more. What the window is for is its question mark's to say
+/// (<see cref="HelpMark"/>): there is no paragraph.
 ///
-/// Every number is the story's (<see cref="RunState.BlessingRules"/>), and every amount on a card is
-/// <see cref="RunState.FireSpiritOutcome"/>, so the window cannot promise what the run does not do.
-/// Buttons are named (<c>Give{slot}</c>, <c>TakeBack{slot}</c>, <c>Done</c>, <c>Stay</c>, <c>LetGo</c>)
-/// so a check can press them. TODO(art): the spirit, the cards.
+/// A click is final in the window at once; the run's own record is written when the window closes, by
+/// whoever opened it (<c>ShelterController</c>: the spirits, the Blessing spent and the day ended in one
+/// breath at a hub; at an Eidolon Shelter after the crossing's save, which must hold neither the healing
+/// nor a Blessing unspent beside it). Nothing is saved while the window is open: a game closed there wakes
+/// before the fire was used. Every number is the story's (<see cref="RunState.BlessingRules"/>), and every
+/// amount on a card is <see cref="RunState.FireSpiritOutcome"/>, so the window cannot show what the run
+/// does not do. Buttons are named (<c>Fighter{slot}</c>, <c>Leave</c>, and the title's <c>Help</c>) so a
+/// check can press them. TODO(art): the spirit, the cards.
 /// </summary>
 public partial class FireSpiritPanel : PanelContainer
 {
+    /// <summary>How long the window stays once its last spirit is given: long enough to see it land.</summary>
+    private const float CloseAfterSeconds = 0.7f;
+
+    /// <summary>A fighter's button shows a small spirit for each it has taken, up to this many; past it,
+    /// one spirit and their number ("×5"): a story may give six, and all six may go to one fighter.</summary>
+    private const int MarksOnAButton = 3;
+
     private ShelterVisit _visit;
     private Action<IReadOnlyDictionary<string, int>> _onDone;
     private string[] _team = Array.Empty<string>();
     private int[] _given = Array.Empty<int>();
 
-    private HBoxContainer _hand;
-    private Label _handLine, _lead, _news, _warning;
-    private HBoxContainer _cards, _askRow;
-    private Button _done;
+    private HBoxContainer _hand, _cards;
+    private Button _leave;
+    private HelpMark _help;
     private readonly List<Card> _cardViews = new();
 
-    /// <summary>One fighter's card: what must change when a spirit comes or goes.</summary>
+    /// <summary>One fighter's button: what must change when a spirit lands on it.</summary>
     private sealed class Card
     {
-        public PanelContainer Frame;
+        public Button Button;
         public TextureRect Face;
-        public Label Hp, Result;
+        public Label Hp, Next, Count;
         public SpiritHpBar Bar;
         public HBoxContainer Spirits;
-        public Button Give, TakeBack;
     }
 
     /// <summary>How many spirits the fire gave.</summary>
     public int Spirits { get; private set; }
 
-    /// <summary>How many are still in the player's hand.</summary>
+    /// <summary>How many are still to give.</summary>
     public int InHand
     {
         get
@@ -68,30 +81,34 @@ public partial class FireSpiritPanel : PanelContainer
     /// <summary>The team the spirits may go to, in its order.</summary>
     public IReadOnlyList<string> Team => _team;
 
-    /// <summary>How many spirits a team slot has been given so far.</summary>
+    /// <summary>How many spirits a team slot has been given.</summary>
     public int GivenTo(int slot) => slot >= 0 && slot < _given.Length ? _given[slot] : 0;
 
-    /// <summary>True while the window is saying that the spirits in hand will be gone, and asking.</summary>
-    public bool AskingToLeave => _askRow?.Visible ?? false;
+    /// <summary>True from the last spirit's landing until the window closes by itself.</summary>
+    public bool Closing { get; private set; }
 
-    /// <summary>True once the window has handed its split over: it does nothing more.</summary>
+    /// <summary>True once the window has handed over how its spirits went: it does nothing more.</summary>
     public bool Finished { get; private set; }
 
-    public string LeadText => _lead?.Text ?? "";
-    public string NewsText => _news?.Text ?? "";
-    public string WarningText => _warning?.Text ?? "";
-    public string HandText => _handLine?.Text ?? "";
+    /// <summary>What the Leave button says: its price (read-only, for checks). "" once there is nothing to leave.</summary>
+    public string LeaveText => _leave is { Visible: true } ? _leave.Text : "";
 
-    /// <summary>What a slot's card says its spirits will do (read-only, for checks).</summary>
-    public string ResultShown(int slot) => slot >= 0 && slot < _cardViews.Count ? _cardViews[slot].Result.Text : "";
+    /// <summary>What a slot's card says of its fighter's HP, and of what the next spirit would do to it.</summary>
     public string HpShown(int slot) => slot >= 0 && slot < _cardViews.Count ? _cardViews[slot].Hp.Text : "";
+    public string NextShown(int slot) => slot >= 0 && slot < _cardViews.Count ? _cardViews[slot].Next.Text : "";
 
-    /// <summary>The row the spirits in hand stand in, and the row of the team's cards under it.</summary>
+    /// <summary>A fighter's button, or null.</summary>
+    public Button FighterButton(int slot) => slot >= 0 && slot < _cardViews.Count ? _cardViews[slot].Button : null;
+
+    /// <summary>The row the spirits stand in, and the row of the team's buttons under it.</summary>
     public Control HandRow => _hand;
     public Control TeamRow => _cards;
 
+    /// <summary>The window's question mark: what the fire gives and what a spirit does.</summary>
+    public HelpMark Help => _help;
+
     /// <summary>The window for this visit, ready for <c>ShelterController.ShowPanel</c>.
-    /// <paramref name="onDone"/> gets the split (fighter id → spirits), once.</summary>
+    /// <paramref name="onDone"/> gets how the spirits went (fighter id → spirits), once, when it closes.</summary>
     public static FireSpiritPanel Create(ShelterVisit visit, Action<IReadOnlyDictionary<string, int>> onDone)
     {
         var panel = new FireSpiritPanel { Name = "FireSpiritPanel", _visit = visit, _onDone = onDone };
@@ -110,77 +127,61 @@ public partial class FireSpiritPanel : PanelContainer
         _given = new int[_team.Length];
 
         ShelterPanels.Frame(this, 760f);
-        // The room's prompt is put away while a station's own screen is up, so this one may start where
-        // the prompt stood: it is the tallest of them.
-        OffsetTop = 92f;
+        // The room's prompt is put away while a station's own screen is up: this one may start where it stood.
+        OffsetTop = 104f;
         var layout = new VBoxContainer();
-        layout.AddThemeConstantOverride("separation", 9);
+        layout.AddThemeConstantOverride("separation", 10);
         AddChild(layout);
-        layout.AddChild(ShelterPanels.Title("FIRE SPIRITS"));
-        _lead = ShelterPanels.Line(LeadLine(rules));
-        layout.AddChild(_lead);
 
-        // The spirits in hand.
-        var handRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        handRow.AddThemeConstantOverride("separation", 14);
-        _hand = new HBoxContainer { Name = "Hand", Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(0f, 64f) };
+        // The title and its question mark, and nothing else said.
+        HBoxContainer title = ShelterPanels.TitleRow("FIRE SPIRITS", Explanation(rules));
+        _help = ShelterPanels.HelpOf(title);
+        layout.AddChild(title);
+
+        // The spirits still to give, standing in a row: the row is the count.
+        _hand = new HBoxContainer { Name = "Hand", Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(0f, 64f), MouseFilter = MouseFilterEnum.Ignore };
         _hand.AddThemeConstantOverride("separation", 6);
         for (int i = 0; i < Spirits; i++)
             _hand.AddChild(new FireSpiritIcon { Name = $"Spirit{i}", CustomMinimumSize = new Vector2(52f, 64f), Phase = i * 1.7f });
-        handRow.AddChild(_hand);
-        _handLine = ShelterPanels.Line("", 16);
-        _handLine.AutowrapMode = TextServer.AutowrapMode.Off;
-        _handLine.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        _handLine.AddThemeColorOverride("font_color", new Color(1f, 0.84f, 0.50f));
-        handRow.AddChild(_handLine);
-        layout.AddChild(handRow);
+        layout.AddChild(_hand);
 
-        // The team, listed below.
+        // The team, listed below: each fighter is a button.
         _cards = new HBoxContainer { Name = "Team", Alignment = BoxContainer.AlignmentMode.Center };
         _cards.AddThemeConstantOverride("separation", 14);
         for (int slot = 0; slot < _team.Length; slot++) _cards.AddChild(BuildCard(slot));
         layout.AddChild(_cards);
         if (_team.Length == 0) layout.AddChild(ShelterPanels.Line("There is no team to give them to."));
 
-        _news = ShelterPanels.Line("");
-        _news.AddThemeColorOverride("font_color", new Color(0.95f, 0.85f, 0.55f));
-        layout.AddChild(_news);
-
-        // Leaving with spirits in hand: the window says so first.
-        _warning = ShelterPanels.Line("", 16);
-        _warning.AddThemeColorOverride("font_color", new Color(1f, 0.62f, 0.42f));
-        _warning.Visible = false;
-        layout.AddChild(_warning);
-        _askRow = new HBoxContainer { Name = "Ask", Alignment = BoxContainer.AlignmentMode.Center, Visible = false };
-        _askRow.AddThemeConstantOverride("separation", 12);
-        Button stay = ShelterPanels.Button("Stay", "Stay by the fire");
-        stay.CustomMinimumSize = new Vector2(200f, 34f);
-        stay.Pressed += Stay;
-        Button letGo = ShelterPanels.Button("LetGo", "Let them go");
-        letGo.CustomMinimumSize = new Vector2(200f, 34f);
-        letGo.Pressed += LetGo;
-        _askRow.AddChild(stay);
-        _askRow.AddChild(letGo);
-        layout.AddChild(_askRow);
-
-        _done = ShelterPanels.Button("Done", "Done");
-        _done.CustomMinimumSize = new Vector2(0f, 34f);
-        _done.Pressed += PressDone;
-        layout.AddChild(_done);
+        // The way out before the last spirit is given: small, to one side, its price on its face.
+        var foot = new HBoxContainer { Name = "Foot", Alignment = BoxContainer.AlignmentMode.End };
+        _leave = ShelterPanels.Outlined(ShelterPanels.Button("Leave", ""));
+        _leave.CustomMinimumSize = new Vector2(0f, 30f);
+        _leave.AddThemeFontSizeOverride("font_size", 14);
+        _leave.AddThemeColorOverride("font_color", new Color(0.72f, 0.74f, 0.84f));
+        _leave.Pressed += Leave;
+        foot.AddChild(_leave);
+        layout.AddChild(foot);
         ShowAll();
     }
 
-    /// <summary>What the fire gives, in a player's words, from the story's numbers.</summary>
-    public static string LeadLine(BlessingNumbers rules)
+    /// <summary>What the window's question mark says, from the story's numbers.</summary>
+    public static string Explanation(BlessingNumbers rules)
     {
-        string spirits = rules.FireSpirits == 1 ? "one fire spirit" : $"{Count(rules.FireSpirits)} fire spirits";
+        bool one = rules.FireSpirits == 1;
+        string spirits = one ? "one fire spirit" : $"{Count(rules.FireSpirits)} fire spirits";
+        string give = one ? "Click a fighter to give it the spirit: it heals" : "Click a fighter to give it one: a spirit heals";
         string past = rules.FireSpiritExcessPerMaxHp > 0f
             ? $" Healing past full is not lost: {Fraction(rules.FireSpiritExcessPerMaxHp)} of it becomes max HP, for the rest of the run."
             : "";
-        string give = rules.FireSpirits == 1 ? "Give it to a fighter of your team: it heals" : "Give each to a fighter of your team: a spirit heals";
-        return $"The fire gives you {spirits}. {give} {ShelterStations.Percent(rules.FireSpiritHealShare)} of that fighter's own max HP.{past} "
-               + "A spirit you do not give now is gone when you leave the fire.";
+        return $"The fire gives you {spirits}. {give} {ShelterStations.Percent(rules.FireSpiritHealShare)} of that fighter's own max HP, at once.{past} "
+               + "A spirit you do not give is gone when you leave the fire.";
     }
+
+    /// <summary>What the Leave button says with that many spirits still to give: what leaving costs.</summary>
+    public static string LeaveLine(int inHand) =>
+        inHand <= 0 ? "Leave the fire"
+        : inHand == 1 ? "Leave the fire: 1 spirit will be gone"
+        : $"Leave the fire: {inHand.ToString(CultureInfo.InvariantCulture)} spirits will be gone";
 
     private static string Count(int n) => n switch
     {
@@ -198,24 +199,45 @@ public partial class FireSpiritPanel : PanelContainer
     {
         string id = _team[slot];
         var card = new Card();
-        // Three cards fill the window; a bigger team (a wonder item may field one, NODES §3.1) gets narrower ones.
+        // Three buttons fill the window; a bigger team (a wonder item may field one, NODES §3.1) gets narrower ones.
         float width = _team.Length <= 3 ? 216f : Mathf.Max(150f, (716f - 14f * (_team.Length - 1)) / _team.Length);
-        card.Frame = new PanelContainer { Name = $"Card{slot}", CustomMinimumSize = new Vector2(width, 0f) };
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 6);
-        card.Frame.AddChild(column);
+        card.Button = new Button
+        {
+            Name = $"Fighter{slot}",
+            CustomMinimumSize = new Vector2(width, 152f),
+            FocusMode = FocusModeEnum.None,
+            MouseDefaultCursorShape = CursorShape.PointingHand,
+        };
+        card.Button.AddThemeStyleboxOverride("normal", CardStyle(new Color(0.10f, 0.11f, 0.17f), new Color(0.36f, 0.38f, 0.50f), 2));
+        card.Button.AddThemeStyleboxOverride("hover", CardStyle(new Color(0.22f, 0.16f, 0.10f), new Color(1f, 0.80f, 0.42f), 3));
+        card.Button.AddThemeStyleboxOverride("pressed", CardStyle(new Color(0.30f, 0.20f, 0.10f), new Color(1f, 0.90f, 0.60f), 3));
+        card.Button.AddThemeStyleboxOverride("disabled", CardStyle(new Color(0.10f, 0.11f, 0.17f), new Color(0.30f, 0.31f, 0.40f), 2));
+        card.Button.Pressed += () => Give(slot);
+        // Under the cursor a fighter's bar shows brighter what the click will do.
+        card.Button.MouseEntered += () => card.Bar.Lit = !card.Button.Disabled;
+        card.Button.MouseExited += () => card.Bar.Lit = false;
 
-        var head = new HBoxContainer();
+        // What the button shows lies on it and takes no mouse: the button is the one thing to point at.
+        var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        foreach (string side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" }) margin.AddThemeConstantOverride(side, 12);
+        card.Button.AddChild(margin);
+        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+        column.AddThemeConstantOverride("separation", 6);
+        margin.AddChild(column);
+
+        var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         head.AddThemeConstantOverride("separation", 10);
         card.Face = new TextureRect
         {
             CustomMinimumSize = new Vector2(56f, 56f),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
         };
         Mugshots.Smooth(card.Face);     // a face is painted at 256 px
         head.AddChild(card.Face);
-        var words = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
+        var words = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         words.AddThemeConstantOverride("separation", 0);
         Label name = ShelterPanels.Line(id, 16);
         name.AutowrapMode = TextServer.AutowrapMode.Off;
@@ -230,132 +252,89 @@ public partial class FireSpiritPanel : PanelContainer
         card.Bar = new SpiritHpBar { Name = "Bar", CustomMinimumSize = new Vector2(0f, 14f) };
         column.AddChild(card.Bar);
 
-        card.Spirits = new HBoxContainer { Name = "Given", Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(0f, 34f) };
-        card.Spirits.AddThemeConstantOverride("separation", 2);
-        column.AddChild(card.Spirits);
+        // The spirits it has taken, and beside them, lightly, what the next would do.
+        var foot = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(0f, 34f) };
+        foot.AddThemeConstantOverride("separation", 4);
+        card.Spirits = new HBoxContainer { Name = "Given", MouseFilter = MouseFilterEnum.Ignore };
+        card.Spirits.AddThemeConstantOverride("separation", 0);
+        foot.AddChild(card.Spirits);
+        card.Count = ShelterPanels.Line("", 14);
+        card.Count.Name = "Count";
+        card.Count.AutowrapMode = TextServer.AutowrapMode.Off;
+        card.Count.VerticalAlignment = VerticalAlignment.Center;
+        card.Count.AddThemeColorOverride("font_color", new Color(1f, 0.86f, 0.50f));
+        card.Count.Visible = false;
+        foot.AddChild(card.Count);
+        card.Next = ShelterPanels.Line("", 13);
+        card.Next.Name = "Next";
+        card.Next.AutowrapMode = TextServer.AutowrapMode.Off;
+        card.Next.ClipText = true;      // the line gives way before anything leaves the button
+        card.Next.HorizontalAlignment = HorizontalAlignment.Right;
+        card.Next.VerticalAlignment = VerticalAlignment.Center;
+        card.Next.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        card.Next.AddThemeColorOverride("font_color", new Color(0.66f, 0.69f, 0.80f));
+        foot.AddChild(card.Next);
+        column.AddChild(foot);
 
-        card.Result = ShelterPanels.Line("", 13);
-        card.Result.HorizontalAlignment = HorizontalAlignment.Center;
-        card.Result.CustomMinimumSize = new Vector2(0f, 20f);
-        column.AddChild(card.Result);
-
-        var buttons = new HBoxContainer();
-        buttons.AddThemeConstantOverride("separation", 6);
-        card.TakeBack = ShelterPanels.Button($"TakeBack{slot}", "Take back");
-        card.TakeBack.CustomMinimumSize = new Vector2(84f, 32f);
-        card.TakeBack.Pressed += () => TakeBack(slot);
-        card.Give = ShelterPanels.Button($"Give{slot}", "Give a spirit");
-        card.Give.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        card.Give.CustomMinimumSize = new Vector2(0f, 32f);
-        card.Give.AddThemeStyleboxOverride("normal", ButtonStyle(new Color(0.30f, 0.19f, 0.09f), new Color(1f, 0.74f, 0.36f)));
-        card.Give.AddThemeStyleboxOverride("hover", ButtonStyle(new Color(0.42f, 0.26f, 0.11f), new Color(1f, 0.86f, 0.50f)));
-        card.Give.AddThemeStyleboxOverride("pressed", ButtonStyle(new Color(0.22f, 0.14f, 0.07f), new Color(1f, 0.74f, 0.36f)));
-        card.Give.AddThemeStyleboxOverride("disabled", ButtonStyle(new Color(0.12f, 0.12f, 0.16f), new Color(0.30f, 0.31f, 0.40f)));
-        card.Give.Pressed += () => Give(slot);
-        buttons.AddChild(card.TakeBack);
-        buttons.AddChild(card.Give);
-        column.AddChild(buttons);
         _cardViews.Add(card);
-        return card.Frame;
+        return card.Button;
     }
 
-    /// <summary>What the spirits a slot has been given will do to its fighter. Changes nothing.</summary>
-    public FireSpiritOutcome Preview(int slot)
+    /// <summary>What the spirits a slot has been given do to its fighter (<paramref name="more"/>: and that
+    /// many besides). Changes nothing.</summary>
+    public FireSpiritOutcome Outcome(int slot, int more = 0)
     {
         RunState run = Run;
         ProtagonistState fighter = slot >= 0 && slot < _team.Length ? run?.FindProtagonist(_team[slot]) : null;
-        return fighter == null ? default : run.FireSpiritOutcome(fighter, _given[slot]);
+        return fighter == null ? default : run.FireSpiritOutcome(fighter, _given[slot] + Math.Max(0, more));
     }
 
-    /// <summary>Hand a spirit to a team slot. False with none in hand, or once the window is done with.</summary>
+    /// <summary>
+    /// A click on a fighter: one spirit is its, at once, for good. False (and nothing given) with none left
+    /// to give or once the window is done with. The last spirit closes the window by itself.
+    /// </summary>
     public bool Give(int slot)
     {
         if (Finished || slot < 0 || slot >= _given.Length || InHand <= 0) return false;
         _given[slot]++;
-        FireSpiritOutcome outcome = Preview(slot);
-        float baseHp = CharacterTable.BaseHpOf(_team[slot]);
-        _news.Text = _given[slot] == 1
-            ? $"{_team[slot]} takes a spirit: {Told(outcome, baseHp)}."
-            : $"{_team[slot]} holds {Count(_given[slot])} spirits: {Told(outcome, baseHp)} in all.";
-        HideAsk();
         ShowAll();
-        Pop(_cardViews[slot].Spirits.GetChildCount() > 0 ? _cardViews[slot].Spirits.GetChild<Control>(_cardViews[slot].Spirits.GetChildCount() - 1) : null);
+        Card card = _cardViews[slot];
+        Pop(card.Spirits.GetChildCount() > 0 ? card.Spirits.GetChild<Control>(card.Spirits.GetChildCount() - 1) : null);
+        if (InHand > 0) return true;
+
+        // The last one: nothing is left to choose, so nothing is left to press. A beat to see it land.
+        Closing = true;
+        if (IsInsideTree()) GetTree().CreateTimer(CloseAfterSeconds).Timeout += Finish;
+        else Finish();
         return true;
     }
 
-    /// <summary>Take a spirit back from a team slot into the hand. False when it has none.</summary>
-    public bool TakeBack(int slot)
+    /// <summary>The Leave button: the window closes, and the spirits not given are gone. Its face said so.</summary>
+    public void Leave()
     {
-        if (Finished || slot < 0 || slot >= _given.Length || _given[slot] <= 0) return false;
-        _given[slot]--;
-        _news.Text = $"A spirit comes back from {_team[slot]} to your hand.";
-        HideAsk();
-        ShowAll();
-        return true;
-    }
-
-    /// <summary>The Done button. With spirits still in hand it first says that they will be gone, and
-    /// asks (<see cref="AskingToLeave"/>); with none, the window is done with.</summary>
-    public void PressDone()
-    {
-        if (Finished) return;
-        if (InHand > 0)
-        {
-            int left = InHand;
-            _warning.Text = left == 1
-                ? "One fire spirit is still in your hand. Leave the fire now and it is gone."
-                : $"{Capital(Count(left))} fire spirits are still in your hand. Leave the fire now and they are gone.";
-            _warning.Visible = true;
-            _news.Visible = false;      // the warning takes its place: the window does not grow
-            _askRow.Visible = true;
-            _askRow.GetNode<Button>("LetGo").Text = left == 1 ? "Let it go" : "Let them go";
-            _done.Visible = false;
-            return;
-        }
+        if (Finished || Closing) return;
         Finish();
-    }
-
-    /// <summary>"Stay by the fire": back to giving, the spirits still in hand.</summary>
-    public void Stay()
-    {
-        if (Finished) return;
-        HideAsk();
-    }
-
-    /// <summary>"Let them go": the window is done with, and the spirits in hand are gone.</summary>
-    public void LetGo()
-    {
-        if (Finished || !AskingToLeave) return;
-        Finish();
-    }
-
-    private void HideAsk()
-    {
-        _warning.Visible = false;
-        _news.Visible = true;
-        _askRow.Visible = false;
-        _done.Visible = true;
     }
 
     private void Finish()
     {
+        // (The closing beat's timer may outlive a window that was put away with its room.)
+        if (Finished || !IsInstanceValid(this)) return;
         Finished = true;
         var gifts = new Dictionary<string, int>();
         for (int slot = 0; slot < _team.Length; slot++)
             if (_given[slot] > 0) gifts[_team[slot]] = _given[slot];
-        foreach (Card card in _cardViews) card.Give.Disabled = card.TakeBack.Disabled = true;
-        _done.Disabled = true;
+        ShowAll();
         _onDone?.Invoke(gifts);
     }
 
-    private static string Capital(string word) => string.IsNullOrEmpty(word) ? word : char.ToUpperInvariant(word[0]) + word[1..];
-
-    /// <summary>What an outcome does, in HP, as a card and the news line say it.</summary>
-    private static string Told(FireSpiritOutcome outcome, float baseHp)
+    /// <summary>What a spirit does to a fighter, in HP, as a card says it: the HP it gains, and the max HP
+    /// where it heals past full.</summary>
+    private static string Told(FireSpiritOutcome before, FireSpiritOutcome after, float baseHp)
     {
-        float healed = FireSpiritOutcome.AsHp(outcome.HpAfter - outcome.HpBefore, baseHp);
-        float grown = FireSpiritOutcome.AsHp(outcome.Grown, baseHp);
-        return grown > 0.04f ? $"+{Hp(healed)} HP, +{Hp(grown)} max HP" : $"+{Hp(healed)} HP";
+        float healed = FireSpiritOutcome.AsHp(after.HpAfter - before.HpAfter, baseHp);
+        float grown = FireSpiritOutcome.AsHp(after.MaxAfter - before.MaxAfter, baseHp);
+        return grown > 0.04f ? $"+{Hp(healed)} HP · +{Hp(grown)} max" : $"+{Hp(healed)} HP";
     }
 
     private void ShowAll()
@@ -363,62 +342,53 @@ public partial class FireSpiritPanel : PanelContainer
         int inHand = InHand;
         for (int i = 0; i < _hand.GetChildCount(); i++)
             if (_hand.GetChild(i) is FireSpiritIcon spirit) spirit.Gone = i >= inHand;
-        _handLine.Text = inHand == 0 ? "All given." : inHand == 1 ? "1 in your hand" : $"{inHand} in your hand";
 
-        RunState run = Run;
+        bool open = !Finished && inHand > 0;
         for (int slot = 0; slot < _cardViews.Count; slot++)
         {
             Card card = _cardViews[slot];
             string id = _team[slot];
             float baseHp = CharacterTable.BaseHpOf(id);
-            FireSpiritOutcome outcome = Preview(slot);
-            float hp = FireSpiritOutcome.AsHp(outcome.HpAfter, baseHp), max = FireSpiritOutcome.AsHp(outcome.MaxAfter, baseHp);
-            card.Hp.Text = $"HP {Hp(hp)} / {Hp(max)}";
+            FireSpiritOutcome now = Outcome(slot), next = Outcome(slot, 1);
+            card.Hp.Text = $"HP {Hp(FireSpiritOutcome.AsHp(now.HpAfter, baseHp))} / {Hp(FireSpiritOutcome.AsHp(now.MaxAfter, baseHp))}";
             card.Hp.AddThemeColorOverride("font_color", _given[slot] > 0 ? new Color(1f, 0.86f, 0.50f) : new Color(0.86f, 0.87f, 0.92f));
-            card.Bar.Outcome = outcome;
-            card.Result.Text = _given[slot] == 0
-                ? $"A spirit heals {Hp(FireSpiritOutcome.AsHp(_visit.Blessing.FireSpiritHealShare * 100f, baseHp))} HP"
-                : Told(outcome, baseHp);
-            card.Result.AddThemeColorOverride("font_color", _given[slot] > 0 ? new Color(1f, 0.86f, 0.50f) : new Color(0.62f, 0.65f, 0.76f));
+            // What the next spirit would do, lightly: on the bar, and in one short line. Nothing once none is left.
+            card.Bar.Now = now;
+            card.Bar.Next = open ? next : now;
+            card.Next.Text = open ? Told(now, next, baseHp) : "";
 
-            // Its face, for the HP it will have: a hurt fighter's brightens as the spirits come.
-            (string path, Color tint) = Mugshots.Portrait(id, MugshotTable.BandOf(outcome.HpAfter, outcome.MaxAfter));
+            // Its face, for the HP it has now: a hurt fighter's brightens as the spirits come.
+            (string path, Color tint) = Mugshots.Portrait(id, MugshotTable.BandOf(now.HpAfter, now.MaxAfter));
             card.Face.Texture = Mugshots.Load(path);
             card.Face.Modulate = tint;
 
-            // The spirits it holds, as many as it was given.
-            while (card.Spirits.GetChildCount() > _given[slot])
+            // The spirits it has taken: a small one each, or one and their number past three.
+            int marks = _given[slot] <= MarksOnAButton ? _given[slot] : 1;
+            while (card.Spirits.GetChildCount() > marks)
             {
                 Node last = card.Spirits.GetChild(card.Spirits.GetChildCount() - 1);
                 card.Spirits.RemoveChild(last);
                 last.QueueFree();
             }
-            while (card.Spirits.GetChildCount() < _given[slot])
-                card.Spirits.AddChild(new FireSpiritIcon { CustomMinimumSize = new Vector2(28f, 34f), Phase = slot * 2.3f + card.Spirits.GetChildCount() * 1.1f });
+            while (card.Spirits.GetChildCount() < marks)
+                card.Spirits.AddChild(new FireSpiritIcon { CustomMinimumSize = new Vector2(26f, 32f), Phase = slot * 2.3f + card.Spirits.GetChildCount() * 1.1f });
+            card.Count.Text = _given[slot] > MarksOnAButton ? $"×{_given[slot].ToString(CultureInfo.InvariantCulture)}" : "";
+            card.Count.Visible = _given[slot] > MarksOnAButton;
 
-            card.Give.Disabled = Finished || inHand <= 0;
-            card.TakeBack.Disabled = Finished || _given[slot] <= 0;
-            card.Frame.AddThemeStyleboxOverride("panel", CardStyle(_given[slot] > 0));
+            card.Button.Disabled = !open;
+            if (!open) card.Bar.Lit = false;
+            card.Button.MouseDefaultCursorShape = open ? CursorShape.PointingHand : CursorShape.Arrow;
         }
-        _done.Text = inHand == 0 ? "Done — the spirits are given" : inHand == Spirits ? "Leave the fire" : $"Leave the fire ({inHand} still in hand)";
+        _leave.Text = LeaveLine(inHand);
+        _leave.Visible = open;
     }
 
-    private static StyleBoxFlat ButtonStyle(Color fill, Color border) => new()
+    private static StyleBoxFlat CardStyle(Color fill, Color border, int edge) => new()
     {
         BgColor = fill,
         BorderColor = border,
-        BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1, BorderWidthBottom = 1,
-        CornerRadiusTopLeft = 5, CornerRadiusTopRight = 5, CornerRadiusBottomLeft = 5, CornerRadiusBottomRight = 5,
-        ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 4, ContentMarginBottom = 4,
-    };
-
-    private static StyleBoxFlat CardStyle(bool holding) => new()
-    {
-        BgColor = holding ? new Color(0.16f, 0.12f, 0.10f) : new Color(0.10f, 0.11f, 0.17f),
-        BorderColor = holding ? new Color(1f, 0.74f, 0.36f) : new Color(0.36f, 0.38f, 0.50f),
-        BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2,
+        BorderWidthLeft = edge, BorderWidthRight = edge, BorderWidthTop = edge, BorderWidthBottom = edge,
         CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
-        ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 10, ContentMarginBottom = 10,
     };
 
     /// <summary>A spirit arriving on a card: it lands a little big and settles.</summary>
@@ -426,7 +396,7 @@ public partial class FireSpiritPanel : PanelContainer
     {
         if (spirit == null || !IsInsideTree()) return;
         spirit.PivotOffset = spirit.CustomMinimumSize / 2f;
-        spirit.Scale = new Vector2(1.6f, 1.6f);
+        spirit.Scale = new Vector2(1.7f, 1.7f);
         CreateTween().TweenProperty(spirit, "scale", Vector2.One, 0.22f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
     }
 }
@@ -516,19 +486,46 @@ public partial class FireSpiritIcon : Control
 }
 
 /// <summary>
-/// A fighter's HP in the fire's window: what it has, what its spirits heal on top (bright), and — where
-/// they heal past full — the max HP that grows out of the bar's old end (gold, past a tick).
+/// A fighter's HP on its button in the fire's window: what it has (<see cref="Now"/>), and, pale, what
+/// the next spirit would add (<see cref="Next"/>): the healing up to the bar's end, and past the end — a
+/// tick marks it — the max HP that would grow. Under the cursor (<see cref="Lit"/>) the pale stretch is
+/// brighter: it is what the click does.
 /// </summary>
 public partial class SpiritHpBar : Control
 {
-    private FireSpiritOutcome _outcome;
+    private FireSpiritOutcome _now, _next;
+    private bool _lit;
 
-    public FireSpiritOutcome Outcome
+    /// <summary>The fighter as the spirits it has taken leave it.</summary>
+    public FireSpiritOutcome Now
     {
-        get => _outcome;
+        get => _now;
         set
         {
-            _outcome = value;
+            _now = value;
+            QueueRedraw();
+        }
+    }
+
+    /// <summary>The fighter as one spirit more would leave it; the same as <see cref="Now"/> when none is left.</summary>
+    public FireSpiritOutcome Next
+    {
+        get => _next;
+        set
+        {
+            _next = value;
+            QueueRedraw();
+        }
+    }
+
+    /// <summary>The cursor is over this fighter.</summary>
+    public bool Lit
+    {
+        get => _lit;
+        set
+        {
+            if (_lit == value) return;
+            _lit = value;
             QueueRedraw();
         }
     }
@@ -539,20 +536,22 @@ public partial class SpiritHpBar : Control
     {
         var all = new Rect2(Vector2.Zero, Size);
         DrawRect(all, new Color(0.05f, 0.05f, 0.08f));
-        float whole = Mathf.Max(_outcome.MaxAfter, _outcome.MaxBefore);
+        // The bar's whole length is the max HP the next spirit would leave: the room it grows into is on it.
+        float whole = Mathf.Max(_next.MaxAfter, _now.MaxAfter);
         if (whole <= 0f) return;
         float At(float points) => Mathf.Clamp(points / whole, 0f, 1f) * Size.X;
 
-        float had = At(_outcome.HpBefore), full = At(_outcome.MaxBefore), has = At(_outcome.HpAfter);
-        float share = _outcome.MaxBefore > 0f ? _outcome.HpBefore / _outcome.MaxBefore : 0f;
+        float has = At(_now.HpAfter), full = At(_now.MaxAfter), would = At(_next.HpAfter);
+        float share = _now.MaxAfter > 0f ? _now.HpAfter / _now.MaxAfter : 0f;
         Color own = share <= MugshotTable.LowAbove ? new Color(0.86f, 0.30f, 0.26f)
             : share <= MugshotTable.MidAbove ? new Color(0.90f, 0.68f, 0.26f) : new Color(0.44f, 0.78f, 0.40f);
-        DrawRect(new Rect2(0f, 0f, had, Size.Y), own);
-        if (has > had) DrawRect(new Rect2(had, 0f, Mathf.Min(has, full) - had, Size.Y), new Color(1f, 0.70f, 0.30f));     // healed
-        if (has > full)
+        DrawRect(new Rect2(0f, 0f, has, Size.Y), own);
+        float strength = _lit ? 0.85f : 0.38f;
+        if (would > has) DrawRect(new Rect2(has, 0f, Mathf.Min(would, full) - has, Size.Y), new Color(1f, 0.72f, 0.32f, strength));   // the healing
+        if (would > full)
         {
-            DrawRect(new Rect2(full, 0f, has - full, Size.Y), new Color(1f, 0.90f, 0.52f));                          // max HP grown
-            DrawLine(new Vector2(full, 0f), new Vector2(full, Size.Y), new Color(0.20f, 0.12f, 0.06f), 2f);
+            DrawRect(new Rect2(full, 0f, would - full, Size.Y), new Color(1f, 0.92f, 0.56f, strength));                        // the max HP it would add
+            DrawLine(new Vector2(full, 0f), new Vector2(full, Size.Y), new Color(0.88f, 0.80f, 0.55f), 2f);
         }
         DrawRect(all, new Color(0.78f, 0.68f, 0.39f), false, 1f);
     }

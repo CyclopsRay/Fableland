@@ -60,6 +60,29 @@ public sealed class ItemLedger
         ["rotten_mushroom"] = (4, "weird_mushroom", 4),
     };
 
+    /// <summary>The plantable items whose harvest is not known before it is gathered: a fruit drawn at
+    /// harvest (ITEMS.gdd §4.3 leaves room for one). <b>None today</b>: every harvest of
+    /// <see cref="Harvests"/> is what its row says. A plantation's slot says "random" under such a crop
+    /// instead of naming a fruit (the owner, 2026-12-14); the day one is designed, its id goes here and its
+    /// draw into <c>RunState.TryHarvest</c>.</summary>
+    public static readonly HashSet<string> RandomHarvests = new(StringComparer.Ordinal);
+
+    /// <summary>The one word a slot says under a crop whose harvest is drawn at harvest.</summary>
+    public const string RandomHarvestWord = "random";
+
+    /// <summary>
+    /// What a plantable item is expected to give, as a plantation's slot says it under itself (the owner,
+    /// 2026-12-14: "below the slot is the 'expected harvest' and if the outcome is random just place
+    /// 'random' below"): "4× A Weird Mushroom", or the one word "random". "" for what cannot be planted.
+    /// </summary>
+    public static string ExpectedHarvest(string defId)
+    {
+        if (!IsPlantable(defId)) return "";
+        if (RandomHarvests.Contains(defId)) return RandomHarvestWord;
+        (int _, string fruit, int count) = Harvests[defId];
+        return $"{count}× {ItemCatalog.DisplayName(fruit)}";
+    }
+
     /// <summary>What a perishable item becomes when its days run out.</summary>
     public static readonly Dictionary<string, (int Days, string Becomes)> Perishes = new()
     {

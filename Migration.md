@@ -9,6 +9,27 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.11** — **The shelter's windows say less: a question mark by the title, a fighter is a button at the fire, the expected harvest
+  under a slot** (2026-12-14; the owner's revision of v0.22.10's windows, by the same Fable agent; `Docs/NODES.gdd` §5.0c, §5.0d, §5.5).
+  The owner: "the current description in the menu is too much. We had that "question mark" by the title design so when the cursor hover
+  over the questionmark the explaination pops out. For fire spirits, we can further simplify the window, each protagonist is a button and
+  when the cursor move over it and click, the spirit is used up. You wouldn't think that the player needs to overthink in healing which
+  protagonist and even regret, right?" and "For plantation below the slot is the "expected harvest" and if the outcome is random just
+  place "random" below".
+  - **A "?" by every window's title** (`Scripts/UI/HelpMark.cs`; `ShelterPanels.TitleRow`): the fire's, the plantation's, a chest's, the
+    altar's and Team Build's windows carry no paragraph; the explanation is out in a bubble only while the cursor is over the mark.
+  - **Fire spirits: a fighter is a button.** Each member of the team is one button (face, name, HP, bar); the cursor lights it; a click
+    gives it one spirit at once. No Give, Take back, Done or confirmation. What the next spirit would do stays on the button lightly (a
+    pale stretch of the bar, "+45 HP" or "+24 HP · +15 max"). The last spirit closes the window by itself; one small button leaves early
+    and says its price ("Leave the fire: 2 spirits will be gone"). The run takes the spirits when the window closes, so no save can hold
+    a heal beside an unspent Blessing (an Eidolon Shelter crosses first).
+  - **Plantation: one line under each slot:** the expected harvest ("4× A Weird Mushroom"), "random" where the harvest is drawn at harvest,
+    "empty" under an empty slot. Seeds are planted from one row under the slots; a ripe slot is itself clicked. **No crop's harvest is
+    random today** (`ItemLedger.RandomHarvests` is empty): the rule is there and checked, and which crop the owner means is open.
+  - **Checks:** `RecruitShelterCheck` 5,095 (was 4,996), `GameStartCheck` 942. **All 40 checks green.** Deliberate breaks: 12. Caveats
+    filed in `fableland-hud-ui`, `fableland-run-saves`, `fableland-dev-tooling`, `fableland-headless-checks`. Record: `Docs/_handoff/fix-hub.md` §10.
+  - **For the owner to judge:** leaving the fire is one click with no confirmation; which crop is "random"; the room's prompt for the
+    station in reach and the Blessing's confirmation keep their sentences; none of it played by hand.
 - **0.22.10** — **The Transportation Hub: a sign on what costs stamina, fire spirits at the campfire, a chest in half the hubs, the ship's
   whetstone and anvil, the plantation's slots in a row** (2026-12-14; point 3 of the owner's brief of that day, by a Fable agent in its own
   worktree; `Docs/NODES.gdd` §5, §5.0a–c, §5.5, §11.3).

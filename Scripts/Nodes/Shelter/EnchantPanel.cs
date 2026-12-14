@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using Fableland.Items;
 using Fableland.Run;
+using Fableland.UI;
 
 namespace Fableland.Shelter;
 
@@ -18,7 +19,7 @@ namespace Fableland.Shelter;
 public partial class EnchantPanel : PanelContainer
 {
     private ShelterVisit _visit;
-    private Label _intro;
+    private HelpMark _help;
     private ScrollContainer _scroll;
     private VBoxContainer _rows;
     private Label _news;
@@ -43,9 +44,10 @@ public partial class EnchantPanel : PanelContainer
         var layout = new VBoxContainer();
         layout.AddThemeConstantOverride("separation", 10);
         AddChild(layout);
-        layout.AddChild(ShelterPanels.Title("ENCHANTING ALTAR"));
-        _intro = ShelterPanels.Line("");
-        layout.AddChild(_intro);
+        // What the altar does is its question mark's to say (2026-12-14): no paragraph under the title.
+        HBoxContainer title = ShelterPanels.TitleRow("ENCHANTING ALTAR", "");
+        _help = ShelterPanels.HelpOf(title);
+        layout.AddChild(title);
         // A long backpack scrolls inside the panel instead of running off the screen.
         _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -83,7 +85,7 @@ public partial class EnchantPanel : PanelContainer
         bool free = run?.EnchantIsFree == true;
         ProtagonistState holder = free ? null : run?.TeamHolderOf(RunState.BlessingOfShieldonId);
         const string what = "its passive then works for the whole team, even from the backpack. The enchantment stays with that item.";
-        _intro.Text = free
+        _help.Explanation = free
             ? $"The ship's own enchantment ({run.ShipFreeEnchantsLeft} left): enchant Possession onto one wonder item, with no Blessing of Shieldon spent — {what}"
             : $"Spend the Blessing of Shieldon to enchant Possession onto one wonder item: {what}";
         if (!free && holder == null)
@@ -159,7 +161,7 @@ public partial class EnchantPanel : PanelContainer
         if (run == null) return;
         bool free = run.EnchantIsFree;
         string line = run.TryEnchantPossession(instanceId, out string reason)
-            ? $"{ItemCatalog.DisplayName(defId)} now works for the whole team, wherever it lies. "
+            ? $"{ItemCatalog.DisplayName(defId)} now works for the whole team. "
               + (free ? "The ship's own enchantment is used." : "The Blessing of Shieldon is spent.")
             : reason ?? "The altar is cold.";
         if (_news != null) _news.Text = line;
@@ -168,6 +170,9 @@ public partial class EnchantPanel : PanelContainer
     }
 
     public string NewsText => _news?.Text ?? "";
+
+    /// <summary>What the altar's question mark explains (read-only, for checks).</summary>
+    public string HelpText => _help?.Explanation ?? "";
 }
 
 /// <summary>The look the shelter's own panels share (Team Build's frame): a dark card with a
@@ -198,10 +203,28 @@ internal static class ShelterPanels
 
     public static Label Title(string text)
     {
-        var label = new Label { Text = text };
+        var label = new Label { Name = "Title", Text = text, VerticalAlignment = VerticalAlignment.Center };
         label.AddThemeFontSizeOverride("font_size", 24);
         return label;
     }
+
+    /// <summary>
+    /// A window's title with its question mark beside it (the owner, 2026-12-14): the window says what it
+    /// is and no more; what it would have explained in a paragraph pops out of the mark while the cursor is
+    /// over it (<see cref="HelpMark"/>). Every window of a shelter's room opens with this row, so a new one
+    /// gets the pattern by building its title here. The mark is the row's child named <c>Help</c>.
+    /// </summary>
+    public static HBoxContainer TitleRow(string title, string explanation)
+    {
+        var row = new HBoxContainer { Name = "TitleRow" };
+        row.AddThemeConstantOverride("separation", 10);
+        row.AddChild(Title(title));
+        row.AddChild(HelpMark.Create(explanation));
+        return row;
+    }
+
+    /// <summary>The question mark of a window built with <see cref="TitleRow"/>, or null.</summary>
+    public static HelpMark HelpOf(Node window) => window?.FindChild("Help", true, false) as HelpMark;
 
     public static Label Line(string text, int size = 15)
     {
@@ -212,4 +235,23 @@ internal static class ShelterPanels
     }
 
     public static Button Button(string name, string text) => new() { Name = name, Text = text, FocusMode = Control.FocusModeEnum.None };
+
+    /// <summary>A light edge for a button that stands by itself on a panel: the engine's own button is
+    /// the panel's colour, and a small one there reads as a line of words, not as something to press.</summary>
+    public static Button Outlined(Button button)
+    {
+        button.AddThemeStyleboxOverride("normal", Edge(new Color(0.12f, 0.13f, 0.19f), new Color(0.40f, 0.42f, 0.54f)));
+        button.AddThemeStyleboxOverride("hover", Edge(new Color(0.21f, 0.19f, 0.20f), new Color(0.86f, 0.76f, 0.48f)));
+        button.AddThemeStyleboxOverride("pressed", Edge(new Color(0.27f, 0.22f, 0.15f), new Color(1f, 0.88f, 0.58f)));
+        return button;
+    }
+
+    private static StyleBoxFlat Edge(Color fill, Color border) => new()
+    {
+        BgColor = fill,
+        BorderColor = border,
+        BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1, BorderWidthBottom = 1,
+        CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6,
+        ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 5, ContentMarginBottom = 5,
+    };
 }

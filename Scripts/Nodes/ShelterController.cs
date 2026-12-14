@@ -393,8 +393,10 @@ public partial class ShelterController : Node2D
         ShowPrompt();
     }
 
-    /// <summary>The plantation shows its plots as slots, side by side: what each holds and how far along.</summary>
-    private void ShowPlots()
+    /// <summary>The plantation shows its plots as slots, side by side: what each holds and how far along.
+    /// Its panel calls this after every seed planted and every slot gathered, so the planter boxes in the
+    /// room behind it never show another state than the panel's own slots.</summary>
+    public void ShowPlots()
     {
         ShelterStationNode plantation = _stations.Find(s => s.Def.Id == ShelterTable.Plantation);
         if (plantation == null) return;
@@ -510,11 +512,12 @@ public partial class ShelterController : Node2D
 
     /// <summary>
     /// The campfire (NODES §5.5; the owner, 2026-12-14): confirmed as any Blessing, it gives its fire
-    /// spirits and opens their window, where each is given to a fighter of the team. They are given
-    /// there and then: closing the window with one in hand loses it, and the window says so first. Only
-    /// then is the Blessing spent and the day ended (a hub, the Last Shelter) or the bridge crossed (an
-    /// Eidolon Shelter). Nothing is saved while the window is open: a game closed there wakes before
-    /// the fire was used.
+    /// spirits and opens their window, where each fighter of the team is a button and a click gives it
+    /// one. They are given there and then: the window closes by itself on the last, and leaving it
+    /// sooner loses the rest (its way out says so on its face). When the window closes — and only then —
+    /// the run takes what was given, the Blessing is spent and the day ended (a hub, the Last Shelter)
+    /// or the bridge crossed (an Eidolon Shelter: across first, see below). Nothing is saved while the
+    /// window is open: a game closed there wakes before the fire was used.
     /// </summary>
     public void RequestCampfire(string effectLine)
     {
@@ -734,18 +737,15 @@ public partial class ShelterController : Node2D
         margin.AddChild(layout);
 
         var titleRow = new HBoxContainer();
-        var title = new Label { Text = "TEAM BUILD", VerticalAlignment = VerticalAlignment.Center };
+        var title = new Label { Name = "Title", Text = "TEAM BUILD", VerticalAlignment = VerticalAlignment.Center };
         title.AddThemeFontSizeOverride("font_size", 24);
         titleRow.AddChild(title);
 
-        var help = new Button
-        {
-            Text = "?",
-            TooltipText = "Team Build\n\nClick a poster to choose an owned protagonist for that slot. Click an item bubble to equip from the backpack. A grey tilted choice is already equipped or fielded; selecting it swaps places. Pick the current choice to cancel.\n\nThe team order is used for the next battle only.",
-            CustomMinimumSize = new Vector2(30, 30),
-        };
-        help.AddThemeStyleboxOverride("normal", MakePanelStyle(new Color(0.18f, 0.18f, 0.26f), new Color(0.75f, 0.69f, 0.42f), 15, 1));
-        titleRow.AddChild(help);
+        // The first question mark by a title (an engine tooltip until 2026-12-14); now the one every
+        // window of the room shares: its explanation pops out while the cursor is over it.
+        titleRow.AddThemeConstantOverride("separation", 10);
+        titleRow.AddChild(HelpMark.Create(
+            "Click a poster to choose an owned protagonist for that slot. Click an item bubble to equip from the backpack. A grey tilted choice is already equipped or fielded; selecting it swaps places. Pick the current choice to cancel.\n\nThe team order is used for the next battle only."));
 
         var spacer = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         titleRow.AddChild(spacer);

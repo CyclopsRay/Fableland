@@ -22,7 +22,8 @@ public partial class SeaChestPanel : PanelContainer
 {
     private ShelterVisit _visit;
     private VBoxContainer _rows;
-    private Label _lead, _news;
+    private Label _news;
+    private Fableland.UI.HelpMark _help;
 
     public static SeaChestPanel Create(ShelterVisit visit)
     {
@@ -37,9 +38,10 @@ public partial class SeaChestPanel : PanelContainer
         var layout = new VBoxContainer();
         layout.AddThemeConstantOverride("separation", 10);
         AddChild(layout);
-        layout.AddChild(ShelterPanels.Title(_visit?.Kind == Fableland.Data.ShelterKind.Ship ? "SEA CHEST" : "CHEST"));
-        _lead = ShelterPanels.Line("");
-        layout.AddChild(_lead);
+        // What the chest allows is its question mark's to say (2026-12-14): no line under the title.
+        HBoxContainer title = ShelterPanels.TitleRow(_visit?.Kind == Fableland.Data.ShelterKind.Ship ? "SEA CHEST" : "CHEST", "");
+        _help = ShelterPanels.HelpOf(title);
+        layout.AddChild(title);
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 8);
         layout.AddChild(_rows);
@@ -63,14 +65,14 @@ public partial class SeaChestPanel : PanelContainer
         RunState run = _visit?.Run;
         if (run == null)
         {
-            _lead.Text = "No run.";
+            _help.Explanation = "No run.";
             return;
         }
         ChestView chest = run.ChestAt(_visit.NodeId);
         IReadOnlyList<string> offer = chest?.Offer ?? System.Array.Empty<string>();
         int left = chest?.PicksLeft ?? 0;
         string story = $"A story about {run.StoryRow.Word}";
-        _lead.Text = offer.Count == 0 ? $"{story} fills no chest."
+        _help.Explanation = offer.Count == 0 ? $"{story} fills no chest."
             : left <= 0 ? "The chest has given what it had."
             : chest.IsAChoice ? $"{story}: take {Count(left)} of these. It goes to your lead's hand if it is empty, else to the backpack."
             : $"{story}: what the chest holds is yours, and not yours to choose.";
@@ -136,6 +138,8 @@ public partial class SeaChestPanel : PanelContainer
 
     private static string Count(int n) => n switch { 1 => "one", 2 => "two", 3 => "three", _ => n.ToString() };
 
-    public string LeadText => _lead?.Text ?? "";
+    /// <summary>What the chest's question mark explains: what the story lets the player take, and where
+    /// it goes (read-only, for checks; it was a line under the title until 2026-12-14).</summary>
+    public string LeadText => _help?.Explanation ?? "";
     public string NewsText => _news?.Text ?? "";
 }

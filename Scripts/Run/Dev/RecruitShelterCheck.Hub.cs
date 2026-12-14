@@ -10,10 +10,12 @@ using Fableland.Data;
 using Fableland.Items;
 using Fableland.Map;
 using Fableland.Shelter;
+using Fableland.UI;
 
 /// <summary>
-/// The hub's rules of 2026-12-14 (NODES.gdd §5.0, §5.5; the owner's hub brief), held by the recruit and
-/// shelter check — each was broken once to prove a line here catches it (<c>Docs/_handoff/fix-hub.md</c>):
+/// The hub's rules of 2026-12-14 (NODES.gdd §5.0, §5.5; the owner's hub brief and, the same day, the
+/// revision of its windows), held by the recruit and shelter check — each was broken once to prove a line
+/// here catches it (<c>Docs/_handoff/fix-hub.md</c>):
 ///
 /// <list type="bullet">
 /// <item><b>A station says what it costs.</b> The campfire, the whetstone and the anvil take the day's
@@ -23,16 +25,21 @@ using Fableland.Shelter;
 /// the stars do not; off screen the sign does not run.</item>
 /// <item><b>The campfire gives fire spirits.</b> As many as the story says; each heals the story's share
 /// of a fighter's ORIGINAL max HP, whatever it has grown to; healing past full becomes max HP at the
-/// story's rate, is this fighter's alone, and is saved; a save from before loads. In the room: the
-/// window lists the team under the spirits, shows what a split will do before it is made, gives nothing
-/// until Done, says so before it lets the player leave with spirits in hand, and a spirit left there is
-/// gone. An Eidolon Shelter's fire crosses first and heals after, so the save before a far fight holds
-/// neither the healing nor a Blessing unspent.</item>
+/// story's rate, is this fighter's alone, and is saved; a save from before loads. In the room: each
+/// fighter of the team is one button under the spirits; the cursor over it lights it and gives nothing;
+/// a click gives it one spirit at once, and only one, and no other control gives or takes; the last
+/// spirit closes the window by itself; leaving sooner is one button that says what it costs, and the
+/// spirits left are gone. An Eidolon Shelter's fire crosses first and heals after, so the save before a
+/// far fight holds neither the healing nor a Blessing unspent.</item>
+/// <item><b>A window says what it is, and its question mark the rest.</b> Every window of the room has a
+/// "?" beside its title; its explanation is out only while the cursor is over it; no window carries a
+/// paragraph of its own.</item>
 /// <item><b>A hub may hold a chest.</b> The seed decides, hub by hub, on the hub's own stream, at the
 /// story's share (measured over many hubs; the same for the same seed); it shows what the ship's sea
 /// chest's rules say; one taken from stays opened through a save.</item>
 /// <item><b>The plantation's plots are slots in a row</b>, in the room and in its panel: one size, one
-/// floor, left to right; an empty one is empty, a planted one shows its crop and how far along.</item>
+/// floor, left to right; an empty one is empty, a planted one shows its crop and how far along. Under a
+/// slot stands its expected harvest, "random" where it is drawn at harvest, and nothing else.</item>
 /// </list>
 /// </summary>
 public partial class RecruitShelterCheck
@@ -62,6 +69,113 @@ public partial class RecruitShelterCheck
                 ButtonMask = pressed ? MouseButtonMask.Left : 0, Pressed = pressed,
             }, true);
         await Frames(2);
+    }
+
+    private CanvasLayer _cursorLayer;
+
+    /// <summary>
+    /// Holds the cursor at a place for some frames. The motion is pushed again on every frame waited: in a
+    /// window the real cursor's own events keep arriving and would take a single push back (v0.13.5). For
+    /// a picture (<c>--shots</c>) an arrow is drawn there: a capture of the viewport has no cursor in it.
+    /// </summary>
+    private async Task HoverAt(Vector2 at, int frames = 3)
+    {
+        for (int i = 0; i < Math.Max(1, frames); i++)
+        {
+            GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+            await Frames(1);
+        }
+        if (_shots == null) return;
+        if (_cursorLayer == null)
+        {
+            _cursorLayer = new CanvasLayer { Layer = 120 };
+            var arrow = new[] { new Vector2(0, 0), new Vector2(0, 17), new Vector2(4, 13), new Vector2(7, 20), new Vector2(10, 19), new Vector2(7, 12), new Vector2(12, 12) };
+            _cursorLayer.AddChild(new Polygon2D { Name = "Edge", Polygon = arrow, Color = Colors.Black, Scale = new Vector2(1.25f, 1.25f), Position = new Vector2(-1.5f, -1.5f) });
+            _cursorLayer.AddChild(new Polygon2D { Name = "Arrow", Polygon = arrow, Color = Colors.White });
+            AddChild(_cursorLayer);
+        }
+        _cursorLayer.Visible = true;
+        _cursorLayer.Offset = at;
+    }
+
+    private Task HoverOn(Control control, int frames = 3) =>
+        control == null || !IsInstanceValid(control) ? Task.CompletedTask : HoverAt(control.GetGlobalRect().GetCenter(), frames);
+
+    /// <summary>Takes the picture's arrow away (the cursor is wherever it was last held).</summary>
+    private void NoCursor()
+    {
+        if (_cursorLayer != null) _cursorLayer.Visible = false;
+    }
+
+    /// <summary>The most a line of a window's own may run to before it is a paragraph.</summary>
+    private const int ParagraphChars = 90;
+
+    /// <summary>
+    /// A window's question mark (the owner, 2026-12-14): it stands beside the title; its explanation is out
+    /// only while the cursor is over it, says what the mark holds, and lies on the screen; and the window
+    /// carries no paragraph of its own — no line of it runs past <see cref="ParagraphChars"/> characters or
+    /// says what the mark says. <paramref name="itemsWords"/> names the labels that are not the window's
+    /// own words (a chest's items say what they are; that is what the player is choosing between).
+    /// With <paramref name="shot"/>, in a window, it saves the pair <c>{shot}-out</c> and <c>{shot}-in</c>.
+    /// </summary>
+    private async Task ExpectHelp(string where, Control window, Func<Label, bool> itemsWords = null, string shot = null)
+    {
+        HelpMark help = ShelterPanels.HelpOf(window);
+        var title = window?.FindChild("Title", true, false) as Label;
+        Expect(help != null && title != null && help.GetParent() == title.GetParent() && help.IsVisibleInTree()
+               && help.GetGlobalRect().Position.X >= title.GetGlobalRect().End.X && help.Text == "?",
+            $"{where}: the window must show a \"?\" beside its title ('{title?.Text}'; mark {(help == null ? "missing" : "at " + help.GetGlobalRect())})");
+        if (help == null || title == null) return;
+        Expect(help.Explanation.Length >= 40 && !help.Showing && help.ShownText == "",
+            $"{where}: the \"?\" must hold the window's explanation ({help.Explanation.Length} characters) and keep it in until the cursor comes (out: {help.Showing})");
+
+        // No paragraph: the explanation is the mark's alone.
+        string opening = help.Explanation.Length > 24 ? help.Explanation[..24] : help.Explanation;
+        var labels = new List<Label>();
+        Collect(window, labels);
+        int own = 0;
+        foreach (Label label in labels)
+        {
+            if (!label.IsVisibleInTree() || help.IsAncestorOf(label) || string.IsNullOrWhiteSpace(label.Text)) continue;
+            if (itemsWords != null && itemsWords(label)) continue;
+            own++;
+            Expect(label.Text.Length <= ParagraphChars && !label.Text.Contains(opening),
+                $"{where}: the window carries a paragraph ('{label.Text}', {label.Text.Length} characters); what it explains is its \"?\"'s to say");
+        }
+        Expect(own >= 1, $"{where}: premise — the window shows {own} lines of its own to look at");
+
+        // The cursor on it: the explanation is out, whole, on the screen. Off it: gone.
+        Rect2 screen = GetViewport().GetVisibleRect();
+        await HoverAt(help.GetGlobalRect().GetCenter() + new Vector2(6f, 6f));     // on the mark, beside its glyph (the picture shows both)
+        Rect2 bubble = help.BubbleRect;
+        Expect(help.Showing && help.ShownText == help.Explanation && bubble.Size.X > 100f && bubble.Size.Y > 20f && screen.Encloses(bubble)
+               && !bubble.Intersects(help.GetGlobalRect()),
+            $"{where}: with the cursor on the \"?\" the explanation must be out, under it and on the screen (out: {help.Showing}, at {bubble}, says '{help.ShownText}')");
+        if (shot != null) await Shot(shot + "-out");
+        await HoverAt(title.GetGlobalRect().GetCenter());
+        Expect(!help.Showing && help.ShownText == "", $"{where}: with the cursor off the \"?\" the explanation must be gone (out: {help.Showing})");
+        NoCursor();
+        if (shot != null) await Shot(shot + "-in");
+    }
+
+    private static void Collect(Node node, List<Label> labels)
+    {
+        if (node == null) return;
+        if (node is Label label) labels.Add(label);
+        foreach (Node child in node.GetChildren()) Collect(child, labels);
+    }
+
+    /// <summary>Every button of a window, by name: what it has to press.</summary>
+    private static SortedSet<string> ButtonsOf(Node window)
+    {
+        var names = new SortedSet<string>(StringComparer.Ordinal);
+        void Walk(Node node)
+        {
+            if (node is BaseButton button && button.IsVisibleInTree()) names.Add(button.Name.ToString());
+            foreach (Node child in node.GetChildren()) Walk(child);
+        }
+        if (window != null) Walk(window);
+        return names;
     }
 
     /// <summary>Out of a shelter's room to the map: the next <see cref="EnterShelter"/> then waits for a
@@ -450,9 +564,23 @@ public partial class RecruitShelterCheck
         return fire;
     }
 
-    /// <summary>A team of three at a hub's campfire: the window, a split shown before it is made, a spirit
-    /// taken back, the warning, Done; the day ends, the Blessing is spent, the max HP grown is in the save
-    /// and in the next fight's body. Then a second fire left with spirits in hand: they are gone.</summary>
+    /// <summary>How many of the window's spirits still stand in its row.</summary>
+    private static int SpiritsStanding(FireSpiritPanel fire)
+    {
+        int standing = 0;
+        foreach (Node child in fire.HandRow.GetChildren())
+            if (child is FireSpiritIcon { Gone: false }) standing++;
+        return standing;
+    }
+
+    /// <summary>
+    /// A team of three at a hub's campfire, as the owner asked for it on seeing the first window: each
+    /// fighter is one button; the cursor over one lights it and gives nothing; a click gives it one spirit
+    /// at once, and only one; nothing else in the window gives or takes; the last spirit closes the window
+    /// by itself; the day ends, the Blessing is spent, the max HP grown is in the save and in the next
+    /// fight's body. Then a second fire left with spirits to give: its Leave button says what that costs,
+    /// and they are gone.
+    /// </summary>
     private async Task TheFireSpirits()
     {
         RunState run = RunState.Instance;
@@ -490,81 +618,89 @@ public partial class RecruitShelterCheck
 
         FireSpiritPanel fire = await LightTheFire(where, shelter, pad);
         if (fire == null) return;
-        Expect(fire.Spirits == rules.FireSpirits && fire.InHand == rules.FireSpirits && string.Join(",", fire.Team) == string.Join(",", team),
-            $"{where}: the window holds {fire.InHand} of {fire.Spirits} spirits for [{string.Join(", ", fire.Team)}]; it is the story's {rules.FireSpirits}, all in hand, for the active team in its order");
-        Expect(fire.LeadText.Contains("three fire spirits") && fire.LeadText.Contains("30%") && fire.LeadText.Contains("a third") && fire.LeadText.Contains("gone"),
-            $"{where}: the window says '{fire.LeadText}'");
-        // The spirits above, the team listed below, side by side.
-        var cards = new List<Control>();
-        foreach (Node child in fire.TeamRow.GetChildren()) if (child is Control card) cards.Add(card);
-        Expect(fire.HandRow.GetChildCount() == rules.FireSpirits && cards.Count == 3 && fire.HandRow.GetGlobalRect().End.Y <= fire.TeamRow.GetGlobalRect().Position.Y + 1f,
-            $"{where}: the spirits ({fire.HandRow.GetChildCount()}, at y {fire.HandRow.GetGlobalRect().Position.Y:0}–{fire.HandRow.GetGlobalRect().End.Y:0}) must stand above the team's {cards.Count} cards (from y {fire.TeamRow.GetGlobalRect().Position.Y:0})");
-        if (cards.Count == 3)
-            Expect(cards[0].GetGlobalRect().End.X <= cards[1].GetGlobalRect().Position.X && cards[1].GetGlobalRect().End.X <= cards[2].GetGlobalRect().Position.X
-                   && Near(cards[0].GetGlobalRect().Position.Y, cards[2].GetGlobalRect().Position.Y, 1f),
-                $"{where}: the team's cards must stand side by side ({cards[0].GetGlobalRect()}, {cards[1].GetGlobalRect()}, {cards[2].GetGlobalRect()})");
+        int all = rules.FireSpirits;
+        Expect(fire.Spirits == all && fire.InHand == all && SpiritsStanding(fire) == all && string.Join(",", fire.Team) == string.Join(",", team),
+            $"{where}: the window holds {fire.InHand} of {fire.Spirits} spirits ({SpiritsStanding(fire)} standing) for [{string.Join(", ", fire.Team)}]; it is the story's {all}, all to give, for the active team in its order");
+
+        // Each fighter is one button, and the window has nothing else to press but its way out and its "?":
+        // no Give, no Take back, no Done, nothing to confirm.
+        SortedSet<string> buttons = ButtonsOf(fire);
+        Expect(buttons.SetEquals(new[] { "Fighter0", "Fighter1", "Fighter2", "Help", "Leave" }),
+            $"{where}: the window's buttons are [{string.Join(", ", buttons)}]; it has one for each fighter of the team, its way out and its \"?\", and no other");
+        var cards = new List<Button> { fire.FighterButton(0), fire.FighterButton(1), fire.FighterButton(2) };
+        Expect(!cards.Contains(null) && fire.HandRow.GetGlobalRect().End.Y <= fire.TeamRow.GetGlobalRect().Position.Y + 1f,
+            $"{where}: the spirits (to y {fire.HandRow.GetGlobalRect().End.Y:0}) must stand above the team's buttons (from y {fire.TeamRow.GetGlobalRect().Position.Y:0})");
+        if (cards.Contains(null)) return;
+        Expect(cards[0].GetGlobalRect().End.X <= cards[1].GetGlobalRect().Position.X && cards[1].GetGlobalRect().End.X <= cards[2].GetGlobalRect().Position.X
+               && Near(cards[0].GetGlobalRect().Position.Y, cards[2].GetGlobalRect().Position.Y, 1f),
+            $"{where}: the team's buttons must stand side by side ({cards[0].GetGlobalRect()}, {cards[1].GetGlobalRect()}, {cards[2].GetGlobalRect()})");
         Rect2 screen = GetViewport().GetVisibleRect();
         Expect(fire.GetGlobalRect().Position.Y >= 0f && fire.GetGlobalRect().End.Y <= screen.Size.Y && fire.GetGlobalRect().Size.X <= screen.Size.X,
             $"{where}: the window ({fire.GetGlobalRect()}) does not fit the screen ({screen.Size})");
         Expect(shelter.PromptText == "", $"{where}: with the fire's window open the room's prompt must be put away ('{shelter.PromptText}')");
-        await Shot("fire-before");
 
-        // Nothing is given, spent or saved while the window is open.
-        Expect(run.IsShelterBlessed(hub.Id) && run.Day == day && File.ReadAllText(SlotFile(0)) == saved, $"{where}: opening the window spent the Blessing, ended the day or wrote the save");
+        // A button shows its fighter's HP and, lightly, what a spirit would do to it: no reading of rules.
         float pomeBase = CharacterTable.BaseHpOf("Pomegraknight"), pixoBase = CharacterTable.BaseHpOf("Pixolotl"), cleoBase = CharacterTable.BaseHpOf("Cleopastar");
-        Expect(fire.HpShown(0) == $"HP {pomeBase:0.#} / {pomeBase:0.#}" && fire.HpShown(1) == $"HP {pixoBase / 2f:0.#} / {pixoBase:0.#}",
-            $"{where}: the cards show '{fire.HpShown(0)}' and '{fire.HpShown(1)}'");
-
-        // A spirit to the wounded Pixolotl, with the mouse, as a player gives it (the button must be within
-        // reach of a click, with nothing lying over it): the card says what it will do; the run is not touched yet.
-        await ClickOn(fire.FindChild("Give1", true, false) as Control);
         float spiritHp = pixoBase * rules.FireSpiritHealShare;
-        Expect(fire.InHand == 2 && fire.GivenTo(1) == 1 && fire.ResultShown(1) == $"+{spiritHp:0.#} HP" && fire.HpShown(1) == $"HP {pixoBase / 2f + spiritHp:0.#} / {pixoBase:0.#}"
-               && fire.NewsText.Contains("Pixolotl"),
-            $"{where}: given one, Pixolotl's card says '{fire.ResultShown(1)}' and '{fire.HpShown(1)}' ({fire.InHand} in hand); a spirit heals him {spiritHp:0.#} HP");
-        Expect(Near(pixo.HpRatio, 0.5f) && run.IsShelterBlessed(hub.Id), $"{where}: a spirit handed over in the window healed before Done ({pixo.HpRatio:P0})");
-        // A second to him by mistake, and back to the hand.
-        Press(fire, "Give1");
-        Expect(fire.GivenTo(1) == 2 && fire.InHand == 1, $"{where}: a second spirit to Pixolotl: {fire.GivenTo(1)} with him, {fire.InHand} in hand");
-        Press(fire, "TakeBack1");
-        Expect(fire.GivenTo(1) == 1 && fire.InHand == 2 && fire.ResultShown(1) == $"+{spiritHp:0.#} HP", $"{where}: taken back, Pixolotl holds {fire.GivenTo(1)} and the hand {fire.InHand}");
-        Expect(fire.FindChild("TakeBack0", true, false) is Button { Disabled: true }, $"{where}: Take back is offered on a fighter who holds no spirit");
-
-        // Done with two in hand: the window says so first, and Stay goes back.
-        Press(fire, "Done");
-        await Frames(2);
-        // (A window that let the player go would be freed with its room by now: ask that first, so that the
-        // failure is this line and not a throw.)
-        bool stillThere = IsInstanceValid(fire) && IsInstanceValid(shelter) && !fire.Finished && GetTree().CurrentScene == shelter;
-        Expect(stillThere && fire.AskingToLeave && fire.WarningText.Contains("Two fire spirits are still in your hand") && fire.WarningText.Contains("gone")
-               && run.Day == day && run.IsShelterBlessed(hub.Id),
-            $"{where}: Done with two spirits in hand must say they will be gone, and ask, before anything else "
-            + (stillThere ? $"('{fire.WarningText}', asking {fire.AskingToLeave})" : $"(the fire let the player leave without a word: day {day} → {run.Day}, the Blessing {(run.IsShelterBlessed(hub.Id) ? "unspent" : "spent")})"));
-        if (!stillThere)
-        {
-            await SceneIs<MapController>(600);
-            return;
-        }
-        await Shot("fire-warning");
-        Press(fire, "Stay");
-        Expect(!fire.AskingToLeave && !fire.Finished && fire.InHand == 2, $"{where}: Stay must go back to the fire with the spirits still in hand");
-
-        // The other two: the full Pomegraknight (all excess) and the nearly full Cleopastar (part of each).
-        Press(fire, "Give0");
-        Press(fire, "Give2");
         float pomeGrown = pomeBase * rules.FireSpiritHealShare / rules.FireSpiritExcessPerMaxHp;
         float cleoGrown = (cleoBase * rules.FireSpiritHealShare - cleoBase * 0.05f) / rules.FireSpiritExcessPerMaxHp;
-        Expect(fire.InHand == 0 && fire.ResultShown(0) == $"+{pomeGrown:0.#} HP, +{pomeGrown:0.#} max HP" && fire.HpShown(0) == $"HP {pomeBase + pomeGrown:0.#} / {pomeBase + pomeGrown:0.#}",
-            $"{where}: a full Pomegraknight given one shows '{fire.ResultShown(0)}' and '{fire.HpShown(0)}'; a third of {pomeBase * rules.FireSpiritHealShare:0.#} is {pomeGrown:0.#} max HP");
-        Expect(fire.ResultShown(2) == $"+{cleoBase * 0.05f + cleoGrown:0.#} HP, +{cleoGrown:0.#} max HP", $"{where}: Cleopastar's card says '{fire.ResultShown(2)}'; it is +{cleoBase * 0.05f + cleoGrown:0.#} HP, +{cleoGrown:0.#} max HP");
-        Expect(fire.FindChild("Give0", true, false) is Button { Disabled: true } && !Give(fire, 1), $"{where}: with none in hand a spirit could still be given");
-        await Frames(20);
-        await Shot("fire-after");
+        Expect(fire.HpShown(0) == $"HP {pomeBase:0.#} / {pomeBase:0.#}" && fire.NextShown(0) == $"+{pomeGrown:0.#} HP · +{pomeGrown:0.#} max",
+            $"{where}: a full Pomegraknight's button shows '{fire.HpShown(0)}' and '{fire.NextShown(0)}'; a spirit would add a third of {pomeBase * rules.FireSpiritHealShare:0.#} to her max HP ({pomeGrown:0.#})");
+        Expect(fire.HpShown(1) == $"HP {pixoBase / 2f:0.#} / {pixoBase:0.#}" && fire.NextShown(1) == $"+{spiritHp:0.#} HP",
+            $"{where}: Pixolotl's button shows '{fire.HpShown(1)}' and '{fire.NextShown(1)}'; a spirit heals him {spiritHp:0.#} HP");
+        Expect(fire.NextShown(2) == $"+{cleoBase * 0.05f + cleoGrown:0.#} HP · +{cleoGrown:0.#} max", $"{where}: Cleopastar's button shows '{fire.NextShown(2)}'; it is +{cleoBase * 0.05f + cleoGrown:0.#} HP · +{cleoGrown:0.#} max");
 
-        // Done, with the mouse: given, the Blessing spent, the day over, the save holds it.
-        await ClickOn(fire.FindChild("Done", true, false) as Control);
-        Expect(!IsInstanceValid(fire) || (fire.Finished && !fire.AskingToLeave), $"{where}: a click on Done with every spirit given must close the fire");
-        Expect(await SceneIs<MapController>(600) != null && run.Day == day + 1 && !run.IsShelterBlessed(hub.Id), $"{where}: the fire done with must end the day and spend the Blessing (day {day} → {run.Day}, blessed {run.IsShelterBlessed(hub.Id)})");
+        // What the window is for is its "?"'s to say, and only while the cursor is on it.
+        await ExpectHelp(where, fire, shot: "fire2-help");
+        Expect(ShelterPanels.HelpOf(fire)?.Explanation == FireSpiritPanel.Explanation(rules) && FireSpiritPanel.Explanation(rules).Contains("three fire spirits")
+               && FireSpiritPanel.Explanation(rules).Contains("30%") && FireSpiritPanel.Explanation(rules).Contains("a third") && FireSpiritPanel.Explanation(rules).Contains("gone"),
+            $"{where}: the fire's \"?\" says '{ShelterPanels.HelpOf(fire)?.Explanation}'; it says the story's spirits, their share, what becomes of the excess, and that a spirit not given is gone");
+
+        // The cursor over a fighter lights it, and gives nothing.
+        await HoverOn(cards[1]);
+        Expect(cards[1].IsHovered() && !cards[0].IsHovered() && fire.InHand == all && fire.GivenTo(1) == 0 && SpiritsStanding(fire) == all,
+            $"{where}: with the cursor over Pixolotl his button must be lit and nothing given (lit {cards[1].IsHovered()}, {fire.InHand} to give)");
+        await Shot("fire2-hover");
+
+        // Nothing is spent or saved while the window is open.
+        Expect(run.IsShelterBlessed(hub.Id) && run.Day == day && File.ReadAllText(SlotFile(0)) == saved, $"{where}: opening the window spent the Blessing, ended the day or wrote the save");
+
+        // A click gives that fighter one spirit, at once, and only one: his HP is up, a spirit is gone from
+        // the row, the others have nothing, and the window stays for the rest.
+        await ClickOn(cards[1]);
+        Expect(IsInstanceValid(fire) && fire.InHand == all - 1 && fire.GivenTo(1) == 1 && fire.GivenTo(0) == 0 && fire.GivenTo(2) == 0 && SpiritsStanding(fire) == all - 1
+               && fire.HpShown(1) == $"HP {pixoBase / 2f + spiritHp:0.#} / {pixoBase:0.#}" && fire.HpShown(0) == $"HP {pomeBase:0.#} / {pomeBase:0.#}" && !fire.Closing && !fire.Finished,
+            $"{where}: a click on Pixolotl must give him one spirit at once, and only him, and only one ({fire.GivenTo(0)}/{fire.GivenTo(1)}/{fire.GivenTo(2)} given, {fire.InHand} to give, {SpiritsStanding(fire)} standing; his button says '{fire.HpShown(1)}')");
+        // Nothing takes it back and nothing else gives: a click on the title, on the spirits' row or on the "?" changes nothing.
+        foreach (Control elsewhere in new Control[] { fire.FindChild("Title", true, false) as Control, fire.HandRow, ShelterPanels.HelpOf(fire) })
+            await ClickOn(elsewhere);
+        await HoverAt(fire.GetGlobalRect().Position + new Vector2(8f, 8f));
+        NoCursor();
+        Expect(fire.InHand == all - 1 && fire.GivenTo(1) == 1 && fire.GivenTo(0) == 0 && fire.GivenTo(2) == 0 && !fire.Finished,
+            $"{where}: a click that was not on a fighter gave or took a spirit ({fire.GivenTo(0)}/{fire.GivenTo(1)}/{fire.GivenTo(2)} given, {fire.InHand} to give)");
+        // The way out says what it costs, on its face, for as many as are left.
+        Expect(fire.LeaveText == FireSpiritPanel.LeaveLine(all - 1) && fire.LeaveText.Contains($"{all - 1} spirits") && fire.LeaveText.Contains("gone"),
+            $"{where}: with {all - 1} spirits to give the way out says '{fire.LeaveText}'; it says that they will be gone");
+
+        // A second click, on the full Pomegraknight: her max HP grows, at once.
+        await ClickOn(cards[0]);
+        Expect(fire.InHand == all - 2 && fire.GivenTo(0) == 1 && fire.GivenTo(1) == 1 && fire.HpShown(0) == $"HP {pomeBase + pomeGrown:0.#} / {pomeBase + pomeGrown:0.#}",
+            $"{where}: a click on a full Pomegraknight shows '{fire.HpShown(0)}' ({fire.InHand} to give); a third of {pomeBase * rules.FireSpiritHealShare:0.#} is {pomeGrown:0.#} max HP");
+        await HoverOn(cards[2]);
+        await Frames(20);
+        await HoverOn(cards[2]);
+        await Shot("fire2-after-two-clicks");
+        NoCursor();
+        // Still nothing written: the run's record is written when the fire is left.
+        Expect(run.IsShelterBlessed(hub.Id) && run.Day == day && File.ReadAllText(SlotFile(0)) == saved, $"{where}: a spirit given in the window spent the Blessing, ended the day or wrote the save before the fire was left");
+
+        // The last spirit: nothing is left to choose, and the window closes by itself.
+        await ClickOn(cards[2]);
+        Expect(!IsInstanceValid(fire) || (fire.InHand == 0 && (fire.Closing || fire.Finished) && fire.LeaveText == ""),
+            $"{where}: the last spirit given must leave nothing to give and nothing to press");
+        Expect(await SceneIs<MapController>(600) != null && run.Day == day + 1 && !run.IsShelterBlessed(hub.Id),
+            $"{where}: the last spirit given must close the window by itself, end the day and spend the Blessing (day {day} → {run.Day}, blessed {run.IsShelterBlessed(hub.Id)}, scene {GetTree().CurrentScene?.Name})");
+        if (GetTree().CurrentScene is not MapController) return;
         float pomePoints = rules.FireSpiritHealShare * 100f / rules.FireSpiritExcessPerMaxHp;
         Expect(Near(pome.SpiritMaxHpPoints, pomePoints, 0.001f) && Near(pome.HpRatio, 1f) && Near(pixo.HpRatio, 0.5f + rules.FireSpiritHealShare, 0.001f) && pixo.SpiritMaxHpPoints == 0f
                && Near(cleo.SpiritMaxHpPoints, (rules.FireSpiritHealShare * 100f - 5f) / rules.FireSpiritExcessPerMaxHp, 0.001f) && Near(cleo.HpRatio, 1f),
@@ -586,9 +722,10 @@ public partial class RecruitShelterCheck
             await EndTheDay(where);
         }
 
-        // A second fire, left with spirits in hand: one given, two let go. They are gone.
+        // A second fire, left with spirits to give: one given, then the way out. Its face said what it costs,
+        // it asks nothing more, and the two left are gone, to nobody.
         hub = hubs[1];
-        where = $"fire {hub.Id} (left with spirits in hand)";
+        where = $"fire {hub.Id} (left with spirits to give)";
         pixo.HpRatio = 0.2f;
         float pomeBefore = pome.SpiritMaxHpPoints, cleoBefore = cleo.SpiritMaxHpPoints, pomeRatio = pome.HpRatio, cleoRatio = cleo.HpRatio;
         day = run.Day;
@@ -597,17 +734,15 @@ public partial class RecruitShelterCheck
         pad = Pad(shelter);
         fire = await LightTheFire(where, shelter, pad);
         if (fire == null) return;
-        Press(fire, "Give1");
-        Press(fire, "LetGo");       // not offered yet: the window has not said it
-        Expect(!fire.Finished && GetTree().CurrentScene == shelter, $"{where}: the spirits were let go before the window said they would be gone");
-        Press(fire, "Done");
-        bool saidSo = IsInstanceValid(fire) && fire.AskingToLeave && !fire.Finished;
-        Expect(saidSo && fire.WarningText.Contains("Two fire spirits"), $"{where}: Done with two in hand must say so and ask (asking {saidSo})");
-        if (saidSo) Press(fire, "LetGo");
-        Expect(IsInstanceValid(fire) && fire.Finished, $"{where}: Let them go must close the fire");
+        Expect(fire.LeaveText == FireSpiritPanel.LeaveLine(all) && fire.LeaveText.Contains($"{all} spirits will be gone"), $"{where}: before any spirit is given the way out says '{fire.LeaveText}'");
+        await ClickOn(fire.FighterButton(1));
+        Expect(fire.InHand == all - 1 && fire.LeaveText.Contains($"{all - 1} spirits will be gone"), $"{where}: with one given the way out says '{fire.LeaveText}' ({fire.InHand} to give)");
+        await ClickOn(fire.FindChild("Leave", true, false) as Control);
+        Expect(!IsInstanceValid(fire) || fire.Finished, $"{where}: a click on the way out must close the fire, with nothing more asked");
+        Expect(shelter == null || !IsInstanceValid(shelter) || shelter.OpenDialog() == null, $"{where}: leaving the fire asked a question; its button had said what leaving costs");
         Expect(await SceneIs<MapController>(600) != null && run.Day == day + 1 && !run.IsShelterBlessed(hub.Id), $"{where}: the fire left must end the day and spend the Blessing all the same");
         Expect(Near(pixo.HpRatio, 0.2f + rules.FireSpiritHealShare, 0.001f) && pome.SpiritMaxHpPoints == pomeBefore && cleo.SpiritMaxHpPoints == cleoBefore && Near(pome.HpRatio, pomeRatio) && Near(cleo.HpRatio, cleoRatio),
-            $"{where}: one spirit was given to Pixolotl ({pixo.HpRatio:P0}) and two let go; the two must be gone, to nobody (Pomegraknight +{pome.SpiritMaxHpPoints - pomeBefore:0.##}, Cleopastar +{cleo.SpiritMaxHpPoints - cleoBefore:0.##})");
+            $"{where}: one spirit was given to Pixolotl ({pixo.HpRatio:P0}) and the fire left; the two not given must be gone, to nobody (Pomegraknight +{pome.SpiritMaxHpPoints - pomeBefore:0.##}, Cleopastar +{cleo.SpiritMaxHpPoints - cleoBefore:0.##})");
         // The hub is spent: its fire is closed and pale, and gives no second three.
         run.Stamina = RunState.MaxStamina;
         shelter = await EnterShelter(where, hub);
@@ -619,15 +754,88 @@ public partial class RecruitShelterCheck
         run.ReturnToMap();
         await SceneIs<MapController>(600);
         SaveGameService.DeleteSlot(0, out _);
-        GD.Print($"  shelter  fire spirits   asked first; the window lists the team of three under three spirits and gives nothing until Done; a split is shown before it is made (+{spiritHp:0.#} HP; +{pomeGrown:0.#} HP, +{pomeGrown:0.#} max HP); with spirits in hand it says they will be gone and asks; done, the day ends, the Blessing is spent, the save and the next fight's body hold the max HP grown; two spirits let go went to nobody");
+        GD.Print($"  shelter  fire spirits   asked first; each fighter of the team of three is one button under three spirits, and the window has no other but its way out and its \"?\"; the cursor over one lights it and gives nothing; a click gives one spirit at once ('+{spiritHp:0.#} HP'; '+{pomeGrown:0.#} HP · +{pomeGrown:0.#} max'), and only one; the last closes the window by itself: the day ends, the Blessing is spent, the save and the next fight's body hold the max HP grown; the way out says '{FireSpiritPanel.LeaveLine(all - 1)}', asks nothing, and the two left went to nobody");
     }
 
-    /// <summary>Presses a slot's Give through the window's own method: true if a spirit changed hands.</summary>
-    private static bool Give(FireSpiritPanel fire, int slot) => fire.Give(slot);
+    /// <summary>
+    /// The most spirits a story's file may give (<see cref="BlessingNumbers.MostFireSpirits"/>: the file is
+    /// refused with more, "as many as the fire's window lays out") are laid out: every one stands in the
+    /// row inside the window, and all of them on ONE fighter's button stay on that button (a small spirit
+    /// each up to three, then one and their number). The story's file is patched in memory, as a designer
+    /// would write it, and put back.
+    /// </summary>
+    private async Task TheMostFireSpirits()
+    {
+        RunState run = RunState.Instance;
+        int most = BlessingNumbers.MostFireSpirits;
+        Func<string, string> read = Balance.ReadText;
+        try
+        {
+            Balance.ReadText = file =>
+            {
+                string text = read(file);
+                if (text == null || file != Balance.FileOf("Shared/Story")) return text;
+                JsonObject tree = JsonNode.Parse(text).AsObject();
+                tree["blessing"]["fireSpirits"] = most;
+                return tree.ToJsonString();
+            };
+            Balance.Forget();
+            Expect(run.StartNewRunInSlot(0, "HUBMOSTSPIRITS", out string error), "most spirits: a run could not start: " + error);
+            BlessingNumbers rules = run.BlessingRules;
+            Expect(rules.FireSpirits == most && most > 3, $"most spirits: premise — the patched story gives {rules.FireSpirits} spirits; the most a file may give is {most}");
+            MapNode hub = FirstOf(run, MapGenerator.PomegraknightHome, node => node.Kind == NodeKind.TransportHub);
+            ProtagonistState lead = run.FindProtagonist(run.ActiveBuild[0]);
+            lead.HpRatio = 1f;
+            string where = $"most spirits {hub?.Id}";
+            ShelterController shelter = hub == null ? null : await EnterShelter(where, hub);
+            if (shelter == null) return;
+            int day = run.Day;
+            FireSpiritPanel fire = await LightTheFire(where, shelter, Pad(shelter));
+            if (fire == null) return;
+            Button card = fire.FighterButton(0);
+            Rect2 window = fire.GetGlobalRect(), screen = GetViewport().GetVisibleRect();
+            Expect(fire.Spirits == most && SpiritsStanding(fire) == most && window.Encloses(fire.HandRow.GetGlobalRect()) && screen.Encloses(window),
+                $"{where}: {SpiritsStanding(fire)} of {fire.Spirits} spirits stand in a row at {fire.HandRow.GetGlobalRect()}; all {most} stand inside the window ({window}), on the screen");
+            if (card == null) return;
+            // Every one to the same fighter: what the button shows of them never leaves the button.
+            for (int given = 1; given <= most && IsInstanceValid(fire) && !fire.Finished; given++)
+            {
+                await ClickOn(card);
+                if (!IsInstanceValid(fire)) break;
+                var marks = card.FindChild("Given", true, false) as Control;
+                var count = card.FindChild("Count", true, false) as Label;
+                var next = card.FindChild("Next", true, false) as Control;
+                Rect2 button = card.GetGlobalRect().Grow(0.5f);
+                bool inside = marks != null && count != null && next != null && button.Encloses(marks.GetGlobalRect())
+                              && (!count.Visible || button.Encloses(count.GetGlobalRect())) && button.Encloses(next.GetGlobalRect());
+                string shown = given <= 3 ? $"{given} small spirit(s)" : $"one small spirit and '×{given}'";
+                bool told = marks != null && count != null && (given <= 3 ? marks.GetChildCount() == given && !count.Visible : marks.GetChildCount() == 1 && count.Visible && count.Text == $"×{given}");
+                Expect(fire.GivenTo(0) == given && inside && told,
+                    $"{where}: with {given} of {most} given to one fighter its button must show {shown}, inside the button ({fire.GivenTo(0)} given; marks {marks?.GetChildCount()} at {marks?.GetGlobalRect()}, count '{count?.Text}', the button {card.GetGlobalRect()})");
+                if (given == most - 1) await Shot("fire2-five-on-one");
+            }
+            Expect(await SceneIs<MapController>(600) != null && run.Day == day + 1, $"{where}: the last of {most} spirits must close the window and end the day (day {day} → {run.Day})");
+            float grown = most * rules.FireSpiritHealShare * 100f / rules.FireSpiritExcessPerMaxHp;
+            Expect(Near(lead.SpiritMaxHpPoints, grown, 0.01f) && Near(lead.HpRatio, 1f),
+                $"{where}: {most} spirits on a full fighter grow its max HP by {lead.SpiritMaxHpPoints:0.##} points; a third of {most} × {rules.FireSpiritHealShare * 100f:0} is {grown:0.##}");
+            GD.Print($"  shelter  most spirits   a story's file giving {most} (the most it may): all stand in the row inside the window; all {most} clicked onto one fighter stay on its button (a small spirit each to three, then one and '×{most}'), the last closes the window, and the fighter's max HP is up {grown:0.#} points");
+        }
+        finally
+        {
+            Balance.ReadText = read;
+            Balance.Forget();
+            SaveGameService.DeleteSlot(0, out _);
+        }
+        // The files' own numbers are read again.
+        Expect(run.StartNewRunInSlot(0, "HUBMOSTSPIRITSBACK", out _) && run.BlessingRules.FireSpirits == 3,
+            $"most spirits: put back, the story's own file must be read again ({run.BlessingRules.FireSpirits} spirits; it gives 3)");
+        SaveGameService.DeleteSlot(0, out _);
+    }
 
     /// <summary>An Eidolon Shelter's fire in front of an unconquered far shore: the crossing writes the run
     /// before that fight, and the save it writes must hold neither the spirits' healing nor a Blessing
-    /// unspent beside it (a fight quit there would wake healed, with the fire still to use).</summary>
+    /// unspent beside it (a fight quit there would wake healed, with the fire still to use). A click gives
+    /// at once in the window; the run's record is written after the crossing's save.</summary>
     private async Task TheFireAtTheBridge()
     {
         RunState run = RunState.Instance;
@@ -657,15 +865,22 @@ public partial class RecruitShelterCheck
         int day = run.Day;
         FireSpiritPanel fire = await LightTheFire(where, shelter, pad);
         if (fire == null) return;
-        for (int i = 0; i < fire.Spirits; i++) Press(fire, "Give0");
-        Press(fire, "Done");
+        // Every spirit to the lone fighter, click after click: each lands in the window at once; the run's
+        // record waits for the crossing.
+        for (int i = 0; i < fire.Spirits; i++)
+        {
+            Press(fire, "Fighter0");
+            if (i == 0)
+                Expect(fire.GivenTo(0) == 1 && Near(lead.HpRatio, 0.5f) && run.IsShelterBlessed(bridge.Id) && run.CurrentNodeId == bridge.Id,
+                    $"{where}: the first spirit given must show on the fighter's button and leave the run's record for the crossing ({fire.GivenTo(0)} given; the record at {lead.HpRatio:P0})");
+        }
         GameManager arena = null;
         for (int i = 0; i < 600 && arena == null; i++)
         {
             await Ticks(1);
             if (GetTree().CurrentScene is GameManager found && found.IsNodeReady() && run.CurrentAdventure?.NodeId == b.Id && found.CurrentMission != null && found != _lastArena) arena = found;
         }
-        Expect(arena != null && run.CurrentNodeId == b.Id && run.Day == day && !run.IsShelterBlessed(bridge.Id), $"{where}: the fire done with must cross into the fight at {b.Id} (on {run.CurrentNodeId}, day {day} → {run.Day})");
+        Expect(arena != null && run.CurrentNodeId == b.Id && run.Day == day && !run.IsShelterBlessed(bridge.Id), $"{where}: the last spirit given must close the fire and cross into the fight at {b.Id} (on {run.CurrentNodeId}, day {day} → {run.Day})");
         if (arena == null) return;
         _lastArena = arena;
         Expect(Near(lead.HpRatio, 1f) && lead.SpiritMaxHpPoints > 0f, $"{where}: across, the lead must have the spirits' healing ({lead.HpRatio:P0}, +{lead.SpiritMaxHpPoints:0.##})");
@@ -677,7 +892,7 @@ public partial class RecruitShelterCheck
         Expect(await Win(arena), $"{where}: the fight did not resolve");
         await EndTheDay(where);
         SaveGameService.DeleteSlot(0, out _);
-        GD.Print("  shelter  bridge fire    an Eidolon Shelter's three wear no sign (the crossing takes no stamina); its fire opens the window, crosses first and heals after: the save written before the far fight holds neither the healing nor a Blessing unspent beside it");
+        GD.Print("  shelter  bridge fire    an Eidolon Shelter's three wear no sign (the crossing takes no stamina); its fire opens the window; a click shows on the fighter's button at once, and the run's record is written after the crossing: the save written before the far fight holds neither the healing nor a Blessing unspent beside it");
     }
 
     // ================================================================ a hub's chest, in the room
@@ -722,6 +937,9 @@ public partial class RecruitShelterCheck
         Expect(shelter.TryUseStation(), $"{where}: the chest could not be used");
         SeaChestPanel chest = PanelOf<SeaChestPanel>(shelter);
         Expect(chest != null && shelter.WalkerFrozen && chest.LeadText.Contains("take one"), $"{where}: using the chest must open its screen and hold the walker still ('{chest?.LeadText}')");
+        // What the chest allows is its "?"'s to say; what its items are is theirs (it is what is being chosen).
+        await Frames(3);
+        if (chest != null) await ExpectHelp(where, chest, label => label.Text.StartsWith("Passive:") || label.Text.StartsWith("Skill:"), shot: "chest2-help");
         foreach (string id in offer)
             Expect(chest?.FindChild("Take_" + id, true, false) is Button { Disabled: false }, $"{where}: the chest shows no Take for {id}");
         await Ticks(4);
@@ -779,6 +997,25 @@ public partial class RecruitShelterCheck
                 $"{where}: slot {i + 1} is {slots[i]}; every slot stands on the floor, the size of the first, a metre wide or more");
             Expect(slots[i].Position.X >= -plantation.WidthPx / 2f - 0.5f && slots[i].End.X <= plantation.WidthPx / 2f + 0.5f, $"{where}: slot {i + 1} ({slots[i]}) is not inside the plantation's {plantation.WidthPx:0} px of floor");
             if (i > 0) Expect(slots[i].Position.X >= slots[i - 1].End.X, $"{where}: slot {i + 1} ({slots[i]}) is not to the right of slot {i} ({slots[i - 1]}): the slots stand in a row");
+        }
+    }
+
+    /// <summary>Under each of the panel's slots stands one line and nothing else (the owner, 2026-12-14):
+    /// a plot's column holds its slot and that line; the line is under the slot, short, and not empty.</summary>
+    private void ExpectOneLineUnderEachSlot(string where, PlantationPanel panel, int plots)
+    {
+        for (int i = 0; i < plots; i++)
+        {
+            Node column = panel.SlotRow.GetChildCount() > i ? panel.SlotRow.GetChild(i) : null;
+            PlotSlotView slot = panel.Slot(i);
+            var line = column?.FindChild($"Yield{i}", true, false) as Label;
+            var things = new List<string>();
+            if (column != null) foreach (Node child in column.GetChildren()) things.Add(child.Name.ToString());
+            Expect(column != null && slot != null && line != null && things.Count == 2 && things[0] == $"Harvest{i}" && things[1] == $"Yield{i}",
+                $"{where}: slot {i + 1}'s column holds [{string.Join(", ", things)}]; under a slot stands one line, its expected harvest, and nothing else");
+            if (slot == null || line == null) continue;
+            Expect(line.GetGlobalRect().Position.Y >= slot.GetGlobalRect().End.Y - 1f && line.Text.Length is > 0 and <= 40 && line.GetLineCount() == 1,
+                $"{where}: under slot {i + 1} stands '{line.Text}' at {line.GetGlobalRect()} (the slot ends at y {slot.GetGlobalRect().End.Y:0}); it is one short line under the slot");
         }
     }
 

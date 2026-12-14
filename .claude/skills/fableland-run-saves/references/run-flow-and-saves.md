@@ -2,6 +2,14 @@
 
 Part of the `fableland-run-saves` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A window that gives click by click hands the run the lot when it closes — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session: the fire spirits; `Docs/NODES.gdd` §5.5)
+
+- **A window that gives click by click keeps what it gave until it closes** (`fableland-run-saves`; the second
+  half of "what a step gives comes after the save the step writes", §8). Giving at once in the run would have put
+  an Eidolon Shelter's healing into the crossing's save beside a Blessing unspent. Rule: such a window shows each
+  gift at once and hands the run the lot when it closes; the opener orders it against its save. Breaks r9 and r10
+  fail it.
+
 ### What a step gives comes after the save the step writes — a caveat (v0.22.10, the `hub` agent of the `game-start` session: the fire spirits at an Eidolon Shelter; `Docs/NODES.gdd` §5)
 
 - **What a step gives comes after the save the step writes** (`fableland-run-saves`, run flow; designed around).

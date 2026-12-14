@@ -2,6 +2,12 @@
 
 Part of the `fableland-dev-tooling` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A capture of the viewport has no cursor — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session: the hub's pictures)
+
+- **A capture of the viewport has no cursor in it** (`fableland-dev-tooling`, captures). A picture that must show
+  where the cursor is draws its own: `HoverAt` puts an arrow on a top `CanvasLayer` when `--shots` is given, and
+  `NoCursor()` takes it away. Hold the pointer beside a small control's glyph, not on it (the arrow hid the "?").
+
 ### A cutter nobody runs rots — a caveat (v0.22.6, the `yard` agent of the `game-start` session: `Tools/realm_art/kh_objects.py castle`)
 
 - **`fableland-dev-tooling`: a cutter nobody runs rots.** Symptom: `kh_objects.py castle` died with `NameError:

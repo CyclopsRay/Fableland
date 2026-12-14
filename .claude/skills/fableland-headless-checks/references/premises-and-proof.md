@@ -2,6 +2,12 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Commit before a mutation run — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session)
+
+- **The mutation driver restores with `git checkout -- <file>`: commit before a mutation run**
+  (`fableland-headless-checks`, mutation runs). Uncommitted lines of the broken file go with the mutant. (Noticed
+  before it bit: the polish of the last hour was in three of the files to be broken.)
+
 ### A mutant that changes nothing, and a window freed under the check — two caveats (v0.22.10, the `hub` agent of the `game-start` session: RecruitShelterCheck)
 
 - **A box container's orientation is fixed: a mutant that "turns" an `HBoxContainer` does nothing**

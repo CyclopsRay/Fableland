@@ -2,6 +2,14 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A hover can be held and checked headless — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session: RecruitShelterCheck)
+
+- **A hover can be held and checked headless** (`fableland-headless-checks`). Push an `InputEventMouseMotion` into
+  the viewport at the control's centre: `mouse_entered` fires and `IsHovered()` answers on the next frame; push it
+  on every frame waited (v0.13.5: in a window the real cursor takes a single push back). Move the cursor off when
+  done, or the next section starts with a control still hovered. `HoverAt` / `HoverOn` in
+  `RecruitShelterCheck.Hub.cs`.
+
 ### The room being left still answers, and nothing is on screen headless — two caveats (v0.22.10, the `hub` agent of the `game-start` session: RecruitShelterCheck)
 
 - **`SceneIs<ShelterController>` answers with the room being left** (`fableland-headless-checks`, timing). A

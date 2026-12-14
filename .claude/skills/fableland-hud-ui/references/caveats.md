@@ -2,6 +2,22 @@
 
 Part of the `fableland-hud-ui` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The question mark's bubble, and a button that reads as words — two caveats (v0.22.11, the `hub` agent's revision, the `game-start` session; `Scripts/UI/HelpMark.cs`, `Docs/NODES.gdd` §5.0d)
+
+- **A floating panel sized by `ResetSize()` + `GetCombinedMinimumSize()` comes out thousands of pixels tall when it
+  holds a wrapping `Label`** (`fableland-hud-ui`; it bounds v0.14.5's "a `TopLevel` control floats a panel" and is
+  v0.12.10's letter-a-line again). Symptom: the "?"'s bubble was 458 × 5,292 px for five lines; the check said so
+  ("the explanation must be out, under it and on the screen … at (368, 8), (458, 5292)"). A wrapping label asks for
+  the height of its words at the width it has, and before it is laid out that is one letter a line; reading the
+  label's own size back after setting it returns the same. Sizing from `Font.GetMultilineStringSize` then cut the
+  last line (it wraps a little differently from the label; seen in a capture, not by the check). Rule: a plain
+  `Panel`; give the label its width, ask `GetLineCount()` and `GetLineHeight()` (they shape the text at once),
+  and size the label and the panel from that; never from a container's minimum, never from the label's size read
+  back.
+- **The engine's own button on a dark panel is the panel's colour** (`fableland-hud-ui`; seen in a capture). A
+  small one standing by itself read as a line of words (the fire's way out, a seed's Plant). `ShelterPanels.Outlined`
+  gives it a thin edge; a full-width Done and a Take beside an item read without.
+
 ### The shelter's panels: a line that wraps, a panel that grows — two caveats (v0.22.10, the `hub` agent of the `game-start` session; `Docs/NODES.gdd` §5.0)
 
 - **A status line that wraps runs under the prompt box** (`fableland-hud-ui`; found in the first capture of the

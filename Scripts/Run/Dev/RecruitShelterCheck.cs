@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Godot;
 using Fableland.Data;
 using Fableland.Debug;
+using Fableland.Items;
 using Fableland.Map;
 using Fableland.MapCreation.Runtime;
 using Fableland.Missions;
@@ -128,6 +129,7 @@ public partial class RecruitShelterCheck : Node
             await SpentHubAndNoStamina();
             await TheCostSign();
             await TheFireSpirits();
+            await TheMostFireSpirits();
             await CrossTheEidolonShelter();
             await TheFireAtTheBridge();
             await TheLastShelter();
@@ -696,6 +698,9 @@ public partial class RecruitShelterCheck : Node
         Expect(await WalkTo(shelter, pad, ShelterTable.TeamBoard), $"{where}: could not walk to the team board");
         Expect(shelter.TryUseStation() && shelter.TeamBuildOpen && shelter.WalkerFrozen, $"{where}: the team board did not open Team Build");
         await Shot("hub-team-build");
+        // The first "?" by a title was Team Build's; it is the one every window shares now (2026-12-14).
+        await Frames(12);     // its content fades in
+        await ExpectHelp(where + " (Team Build)", PanelOf<Panel>(shelter), shot: "teambuild2-help");
         x = shelter.Walker.GlobalPosition.X;
         Expect(run.TrySetActiveBuild(new[] { "Pixolotl", "Pomegraknight" }, out string error), "hub: Team Build could not field Pixolotl: " + error);
         shelter.CloseTeamBuild();
@@ -797,12 +802,11 @@ public partial class RecruitShelterCheck : Node
         Expect(dialog != null && dialog.Title == "Eidolon Shelter", $"{where}: the campfire asked '{dialog?.Title}'");
         dialog?.EmitSignal(AcceptDialog.SignalName.Confirmed);
         await Ticks(4);
-        // The fire's window first (2026-12-14): one spirit to the lone fighter, and across.
+        // The fire's window first (2026-12-14): one spirit to the lone fighter, the way out, and across.
         FireSpiritPanel fire = PanelOf<FireSpiritPanel>(shelter);
         Expect(fire != null && run.IsShelterBlessed(bridge.Id) && GetTree().CurrentScene == shelter, $"{where}: confirmed, the campfire must open the fire spirits' window before it crosses");
-        Press(fire, "Give0");
-        Press(fire, "Done");
-        Press(fire, "LetGo");
+        Press(fire, "Fighter0");
+        Press(fire, "Leave");
         float healed = 0.5f + run.BlessingRules.FireSpiritHealShare;
         Expect(await SceneIs<MapController>(600) != null && run.CurrentNodeId == b.Id && run.Day == day && !run.IsShelterBlessed(bridge.Id)
                && run.Owned.TrueForAll(p => Mathf.IsEqualApprox(p.HpRatio, healed)),
@@ -900,16 +904,33 @@ public partial class RecruitShelterCheck : Node
         ExpectPanelSlotsInARow(where, panel, ItemLedger.PlotsPerHub);
         Expect(plantation.Plots.Count == ItemLedger.PlotsPerHub && plantation.Plots[0].Empty && plantation.Plots[1].Empty && panel.Slot(0)?.Plot.Empty == true && panel.Slot(1)?.Plot.Empty == true,
             $"{where}: with nothing sown every slot must be empty, in the room and in the panel");
+        // Under a slot stands one line and nothing else (the owner, 2026-12-14): an empty one says so; a seed
+        // of the backpack is planted from the row under the slots, and says under itself what it would give.
+        string mushrooms4 = $"{ItemLedger.Harvests["rotten_mushroom"].Count}× {ItemCatalog.DisplayName(ItemLedger.Harvests["rotten_mushroom"].Fruit)}";
+        ExpectOneLineUnderEachSlot(where, panel, ItemLedger.PlotsPerHub);
+        Expect(panel.UnderSlot(0) == PlantationPanel.EmptyWord && panel.UnderSlot(1) == PlantationPanel.EmptyWord,
+            $"{where}: under two empty slots stands '{panel.UnderSlot(0)}' and '{panel.UnderSlot(1)}'; it is '{PlantationPanel.EmptyWord}'");
+        Expect(panel.FindChild("Plant_rotten_mushroom", true, false) is Button { Disabled: false } && panel.UnderSeed("rotten_mushroom") == mushrooms4 && mushrooms4 == "4× A Weird Mushroom",
+            $"{where}: the backpack's Rotten Mushroom must be offered for planting, with what it would give under it ('{panel.UnderSeed("rotten_mushroom")}' for '{mushrooms4}')");
+        Expect(panel.FindChild("Harvest0", true, false) is Button { Disabled: true }, $"{where}: an empty slot is something to harvest");
+        await ExpectHelp(where, panel, shot: "plantation2-help");
         await Shot("hub-plantation-empty");
-        Press(panel, "Plant0_rotten_mushroom");
+        Press(panel, "Plant_rotten_mushroom");
         PlotState plot = run.Ledger.PlotsAt(hub.Id)[0];
         Expect(plot.DefId == "rotten_mushroom" && plot.DaysLeft == 4 && !run.Items.Exists(item => item.DefId == "rotten_mushroom"),
-            $"{where}: the panel's Plant must sow the backpack's Rotten Mushroom for 4 days ({plot.DefId}, {plot.DaysLeft})");
+            $"{where}: the panel's Plant must sow the backpack's Rotten Mushroom, in the first empty slot, for 4 days ({plot.DefId}, {plot.DaysLeft})");
         await Frames(3);
         ExpectPanelSlotsInARow(where + " (sown)", panel, ItemLedger.PlotsPerHub);
         PlotView sown = panel.Slot(0)?.Plot ?? default;
         Expect(sown.DefId == "rotten_mushroom" && sown.DaysTotal == 4 && sown.DaysLeft == 4 && sown.Growth == 0f && !sown.Ripe && panel.Slot(1)?.Plot.Empty == true,
             $"{where}: sown, the panel's first slot must show the Rotten Mushroom just planted and the second stay empty ({sown})");
+        // Under the planted slot: what it will give, and only that. How far along it is, is in its picture.
+        ExpectOneLineUnderEachSlot(where + " (sown)", panel, ItemLedger.PlotsPerHub);
+        Expect(panel.UnderSlot(0) == mushrooms4 && panel.UnderSlot(1) == PlantationPanel.EmptyWord && panel.SeedRow.GetChildCount() == 0 && !panel.SeedRow.Visible,
+            $"{where}: under the planted slot stands '{panel.UnderSlot(0)}' (its expected harvest is '{mushrooms4}'), under the empty one '{panel.UnderSlot(1)}', and with no seed left {panel.SeedRow.GetChildCount()} are offered");
+        // The planter boxes in the room behind the panel show what the panel's slots show, at once.
+        Expect(plantation.Plots[0].DefId == "rotten_mushroom" && plantation.Plots[1].Empty,
+            $"{where}: with the panel still open the room's first planter box must show the Rotten Mushroom just planted ({plantation.Plots[0]})");
         Press(panel, "Done");
         await Ticks(2);
         Expect(!shelter.WalkerFrozen, $"{where}: Done must free the walker");
@@ -922,7 +943,36 @@ public partial class RecruitShelterCheck : Node
         Expect(half.DefId == "rotten_mushroom" && half.DaysGrown == 2 && Mathf.IsEqualApprox(half.Growth, 0.5f) && !half.Ripe && plantation.Plots[1].Empty && panel.Slot(0)?.Plot == half,
             $"{where}: two days on, the room's first slot must show the mushroom half grown, as the panel's does ({half}; the panel's {panel.Slot(0)?.Plot})");
         ExpectSlotsInARow(where + " (growing)", plantation, ItemLedger.PlotsPerHub);
+        Expect(panel.UnderSlot(0) == mushrooms4, $"{where}: half grown, under the slot still stands its expected harvest and no count of days ('{panel.UnderSlot(0)}')");
         await Shot("hub-plantation-growing");
+
+        // A crop whose harvest is drawn at harvest says the one word "random" under its slot. No plant of
+        // the game is such a crop today, so one is made for this walk: Pixolotl's Wish is marked so, planted
+        // beside the mushroom, and put back as it was.
+        Expect(ItemLedger.RandomHarvests.Count == 0 && ItemLedger.ExpectedHarvest("pixolotls_wish") == "2× Pixolotl's Feather" && ItemLedger.ExpectedHarvest("dd") == "",
+            $"{where}: premise — no harvest is random today ({ItemLedger.RandomHarvests.Count} are), and Pixolotl's Wish is expected to give '{ItemLedger.ExpectedHarvest("pixolotls_wish")}'");
+        try
+        {
+            ItemLedger.RandomHarvests.Add("pixolotls_wish");
+            run.AddItem("pixolotls_wish");
+            panel.Rebuild();
+            await Frames(3);
+            Expect(panel.UnderSeed("pixolotls_wish") == ItemLedger.RandomHarvestWord && ItemLedger.RandomHarvestWord == "random",
+                $"{where}: under a seed whose harvest is drawn at harvest stands '{panel.UnderSeed("pixolotls_wish")}'; it is the one word 'random'");
+            Press(panel, "Plant_pixolotls_wish");
+            await Frames(3);
+            ExpectOneLineUnderEachSlot(where + " (a known harvest and a random one)", panel, ItemLedger.PlotsPerHub);
+            Expect(run.Ledger.PlotsAt(hub.Id)[1].DefId == "pixolotls_wish" && panel.UnderSlot(1) == "random" && panel.UnderSlot(0) == mushrooms4,
+                $"{where}: under the slot of a crop with a random harvest stands '{panel.UnderSlot(1)}' (it is 'random'), and under the mushroom's '{panel.UnderSlot(0)}'");
+            await Shot("plantation2-known-and-random");
+        }
+        finally
+        {
+            ItemLedger.RandomHarvests.Remove("pixolotls_wish");
+        }
+        panel.Rebuild();
+        await Frames(2);
+        Expect(panel.UnderSlot(1) == "2× Pixolotl's Feather", $"{where}: put back as it is, Pixolotl's Wish says its own harvest under its slot ('{panel.UnderSlot(1)}')");
         Press(panel, "Done");
         await Ticks(2);
         Expect(await WalkTo(shelter, pad, ShelterTable.EnchantingAltar), $"{where}: could not walk past the plantation");
@@ -935,20 +985,25 @@ public partial class RecruitShelterCheck : Node
         panel = PanelOf<PlantationPanel>(shelter);
         await Frames(3);
         Expect(plantation.Plots[0].Ripe && Mathf.IsEqualApprox(plantation.Plots[0].Growth, 1f) && panel.Slot(0)?.Plot.Ripe == true, $"{where}: after four days the slot must show its crop ripe ({plantation.Plots[0]})");
+        // Ripe, the slot is the thing to click: it says so in its own picture, and nothing is added under it.
+        ExpectOneLineUnderEachSlot(where + " (ripe)", panel, ItemLedger.PlotsPerHub);
+        Expect(panel.UnderSlot(0) == mushrooms4 && panel.FindChild("Harvest0", true, false) is Button { Disabled: false } ripe && ripe.FindChild("Ribbon", true, false) is Label { Text: "Harvest" }
+               && panel.FindChild("Harvest1", true, false) is Button { Disabled: true },
+            $"{where}: a ripe slot must be a button that says Harvest in its own picture, with its harvest under it ('{panel.UnderSlot(0)}'), and a slot still growing none");
         await Shot("hub-plantation-ripe");
-        Press(panel, "Harvest0");
+        await ClickOn(panel.FindChild("Harvest0", true, false) as Control);
         int mushrooms = run.Items.FindAll(item => item.DefId == "weird_mushroom").Count;
         Expect(mushrooms == 4 && run.Ledger.PlotsAt(hub.Id)[0].Empty && panel.NewsText.Contains("Harvested"),
             $"{where}: Harvest must give four Weird Mushrooms and free the plot ({mushrooms}; '{panel?.NewsText}')");
         await Frames(3);
-        Expect(panel.Slot(0)?.Plot.Empty == true, $"{where}: harvested, the panel's slot must be empty again");
+        Expect(panel.Slot(0)?.Plot.Empty == true && panel.UnderSlot(0) == PlantationPanel.EmptyWord, $"{where}: harvested, the panel's slot must be empty again, and say so under it ('{panel.UnderSlot(0)}')");
         await Shot("hub-plantation");
         Press(panel, "Done");
         await Ticks(2);
         Expect(plantation.Plots[0].Empty, $"{where}: harvested, the room's slot must be empty again");
         run.ReturnToMap();
         await SceneIs<MapController>(600);
-        GD.Print($"  shelter  plantation     walked to and used: {ItemLedger.PlotsPerHub} slots in a row, in the room and in the panel; a Rotten Mushroom sown from the panel, shown half grown after two day ends and ripe after four, harvested as four Weird Mushrooms");
+        GD.Print($"  shelter  plantation     walked to and used: {ItemLedger.PlotsPerHub} slots in a row, in the room and in the panel, one line under each and nothing else: '{PlantationPanel.EmptyWord}', then '{mushrooms4}' from sowing to ripe, and 'random' under a crop made random for the walk; a Rotten Mushroom sown from the row of seeds, shown half grown after two day ends and ripe after four, and gathered by a click on its slot");
     }
 
     /// <summary>The enchanting altar (ITEMS §7.1, v0.12.10): closed, and saying why, until a team
@@ -977,6 +1032,9 @@ public partial class RecruitShelterCheck : Node
         run.HoldItem(lead, RunState.BlessingOfShieldonId, fromBackpack: true);
         Expect(shelter.TryUseStation(), $"{where}: with the Blessing held the altar must open");
         EnchantPanel panel = PanelOf<EnchantPanel>(shelter);
+        await Frames(3);
+        if (panel != null) await ExpectHelp(where, panel, shot: "altar2-help");
+        Expect(panel != null && panel.HelpText.Contains("Blessing of Shieldon") && panel.HelpText.Contains("whole team"), $"{where}: the altar's \"?\" says '{panel?.HelpText}'");
         Expect(panel?.FindChild("Enchant_" + theVoid, true, false) is Button { Disabled: true },
             $"{where}: THE VOID is Eternal — its Enchant must be refused");
         Press(panel, "Enchant_" + heart);

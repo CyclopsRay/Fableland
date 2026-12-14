@@ -58,7 +58,8 @@ live in `Migration.md` (see §0 for the delivered prototype).
   arena's pause menu), the ship's whetstone and anvil, a story's shelter numbers (`blessing`, `hub`, `ship` in
   `Shared/Story.json`) or the VOID's rule for a function node also the start check,
   `res://Scenes/Run/GameStartCheck.tscn`; for a shelter's stations or room, the sign of a stamina cost, the campfire's
-  fire spirits, a hub's chest or the plantation's slots also the recruit and shelter check,
+  fire spirits, a hub's chest, the plantation's slots or a window's title and its question mark (`HelpMark`) also the
+  recruit and shelter check,
   `res://Scenes/Run/RecruitShelterCheck.tscn`; for a fighter's movement or jump (`CharacterController`'s tick,
   `CharacterController.MoveFeel.cs`, a controls source, the jump and tolerance numbers of `Shared/Fighter.json`) also
   the move-feel check, `res://Scenes/Dev/MoveFeelCheck.tscn`; for the seagull, its spawn heights or

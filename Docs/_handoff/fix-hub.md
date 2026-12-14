@@ -42,6 +42,9 @@ Status: **see §9** (kept current; the last section says what is not done).
 
 ### 1.2 The campfire gives three fire spirits (b)
 
+*(The window of the first bullet was rebuilt the same day: each fighter is a button, a click gives a spirit at
+once, no Give / Take back / Done. See §10. The rest of this section stands.)*
+
 - Using the campfire asks as every Blessing ("…use all your stamina and the Blessing of this shelter…", with the
   VOID's warning on ground that falls tonight). On Yes the **fire's window** opens (`FireSpiritPanel`): the spirits
   above, in hand; the active team below, a card each (mugshot for the HP band it will have, "HP 120 / 150", a bar,
@@ -86,6 +89,9 @@ Status: **see §9** (kept current; the last section says what is not done).
 - The save: `MapSaveData.HubChests` (new; a list of `{ nodeId, taken }`; null when no chest is touched).
 
 ### 1.5 The plantation shows real slots, in a row
+
+*(What stands under a slot in the panel, and its buttons' names, changed the same day: one line, the expected
+harvest; `Plant_{defId}` in a row of seeds; a ripe slot is `Harvest{plot}`. See §10.)*
 
 - In the room: a planter box for each plot, side by side (`ShelterStationNode.SlotRects`, 2.2 m squares). In the
   panel: one column for each (`PlotSlotView` 132 px, name, state, buttons), in an `HBoxContainer`.
@@ -196,6 +202,8 @@ What they now hold (the text of a QA-manual entry is in §8a):
 
 ## 6. Deliberate breaks
 
+*(#4 and #5 broke the first fire's window, which is gone; §10.5's r3, r4 and r9 hold what they held.)*
+
 Each: one line broken, rebuilt, the check run, the file put back with `git checkout` (which makes the next build
 compile it again), and at the end a clean build and the full run of §5. Every one failed with a line that names
 the rule (the first is quoted). Nineteen breaks in twenty runs (#8 against two checks); the lead asked for the
@@ -239,7 +247,7 @@ bound in the file's validation). #1, #4 and #17 were run again on the final code
 2. **Which stations wear the sign**: the Blessing's three at a hub and the Last Shelter, the ship's two. Not an
    Eidolon Shelter's three (its Blessing takes no stamina), not the lantern or the road (they take nothing
    themselves).
-3. **The fire's window**: Take back, and nothing given until Done; the fighter is left full at the new max HP;
+3. **The fire's window**: ~~Take back, and nothing given until Done~~ (gone in the revision, §10.9); the fighter is left full at the new max HP;
    any fighter of the active team, not the bench; **the max HP is that fighter's alone** (Rest's was everyone's).
 4. **The ship's sharpening**: one, between the whetstone and the anvil, at a Blessing's cost (the day), in every
    story so far.
@@ -300,6 +308,8 @@ bound in the file's validation). #1, #4 and #17 were run again on the final code
   again afterwards.
 
 ### 8a. The text of a QA-manual entry (`Docs/Instructions/40-QA.md` §2 is the lead's to edit)
+
+*(§10.8 changes three of its sentences, its counts and its pictures' names.)*
 
 > **The recruit and shelter check — also the hub's rules (2026-12-14).**
 > `Godot --headless --path . res://Scenes/Run/RecruitShelterCheck.tscn` (exit 0 = clean; about 30 s; 4,996 checks).
@@ -368,3 +378,292 @@ Pictures (windowed, 1152 × 648), in `/private/tmp/claude-501/s/183330868486/scr
   what should go into them. `KNOWLEDGE.md`'s line on ATK and DEF still holds (the 10s are now the story's
   `blessing.sharpenAtk` / `sharpenDef`); its "permanently increased via shelter Blessings" is true of ATK and DEF,
   and max HP is now the fire spirits'.
+
+## 10. Revision of 2026-12-14
+
+The owner saw the pictures of §9 and asked, the same day, for three changes to the windows:
+
+> 2. the current description in the menu is too much. We had that "question mark" by the title design so when the
+> cursor hover over the questionmark the explaination pops out. For fire spirits, we can further simplify the
+> window, each protagonist is a button and when the cursor move over it and click, the spirit is used up. You
+> wouldn't think that the player needs to overthink in healing which protagonist and even regret, right?
+> 3. For plantation below the slot is the "expected harvest" and if the outcome is random just place "random" below
+
+First the branch was brought up to the lead's: `git merge b9d83415` (v0.22.10; the merge commit `666c25f6` has the
+lead's tree exactly), `--import`, a build (0 errors, 0 warnings). No version bump here either. The revision's
+commits (the top of `git log --oneline b9d83415..HEAD`):
+
+```
+3d676ced fix(hub): the room's planter boxes follow the plantation's panel at once; six spirits on one fighter stay on its button; the hand-off's section on the revision (results still to fill)
+43a9130c fix(hub): the docs of the revision — NODES §5.0c, §5.0d, §5.5 with the owner's words and my choices; the closing beat's timer is guarded
+b5b0778f fix(hub): a light edge on the fire's way out and on a seed's button, so each reads as something to press
+516807c5 fix(hub): a question mark by every window's title, a fighter is a button at the fire, the expected harvest under each slot
+666c25f6 Merge commit 'b9d83415' into worktree-agent-aa14abcf4ad6531f3
+```
+
+and one more after them, which only fills in this section's result lines. (That command also lists the eleven
+commits of §1 to §9, `7367275e` … `730e0276`: the lead's `b9d83415` holds their work as one commit, not as
+ancestors. `git diff b9d83415 HEAD` is the revision alone.)
+
+**What this section replaces above**: §1.2's window (Give / Take back / Done, the warning, Stay / Let go), §1.5's
+column under a slot and its buttons' names, §7's choice 3 where it says Take back and nothing given until Done,
+§8a's sentences on the fire's window and the plantation, and breaks #4 and #5 of §6 (they broke a window that is
+gone: r3, r4 and r9 below take their place). The rule, the numbers, the save, the sign, the chest and the ship
+are as §1 to §4 say.
+
+### 10.1 The three revisions
+
+1. **A question mark by the title instead of a paragraph.** `HelpMark` (`Scripts/UI/HelpMark.cs`, new): a round
+   "?" beside a window's title. While the cursor is over it the window's explanation is out, in a bubble under
+   the mark; when the cursor leaves it is gone. One pattern: a window builds its title with
+   `ShelterPanels.TitleRow(title, explanation)` and has it (`ShelterPanels.HelpOf(window)` finds it). The design
+   that existed was Team Build's "?" (a button with an engine tooltip in `ShelterController.BuildTeamBuildPanel`),
+   the only one in the game; it is this mark now.
+2. **Fire spirits: a fighter is a button.** `FireSpiritPanel` is rebuilt: the spirits in a row, and under them one
+   button for each fighter of the active team (its face, its name, "HP 75 / 150", a bar). The cursor over one
+   lights it (a gold edge, a warm fill, the bar's preview brighter). A click gives it one spirit at once: the
+   spirit leaves the row (a faint ring stays where it stood), a small one lands on the button, the HP and the
+   face change. No Give, no Take back, no Done, nothing to confirm. What the next spirit would do is on the
+   button without reading: a pale stretch of the bar (the healing, and past the bar's old end, after a tick, the
+   max HP it would add) and one light line, "+45 HP" or "+24 HP · +15 max". The last spirit closes the window by
+   itself, 0.7 s later.
+3. **Plantation: under each slot, the expected harvest.** A plot's column is its slot and one line: "4× A Weird
+   Mushroom", from the day it is planted to the day it is gathered; the one word "random" where the harvest is
+   drawn at harvest; "empty" under a slot that holds nothing (mine). Nothing else stands under a slot. How far
+   along is in the slot's picture (the plant's height, a pip a day); a ripe slot glows, wears "Harvest" across
+   its top and is itself the thing to click; seeds are planted from one row under the slots (a button for each
+   kind in the backpack, and under it what it would give), into the first empty slot.
+   `ItemLedger.ExpectedHarvest(defId)` writes the line, `ItemLedger.RandomHarvests` says which crops are random.
+
+**"random" is under no slot of the game today.** All three harvests are fixed in the code (a Rotten Mushroom
+4× A Weird Mushroom, Pixolotl's Wish 2× Pixolotl's Feather, Pome's Seed 2× Pome's Bravery), so every slot names
+its fruit. The word, the rule and the check are there: a crop's id in `RandomHarvests` makes its slot and its
+seed say "random". The picture of it (`11_…`) and the check's line use Pixolotl's Wish **marked random for that
+walk only** and put back. Which crop the owner means by a random outcome is a question for them (§10.9).
+
+### 10.2 Which windows got the "?"
+
+All five windows of a shelter's room (its confirmations are questions, not windows):
+
+| Window | Built in | It had | Its "?" says |
+|--------|----------|--------|--------------|
+| **Team Build** | `ShelterController.BuildTeamBuildPanel` | a "?" with an engine tooltip | the same words, without their "Team Build" heading |
+| **Fire spirits** | `FireSpiritPanel` | a paragraph under the title | from the story's numbers (`FireSpiritPanel.Explanation`): "The fire gives you three fire spirits. Click a fighter to give it one: a spirit heals 30% of that fighter's own max HP, at once. Healing past full is not lost: a third of it becomes max HP, for the rest of the run. A spirit you do not give is gone when you leave the fire." |
+| **Plantation** | `PlantationPanel` | a paragraph under the title | "Put a seed from the backpack into an empty slot; each day's end grows it. Under a slot stands what it will give. Click a ripe slot to harvest it. Pome's Seed, Pixolotl's Wish or A Rotten Mushroom grows here. If the VOID eats this hub, its slots go with it." (the crops' names are read from `ItemLedger.Harvests`) |
+| **Chest**, **Sea chest** | `SeaChestPanel` | a line under the title | what the story lets the player take and where it goes: "A story about friendship: take one of these. It goes to your lead's hand if it is empty, else to the backpack." |
+| **Enchanting altar** | `EnchantPanel` | a paragraph under the title | what an enchantment costs here (the Blessing of Shieldon, or the ship's own) and what it does |
+
+What a window still says itself is what the player is choosing between and what just happened: a chest's items
+say what they are, the altar's where they lie, a fighter's button its HP; one short line of news after an action.
+The check holds every window to it: no line of a window's own runs past 90 characters or repeats its mark.
+
+**Not changed, and maybe meant too**: the room's own prompt for the station in reach ("[E] Campfire: Call three
+fire spirits for your team — each heals 30% of a fighter's own max HP · uses the Blessing and ends the day") and
+the confirmations. They are not windows, and the prompt is the one thing that says what a station does before it
+is used. If "too much" was meant of the prompt as well, that is a small separate change.
+
+### 10.3 Leaving the fire early, and the save
+
+**One small button at the window's foot, apart from the fighters, whose face is its price**: "Leave the fire:
+2 spirits will be gone" (the count is live; "1 spirit will be gone"). A click leaves. Nothing more is asked; the
+spirits not given are gone, to nobody; the Blessing is spent and the day ends (or the bridge is crossed) exactly
+as after the last spirit. The window's "?" says the same. The button is not there once nothing is left to lose.
+There is no other way out of the window (no Esc, no click outside): the fire has been used.
+
+**The save rule, now that each click gives at once.** A click is final in the window at once; **the run's own
+record takes the spirits as the window closes**. `FireSpiritPanel` keeps what it gave and hands it over once, and
+`ShelterController` does with it what it did before: a hub gives, spends the Blessing and ends the day in one
+breath; an Eidolon Shelter crosses first (the crossing writes the run before a far fight) and gives after. The
+player sees no difference (the room behind the window is left the moment it closes), and no save can hold a
+healing beside a Blessing still to use. Nothing is saved while the window is open, as before: a game closed there
+wakes before the fire was used. Break r9 writes each click to the run at once and fails the bridge's check and the
+hub's; r10 gives before the crossing and fails the bridge's.
+
+### 10.4 Checks and result lines
+
+Run headless, one after another, each with `HOME` in the scratch folder, on `3d676ced` (the last commit that
+changes code; what follows it changes only this file):
+
+```
+RecruitShelterCheck: OK (5095 checks)
+GameStartCheck: OK (942 checks)
+FlowCheck: OK (115 checks)
+SaveBookCheck: OK (117 checks)
+HudCheck: OK (360 checks)
+MainPageCheck: clean
+TestingCheck: OK (467 checks)
+BalanceCheck: OK (332 checks, 53 files)
+DictionaryCheck: 60 entries (5 protagonists, 16 bosses, 14 foes, 14 items, 11 realms); 3073 checks, 0 errors, 0 warnings — PASS
+RunWalkCheck: OK (2077 checks, 7 worlds)
+```
+
+`RecruitShelterCheck` was also run in a window with `-- --shots=<dir>` on the same code: `RecruitShelterCheck: OK (5098 checks)`
+(three checks more there, as in §5: the sign's clock on and off the screen). Exit code 0 every time. Before the
+revision this branch had `RecruitShelterCheck` 4,996 and `GameStartCheck` 935 (§5). `FlowCheck`'s 115 (114 in §5)
+and `BalanceCheck`'s 332 checks over 53 files (327 over 52) came with the lead's tree in the merge: the revision
+touches neither check, nor any numeric file.
+
+**One thing seen once, not mine to explain.** `RunWalkCheck` was run three times on the revision's code and ended
+`OK (2077 checks, 7 worlds)`, exit 0, each time. In the first of the three its log held one engine exception,
+`System.InvalidOperationException: Handle is not initialized` in `ScriptManagerBridge.SwapGCHandleForType`, under
+`SceneTree.ChangeSceneToFile` called from the check's own `Enter` into a fight (`RunState.BeginAdventure`); the
+glue logged it and the walk went on. The two later runs are clean, none of the forty-odd earlier logs of this
+branch has it, and that check opens none of the windows changed here. It looks like the engine's own race between
+the collector and a scene swap; I could not make it come back.
+
+What changed in the checks:
+
+- **`RecruitShelterCheck`** — `TheFireSpirits` is rewritten for the new window: the window's buttons are one for
+  each fighter, `Leave` and `Help`, and no other; the cursor over a fighter lights it and gives nothing; a click
+  (a real one: mouse motion, press, release at the button's centre) gives that fighter one spirit at once, and
+  only it, and only one; a click on the title, on the spirits' row or on the "?" gives and takes nothing; the
+  way out names what it costs; nothing is spent or saved while the window is open; the last click closes the
+  window by itself, the day ends, the Blessing is spent, the save and the next fight's body hold what grew; a
+  second fire is left after one spirit and the two left go to nobody. `TheFireAtTheBridge` clicks three times
+  and holds the crossing's save to the run from before the fire. `ExpectHelp` (new) is run on the fire's window,
+  the plantation's, a hub's chest, the altar and Team Build: a "?" beside the title, its explanation out only
+  while the cursor is over it, on the screen, and no paragraph in the window. `TendThePlantation` holds one line
+  under each slot and nothing else (`ExpectOneLineUnderEachSlot`): "empty", then the expected harvest from sowing
+  to ripe, "random" under a crop made random for the walk; a seed is planted from the row; a ripe slot is
+  gathered by a click on it; the room's planter boxes behind the open panel show what its slots show.
+  `TheMostFireSpirits` (new) patches the story's file in memory to the most spirits a file may give (6): all
+  stand in the row inside the window, and all six clicked onto one fighter stay on its button (a small spirit
+  each up to three, then one and "×5").
+- **`GameStartCheck`** — the ship's sea chest and altar: the "?" beside the title, out only under the cursor; the
+  fire's explanation follows a story's numbers (`FireSpiritPanel.Explanation`).
+
+### 10.5 Deliberate breaks
+
+Twelve, each one line, rebuilt, `RecruitShelterCheck` run, the file put back; then a clean build (0 errors, 0
+warnings) and the run of §10.4. Every one failed by name (the first line of each). The five that matter most are
+r1, r3, r4, r5 and r9; r11 and r12 hold the two rules added last.
+
+| # | The break | The check's line |
+|---|-----------|------------------|
+| r1 | a click gives two spirits | `fire VK-H-1: a click on Pixolotl must give him one spirit at once, and only him, and only one (0/2/0 given, 1 to give, 1 standing; his button says 'HP 155 / 155')` |
+| r2 | the cursor over a fighter gives a spirit | `fire VK-H-1: with the cursor over Pixolotl his button must be lit and nothing given (lit True, 2 to give)` |
+| r3 | the last spirit does not close the window | `fire VK-H-1: the last spirit given must close the window by itself, end the day and spend the Blessing (day 1 → 1, blessed True, scene Shelter)` |
+| r4 | leaving gives the spirits left to the first fighter | `fire VK-H-2 (left with spirits to give): one spirit was given to Pixolotl (50%) and the fire left; the two not given must be gone, to nobody (Pomegraknight +20, Cleopastar +0)` |
+| r5 | the "?"'s explanation stays out when the cursor leaves | `fire VK-H-1: with the cursor off the "?" the explanation must be gone (out: True)` — and the same line for Team Build, the chest, the plantation and the altar |
+| r6 | the plantation's paragraph is back under its title | `plantation VK-H-1: the window carries a paragraph ('Put a seed from the backpack into an empty slot; …', 256 characters); what it explains is its "?"'s to say` |
+| r7 | a crop marked random names a fruit | `plantation VK-H-1: under the slot of a crop with a random harvest stands '2× Pixolotl's Feather' (it is 'random'), and under the mushroom's '4× A Weird Mushroom'` |
+| r8 | the days left are written under the slot | `plantation VK-H-1: half grown, under the slot still stands its expected harvest and no count of days ('4× A Weird Mushroom in 2 days')` |
+| r9 | each click is written to the run at once | `bridge fire TR-VK-1-1-KH-1-1-S: the first spirit given must show on the fighter's button and leave the run's record for the crossing (1 given; the record at 80%)` — and the save's line of r10, and the hub's amounts doubled |
+| r10 | an Eidolon Shelter's fire gives before it crosses | `bridge fire TR-VK-1-1-KH-1-1-S: the save written before the far fight holds HP 100% and +13.33 with the Blessing unspent; it must be the run from before the fire (half HP, nothing grown, the Blessing unspent), or a fight quit there wakes healed with the fire still to use` |
+| r11 | a button shows a small spirit for every one it has taken, however many | `most spirits VK-H-1: with 4 of 6 given to one fighter its button must show one small spirit and '×4', inside the button (4 given; marks 4 at (480, 340), (104, 34), count '', …)` |
+| r12 | the room's planter boxes wait for the panel to close | `plantation VK-H-1: with the panel still open the room's first planter box must show the Rotten Mushroom just planted (PlotView { DefId = , … Empty = True …})` |
+
+### 10.6 Pictures
+
+Windowed, 1152 × 648, from the check's own walk, in
+`/private/tmp/claude-501/s/183330868486/scratchpad/agents3/hub/shots/` (new names; the sixteen of §9 are untouched;
+the raw set is in `v5/` beside them). **Nothing was painted: $0.00 spent, no Rika credits.** The cursor in a
+picture is an arrow the check draws where it holds the pointer (a capture of the viewport has none).
+
+| Picture | Shows |
+|---------|-------|
+| `9_fire_cursor_over_a_fighter.png` | the fire's window, three spirits to give, the cursor over Pixolotl: his button lit |
+| `9b_fire_after_two_clicks.png` | after a click on Pixolotl and one on a full Pomegraknight: one spirit left, the cursor over Cleopastar |
+| `9c_fire_five_on_one_of_six.png` | a story patched to six spirits, five clicked onto one fighter: a small spirit and "×5" on its button |
+| `10_help_out_fire.png` · `10b_help_in_fire.png` | the fire's window with the cursor on its "?" and the explanation out · the same window without |
+| `10c_help_out_plantation.png` · `10d_help_out_chest.png` · `10e_help_out_altar.png` · `10f_help_out_team_build.png` | the other four windows with their "?" out |
+| `11_plantation_known_and_random.png` | the plantation's panel: "4× A Weird Mushroom" under one slot, "random" under the other (Pixolotl's Wish marked random for the picture, §10.1) |
+| `11b_plantation_empty_with_a_seed.png` · `11c_plantation_ripe.png` | two empty slots and a seed to plant · a ripe slot wearing "Harvest", a growing one beside it |
+
+### 10.7 Files
+
+New: `Scripts/UI/HelpMark.cs` (and its `.cs.uid`).
+Changed: `Scripts/Nodes/Shelter/{FireSpiritPanel,PlantationPanel,SeaChestPanel,EnchantPanel}.cs` (`ShelterPanels`,
+in the last, gained `TitleRow`, `HelpOf`, `Outlined`), `Scripts/Nodes/ShelterController.cs` (Team Build's "?", a
+comment, and `ShowPlots` made public for the plantation's panel; the campfire's flow is untouched), `Scripts/Run/ItemLedger.cs` (`ExpectedHarvest`, `RandomHarvests`,
+`RandomHarvestWord`), `Scripts/Run/Dev/{RecruitShelterCheck,RecruitShelterCheck.Hub,GameStartCheck}.cs`,
+`Docs/NODES.gdd` (§5.0, §5.0c, new §5.0d, §5.5, §10, §11.5), `Docs/ITEMS.gdd` (one note), this file.
+No save field, no numeric file, no `RunState` code changed. Not touched: `GameManager`, `RunOverController`, the
+HUD, `RunState`'s checkpoint code, and the lead's files (as in §4).
+
+### 10.8 For the lead to file
+
+**The QA manual** (`40-QA.md`; §8a's entry, changed sentences). In the recruit and shelter check's entry: the
+count is 5,095 (about 30 s); "the fire's window lists the team under the spirits, shows a split before it is made,
+gives nothing until Done, says so before the player leaves with spirits in hand, and those are gone" becomes
+
+> the fire's window shows each fighter of the team as one button under the spirits; the cursor over one lights it
+> and gives nothing; a click gives it one spirit at once, and only one; the window has no other button but its way
+> out and its "?"; the last spirit closes it by itself; its way out says what it costs, asks nothing, and the
+> spirits left go to nobody; nothing is written while the window is open, and an Eidolon Shelter's fire crosses
+> before the run takes the spirits; every window of the room (the fire's, the plantation's, a chest's, the
+> altar's, Team Build) has a "?" beside its title whose explanation is out only while the cursor is over it, and
+> none carries a paragraph (no line of its own over 90 characters); the most spirits a story's file may give (6)
+> are laid out, all on one fighter's button too;
+
+and "the plantation's slots stand in a row, in the room and in its panel, and show empty, half grown and ripe"
+gains "and under each stands one line and nothing else: its expected harvest, "random" where it is drawn at
+harvest, "empty" where nothing grows". Run it also after touching `HelpMark`, `ShelterPanels.TitleRow` or
+`ItemLedger.ExpectedHarvest`. Its pictures `fire-before`, `fire-after`, `fire-warning` are gone; it saves
+`fire2-hover`, `fire2-after-two-clicks`, `fire2-five-on-one`, `plantation2-known-and-random` and, for each window, `<name>2-help-out`
+and `<name>2-help-in` (`fire`, `plantation`, `chest`, `altar`, `teambuild`). The start check's entry: 942 checks;
+it also holds the "?" of the ship's sea chest and altar. For `CLAUDE.md`'s list, the recruit and shelter check's
+line gains "a window's title or its question mark (`HelpMark`)".
+
+**Caveats** (symptom, rule, why):
+
+- **A floating panel sized by `ResetSize()` + `GetCombinedMinimumSize()` comes out thousands of pixels tall when it
+  holds a wrapping `Label`** (`fableland-hud-ui`; it bounds v0.14.5's "a `TopLevel` control floats a panel" and is
+  v0.12.10's letter-a-line again). Symptom: the "?"'s bubble was 458 × 5,292 px for five lines; the check said so
+  ("the explanation must be out, under it and on the screen … at (368, 8), (458, 5292)"). A wrapping label asks for
+  the height of its words at the width it has, and before it is laid out that is one letter a line; reading the
+  label's own size back after setting it returns the same. Sizing from `Font.GetMultilineStringSize` then cut the
+  last line (it wraps a little differently from the label; seen in a capture, not by the check). Rule: a plain
+  `Panel`; give the label its width, ask `GetLineCount()` and `GetLineHeight()` (they shape the text at once),
+  and size the label and the panel from that; never from a container's minimum, never from the label's size read
+  back.
+- **A hover can be held and checked headless** (`fableland-headless-checks`). Push an `InputEventMouseMotion` into
+  the viewport at the control's centre: `mouse_entered` fires and `IsHovered()` answers on the next frame; push it
+  on every frame waited (v0.13.5: in a window the real cursor takes a single push back). Move the cursor off when
+  done, or the next section starts with a control still hovered. `HoverAt` / `HoverOn` in
+  `RecruitShelterCheck.Hub.cs`.
+- **A capture of the viewport has no cursor in it** (`fableland-dev-tooling`, captures). A picture that must show
+  where the cursor is draws its own: `HoverAt` puts an arrow on a top `CanvasLayer` when `--shots` is given, and
+  `NoCursor()` takes it away. Hold the pointer beside a small control's glyph, not on it (the arrow hid the "?").
+- **A window that gives click by click keeps what it gave until it closes** (`fableland-run-saves`; the second
+  half of "what a step gives comes after the save the step writes", §8). Giving at once in the run would have put
+  an Eidolon Shelter's healing into the crossing's save beside a Blessing unspent. Rule: such a window shows each
+  gift at once and hands the run the lot when it closes; the opener orders it against its save. Breaks r9 and r10
+  fail it.
+- **The mutation driver restores with `git checkout -- <file>`: commit before a mutation run**
+  (`fableland-headless-checks`, mutation runs). Uncommitted lines of the broken file go with the mutant. (Noticed
+  before it bit: the polish of the last hour was in three of the files to be broken.)
+- **The engine's own button on a dark panel is the panel's colour** (`fableland-hud-ui`; seen in a capture). A
+  small one standing by itself read as a line of words (the fire's way out, a seed's Plant). `ShelterPanels.Outlined`
+  gives it a thin edge; a full-width Done and a Take beside an item read without.
+
+### 10.9 My choices, for the owner (each marked "(mine; the owner's to change)" in `NODES.gdd` §5.0c, §5.0d, §5.5)
+
+1. **Leaving the fire early is one click on a button that says its price** ("Leave the fire: 2 spirits will be
+   gone"), with no question after it. The other honest way is a second step ("Leave? Yes / No"): one more thing to
+   read and press, which the owner's words argue against.
+2. **The window closes itself 0.7 s after the last spirit**, a beat to see it land.
+3. **A click is final in the window; the run takes the spirits as the window closes** (§10.3).
+4. **What a spirit would do stays on each button**: the pale stretch of the bar and one light line ("+45 HP").
+5. **"empty" under an empty slot.**
+6. **Seeds are planted from one row under the slots, into the first empty slot**; before, each empty slot had its
+   own Plant buttons under it (which is what "nothing else under the slot" removes).
+7. **A ripe slot is clicked to harvest**; before, a Harvest button stood under it.
+8. **The plantation's news** ("Harvested 4× A Weird Mushroom — in the backpack now.") is told on the room's status
+   line, over the panel, not in the panel.
+9. **The bubble is the game's own**, out at once (the engine's tooltip waits half a second, for the whole game),
+   in the windows' look, 430 px wide, under the mark.
+10. **A question for the owner: which crop's outcome is random?** None is in the code today (§10.1), so "random"
+    is under no slot. If it is the mushroom (its design gives each fruit a consequence rolled at harvest, not built
+    yet; the kind and the number, 4× A Weird Mushroom, are fixed), one line in `ItemLedger.RandomHarvests` makes
+    its slot say "random".
+
+### 10.10 Not done, or not verified
+
+- **Played by hand: no**, as in §9. The clicks, the hover and the "?" are a check's pushed mouse events (real
+  motion, press and release through the viewport, headless and in a window), not a person's hand.
+- **The "?" needs a cursor.** No key opens it; every window of the room is the mouse's already (§9).
+- **The room's prompt and the confirmations keep their sentences** (§10.2).
+- **Other window shapes**: 1152 × 648 only. The bubble keeps itself on the screen (under the mark, or over it at
+  the screen's foot); the check holds that at this size.
+

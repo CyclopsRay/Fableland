@@ -607,8 +607,8 @@ public partial class GameStartCheck : Node
             Expect(!run.TryGiveFireSpirits(new Dictionary<string, int> { [lead.Id] = 3 }, out _) && run.TryGiveFireSpirits(new Dictionary<string, int> { [lead.Id] = 2 }, out _)
                    && Mathf.IsEqualApprox(lead.SpiritMaxHpPoints, 2f * 20f / 2f),
                 $"story numbers: a full fighter given the patched fire's two spirits grew {lead.SpiritMaxHpPoints:0.##} points; two of 20, halved, are 20 (and a third spirit is refused)");
-            Expect(Fableland.Shelter.FireSpiritPanel.LeadLine(blessing).Contains("two fire spirits") && Fableland.Shelter.FireSpiritPanel.LeadLine(blessing).Contains("20%") && Fableland.Shelter.FireSpiritPanel.LeadLine(blessing).Contains("half"),
-                $"story numbers: the fire's window would say '{Fableland.Shelter.FireSpiritPanel.LeadLine(blessing)}'");
+            Expect(Fableland.Shelter.FireSpiritPanel.Explanation(blessing).Contains("two fire spirits") && Fableland.Shelter.FireSpiritPanel.Explanation(blessing).Contains("20%") && Fableland.Shelter.FireSpiritPanel.Explanation(blessing).Contains("half"),
+                $"story numbers: the fire's question mark would say '{Fableland.Shelter.FireSpiritPanel.Explanation(blessing)}'");
             // A Blessing that asks for no stamina is open with none left, as before 2026-12-14.
             var tired = ShelterController.Exits(eidolon: false, blessed: true, canCross: false, stamina: 0, blessing.StaminaNeeded);
             Expect(tired.Blessings && run.HasStaminaForABlessing, "story numbers: with blessing.staminaNeeded 0 a hub's Blessing must be open with no stamina left");
@@ -1046,6 +1046,29 @@ public partial class GameStartCheck : Node
         return null;
     }
 
+    /// <summary>A window's question mark (the owner, 2026-12-14): beside its title; its explanation out only
+    /// while the cursor is over it. (The recruit and shelter check holds the rest: no paragraph.)</summary>
+    private async Task ExpectHelp(string where, Control window)
+    {
+        HelpMark help = window?.FindChild("Help", true, false) as HelpMark;
+        var title = window?.FindChild("Title", true, false) as Label;
+        Expect(help != null && title != null && help.GetParent() == title.GetParent() && help.Explanation.Length >= 40 && !help.Showing,
+            $"{where}: the window must show a \"?\" beside its title, holding its explanation, in until the cursor comes");
+        if (help == null || title == null) return;
+        foreach (Vector2 at in new[] { help.GetGlobalRect().GetCenter(), title.GetGlobalRect().GetCenter() })
+        {
+            bool onIt = at == help.GetGlobalRect().GetCenter();
+            // (Pushed on every frame waited: in a window the real cursor would take a single push back.)
+            for (int i = 0; i < 3; i++)
+            {
+                GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+                await Frames(1);
+            }
+            Expect(help.Showing == onIt && (help.ShownText == help.Explanation) == onIt,
+                $"{where}: with the cursor {(onIt ? "on" : "off")} the \"?\" its explanation must be {(onIt ? "out" : "gone")} (out: {help.Showing})");
+        }
+    }
+
     private static void Press(Node panel, string buttonName)
     {
         if (panel?.FindChild(buttonName, true, false) is Button { Disabled: false } button) button.EmitSignal(BaseButton.SignalName.Pressed);
@@ -1088,6 +1111,8 @@ public partial class GameStartCheck : Node
             $"{where}: using the chest must open its panel and hold the walker still ('{chest?.LeadText}')");
         foreach (string id in offer)
             Expect(chest?.FindChild("Take_" + id, true, false) is Button { Disabled: false }, $"{where}: the chest shows no Take for {id}");
+        await Frames(3);
+        await ExpectHelp($"{where} (sea chest)", chest);
         // With a station's own screen up the room's prompt is put away: its key does nothing there, and what
         // it said ("choose 1 of the 3") stops being so the moment an item is taken.
         Expect(shelter.PromptText == "", $"{where}: with the chest's screen open the room's prompt must be put away ('{shelter.PromptText}')");
@@ -1114,6 +1139,10 @@ public partial class GameStartCheck : Node
         StationOffer altar = shelter.Station(ShelterTable.EnchantingAltar).Offer;
         Expect(altar.Enabled && altar.Line.Contains("free") && shelter.TryUseStation(), $"{where}: the ship's altar must be open, and say its enchantment is free ('{altar.Line}')");
         EnchantPanel enchant = PanelOf<EnchantPanel>(shelter);
+        await Frames(3);
+        await ExpectHelp($"{where} (altar)", enchant);
+        Expect(enchant != null && enchant.HelpText.Contains("ship's own enchantment") && enchant.HelpText.Contains("no Blessing of Shieldon spent"),
+            $"{where}: the ship's altar's \"?\" says '{enchant?.HelpText}'");
         Press(enchant, "Enchant_" + lead.HeldItemInstanceId);
         Expect(enchant?.Asking != null && enchant.Asking.DialogText.Contains("ship's own") && enchant.Asking.DialogText.Contains("No Blessing"),
             $"{where}: the altar must ask once, saying no Blessing is spent ('{enchant?.Asking?.DialogText}')");

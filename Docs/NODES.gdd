@@ -540,7 +540,9 @@ still. Built by `ShelterController` (`Scenes/Shelter.tscn`), its stations by `Sc
   the status line, or a panel of its own via `ShowPanel`). A station with no behaviour is not
   built: its spot stays empty (an outline in debug mode). A behaviour may also say that its
   station does not stand in this shelter at all (`Stands`: the chest, where the seed put none), and
-  an offer that its use takes the day's stamina (`StationOffer.TakesStamina`: §5.0a).
+  an offer that its use takes the day's stamina (`StationOffer.TakesStamina`: §5.0a). A panel of its
+  own opens with `ShelterPanels.TitleRow(title, explanation)`: the title, and the question mark that
+  holds what the window would have explained (§5.0d).
 
 **Placeholders — TODO(art).** All drawn in code; art direction belongs to the Fable model.
 
@@ -558,7 +560,8 @@ still. Built by `ShelterController` (`Scenes/Shelter.tscn`), its stations by `Sc
 | Altar · wanderer | a stone altar with a ring · (nothing) |
 | The sign of a stamina cost | a tilted ring of gold dust round the station with six four-pointed stars riding it (§5.0a) |
 | A station that cannot be paid for | its own picture drained to a chalky grey and half let go (a material; §5.0a) |
-| A fire spirit, the fire's window | a small flame with two eyes that sways and blinks; plain cards with the fighters' own mugshots (real art) and an HP bar (§5.5) |
+| A fire spirit, the fire's window | a small flame with two eyes that sways and blinks; a plain button for each fighter with its own mugshot (real art) and an HP bar (§5.5) |
+| A window's question mark | a round "?" beside the title; its explanation in a dark bubble with a gold edge, under the mark (§5.0d) |
 | The prompt, the key over a station | plain panels (the shared paper-and-ink `Theme` is still to come) |
 | The walker | the lead's own sprite (real art) |
 
@@ -633,18 +636,76 @@ set to 50% for now)."
 
 ### 5.0c The plantation's slots (2026-12-14)
 
-The owner, 2026-12-14: "Plantation visual needs to change to real slots, horizontally aligned".
+The owner, 2026-12-14: "Plantation visual needs to change to real slots, horizontally aligned" — and,
+the same day, on seeing the panel: "For plantation below the slot is the 'expected harvest' and if the
+outcome is random just place 'random' below".
 
 - A plot is a **slot**: a framed box with earth in its foot. The slots stand **side by side**, in the
   room (planter boxes of one size on the floor, left to right) and in the plantation's panel (one
-  column for each: the slot, its name, what it holds, what can be done).
+  column for each: the slot, and one line under it).
+- **Under a slot stands its expected harvest, and nothing else**: "4× A Weird Mushroom", from the day
+  it is planted to the day it is gathered. Where the harvest is drawn at harvest the line is the one
+  word **"random"**. How far along a crop is stays in the slot's own picture (below); no name, no count
+  of days, no button stands under a slot. `ItemLedger.ExpectedHarvest` writes the line, for the slot
+  and for a seed not yet planted.
 - **Empty**, a slot shows a hollow in the earth and the dashed outline of a seed with a plus in it: a
-  place to put one. Under it the panel offers a button for each plantable kind in the backpack.
+  place to put one; under it stands the one word "empty", in grey.
 - **Planted**, it shows what grows (the Rotten Mushroom a stalk and a cap; Pome's Seed and Pixolotl's
   Wish a stem with leaves), as tall as it has come, and a pip for each day it needs, filled for each
-  day it has had. **Ripe**, it bears its fruit, glows, and the panel offers Harvest.
+  day it has had. **Ripe**, it bears its fruit, glows, wears "Harvest" across its top and is the thing
+  to click: a click on the slot gathers it.
+- **Seeds are planted from one row under the slots**: a button for each plantable kind in the backpack
+  ("Plant A Rotten Mushroom (×1)") and under each what it would give; a click puts one in the first
+  empty slot. With no empty slot, or no seed, the row is not there.
+- **Which harvests are random** is `ItemLedger.RandomHarvests`: **none today**. The three crops give
+  what their rows say (a Rotten Mushroom 4× A Weird Mushroom, Pixolotl's Wish 2× Pixolotl's Feather,
+  Pome's Seed 2× Pome's Bravery). The day a crop's fruit is drawn at harvest, its id goes there and
+  its slot says "random".
 - One painter draws both (`PlotSlotPainter`), from the plot's own state (`PlotView`), so the room and
-  the panel cannot disagree. The rules of planting are unchanged (`ITEMS.gdd` §4.3).
+  the panel cannot disagree; the planter boxes in the room follow the panel at every seed planted and
+  every slot gathered. The rules of planting are unchanged (`ITEMS.gdd` §4.3).
+- **(mine; the owner's to change)** **"empty" under an empty slot** (a line under every slot, so the
+  row stays level; nothing under it would do as well). **One row of seeds, and the first empty
+  slot**: the slots are alike, so which one takes a seed is nothing to decide, and it keeps buttons
+  out from under the slots. **A ripe slot is clicked**, where a Harvest button stood under it.
+  **What an action did** ("Harvested 4× A Weird Mushroom — in the backpack now.") is told on the
+  room's status line, over the panel; the panel keeps no line for it. **"random" is not said of a
+  fruit whose kind and number are known**: the design gives a planted mushroom's fruit a consequence
+  rolled at harvest (`ITEMS.gdd` §7), which the game does not build yet; when it does, whether that
+  slot says "4× A Weird Mushroom" or "random" is the owner's word.
+
+### 5.0d A window's title and its question mark (2026-12-14)
+
+The owner, 2026-12-14, on seeing the room's windows: "the current description in the menu is too much.
+We had that 'question mark' by the title design so when the cursor hover over the questionmark the
+explaination pops out."
+
+- **A window says what it is in its title, and no more.** Beside the title stands a **"?"**. While the
+  cursor is over it the window's explanation is out, in a bubble under the mark; when the cursor
+  leaves, it is gone. No window of the room carries a paragraph of its own.
+- **One pattern** (`HelpMark`, `Scripts/UI`): a window builds its title with
+  `ShelterPanels.TitleRow(title, explanation)` and has it. Team Build had the first "?" (an engine
+  tooltip); it is this one now.
+- **Which windows, and what their mark says:**
+
+| Window | Its "?" says |
+|--------|--------------|
+| **Team Build** | how a poster and an item bubble are chosen and swapped; that the order is for the next battle only |
+| **Fire spirits** (§5.5) | how many the fire gives, that a click on a fighter gives it one, what a spirit heals, what becomes of healing past full, that a spirit not given is gone |
+| **Plantation** (§5.0c) | that a seed goes into an empty slot and grows a day at each day's end, what stands under a slot, that a ripe slot is clicked, what grows here, what the VOID does to the slots |
+| **Chest**, **Sea chest** (§5.0b, §11.1) | what the story lets the player take, and where a taken item goes |
+| **Enchanting altar** | what an enchantment costs here (the Blessing of Shieldon, or the ship's own), and what it does |
+
+- **What a window still says itself** is what the player is choosing between and what just happened:
+  a chest's items say what they are, the altar's where they lie, a fighter's button its HP and what a
+  spirit would add; one short line of news after an action. No line of a window's own runs past 90
+  characters (the check holds every window to it).
+- **(mine; the owner's to change)** **The bubble is the game's own, not the engine's tooltip**: it is
+  out the moment the cursor arrives (the engine's waits half a second), it wears the windows' paper
+  and ink, it wraps at 430 px, it stands under the mark (over it where the screen's foot would cut
+  it), and it never takes the mouse, so it can hide nothing from a click. **The mark needs a
+  cursor**: no key opens it (the room's windows are the mouse's already). **The explanation leaves
+  out its window's name** (Team Build's began "Team Build").
 
 ### 5.1 Always available (any shelter, Blessed or Mundane)
 
@@ -772,18 +833,32 @@ campfire ends the day once its spirits have been given (below).
 > campfire you automatically gain 3 fire spirits, and in the open window you need to allocate them to
 > the team. It must be allocated right now or those spirits will be gone.
 
+And, the same day, on seeing the first window (which had Give and Take back on each card, a Done
+button, and a warning before leaving with spirits in hand):
+
+> For fire spirits, we can further simplify the window, each protagonist is a button and when the cursor
+> move over it and click, the spirit is used up. You wouldn't think that the player needs to overthink
+> in healing which protagonist and even regret, right?
+
 - **The window** (`FireSpiritPanel`). Using the campfire asks as every Blessing does; on Yes the fire's
-  window opens: the spirits above, in the player's hand; the active team listed below, a card for each
-  fighter with its face, its HP and a bar. **Give a spirit** on a card hands it one; **Take back**
-  returns it to the hand. Each card shows what its spirits will do before they do it: "+45 HP", or
-  "+24 HP, +15 max HP" where they heal past full, the bar growing past its old end.
-- **Given now, or gone.** Nothing is given until **Done**. With spirits still in hand, Done first says
-  so — "Two fire spirits are still in your hand. Leave the fire now and they are gone." — and asks:
-  *Stay by the fire* or *Let them go*. There is no other way out of the window: the fire has been used.
-- **Then** the spirits are given, the Blessing is spent and the day ends (a hub, the Last Shelter), or
-  the bridge is crossed (an Eidolon Shelter: across first, then the spirits, so that the save written
-  before a fight on the far shore holds neither the healing nor a Blessing unspent). Nothing is saved
-  while the window is open: a game closed there wakes before the fire was used.
+  window opens: its title and question mark (§5.0d), the spirits standing in a row, and under them the
+  active team, **each fighter one button**: its face, its name, its HP and a bar. The cursor over a
+  fighter lights its button. **A click gives that fighter one spirit, at once**: the spirit leaves the
+  row, the fighter's HP rises on its button, and it is not taken back. There is no Give, no Take back,
+  no Done and nothing to confirm. A button shows a small spirit for each it has taken, up to three;
+  past that (a story may give six, all to one fighter) one small spirit and their number, "×5".
+- **What a spirit would do** is on each button without reading: a pale stretch of its bar — the
+  healing, and past the bar's old end, after a tick, the max HP it would add; brighter under the
+  cursor — and one light line under it: "+45 HP", or "+24 HP · +15 max" where it heals past full.
+- **Given now, or gone.** When the last spirit is given the window closes by itself (0.7 s later: a
+  beat to see it land). Leaving sooner is one small button at the window's foot that says what it
+  costs on its face — "Leave the fire: 2 spirits will be gone" — and asks nothing more; the window's
+  question mark says the same. There is no other way out of the window: the fire has been used.
+- **Then**, as the window closes, the run takes what was given, the Blessing is spent and the day ends
+  (a hub, the Last Shelter), or the bridge is crossed (an Eidolon Shelter: across first, then the
+  spirits, so that the save written before a fight on the far shore holds neither the healing nor a
+  Blessing unspent). Nothing is saved while the window is open: a game closed there wakes before the
+  fire was used.
 - **The arithmetic** (`RunState.FireSpiritsOn`), in points of the fighter's own max HP (100 of them):
   a spirit is 30; `excess = max(0, hp + spirits × 30 − max)`; `max += excess / 3`; the fighter has
   `hp + spirits × 30`, or is full at the new max where there was excess. The order spirits are given
@@ -796,11 +871,17 @@ campfire ends the day once its spirits have been given (below).
   `fireSpiritHealShare` 0.3, `fireSpiritExcessPerMaxHp` 3 (one max HP for every 3 of excess), and for
   the two sharpenings `sharpenAtk` 10, `sharpenDef` 10. A harder story changes its file (§11.1). The
   file is refused with more than 6 spirits: that is as many as the fire's window lays out.
-- **(mine; the owner's to change)** **Take back, and nothing given until Done**: a spirit handed over
-  can be handed back while the window is open (the owner said "allocate"; a slip should not cost a
-  spirit). **The fighter is left full** at the new max HP (the third of the excess is healing that
-  became max HP, as Rest's was). **Any fighter of the active team**, full or not; not the bench.
-  **The max HP is one fighter's**, where Rest's was everyone's: the spirits are given one by one.
+- **(mine; the owner's to change)** **Leaving early is one click, and the button says its price**: no
+  question is asked after it (the owner: the player does not need to overthink, or regret); the count
+  of spirits that will be gone is in the button's own words, it is small and stands apart from the
+  fighters, and it is not there once nothing is left to lose. **The window closes itself 0.7 s after
+  the last spirit.** **A click is final in the window at once; the run's own record takes the
+  spirits as the window closes**, in one breath with the Blessing spent and the day ended (at an
+  Eidolon Shelter, after the crossing's save): the player sees no difference, and no save can hold a
+  healing beside a Blessing still to use. **The fighter is left full** at the new max HP (the third
+  of the excess is healing that became max HP, as Rest's was). **Any fighter of the active team**,
+  full or not; not the bench. **The max HP is one fighter's**, where Rest's was everyone's: the
+  spirits are given one by one.
 
 > **Design note:** a spirit given to a full fighter is not wasted (10 % of its own max HP, for the
 > run), but a wounded fighter gets the whole 30 % as healing: the player chooses, fighter by
@@ -1176,6 +1257,17 @@ shape the variant is part of TBD #63 (rotation as meta-progression).
   one sharpening between the two (`ship.sharpens`), at a Blessing's cost (`ship.sharpenTakesTheDay`:
   all the day's stamina, and the day), in every story so far.
 - **(2026-12-14) The plantation's plots are slots, side by side** (§5.0c), in the room and its panel.
+- **(2026-12-14) A window says what it is; its question mark says the rest** (§5.0d). The owner, on
+  seeing the room's windows: "the current description in the menu is too much". Every window has a
+  "?" by its title whose explanation is out while the cursor is over it; none carries a paragraph.
+  **(mine; the owner's to change)** the bubble is the game's own and is out at once.
+- **(2026-12-14) At the fire a fighter is a button** (§5.5). The owner: "each protagonist is a button
+  and when the cursor move over it and click, the spirit is used up". No Give, Take back or Done; the
+  last spirit closes the window. **(mine; the owner's to change)** leaving sooner is one click on a
+  button that says its price ("Leave the fire: 2 spirits will be gone"), with no question after it.
+- **(2026-12-14) Under a slot stands its expected harvest** (§5.0c), and "random" where it is drawn at
+  harvest (no crop is, today). **(mine; the owner's to change)** "empty" under an empty slot; seeds
+  planted from one row, into the first empty slot; a ripe slot is the thing to click.
 - **(v0.12.0, provisional) A zone-6 mini-boss defeat is survived.** The owner's zone-6 ladders
   (gravity up on a defeat; a seal on a defeat) need defeats the run lives through. A defeat is
   the fighter in play falling or the gate's timer; the battle team returns with ≥ 25 % HP, the
@@ -1329,9 +1421,10 @@ entered by the gangway on the left; the lead arrives at 5.5 m. In the order a ru
 
 ### 11.5 The check
 
-`res://Scenes/Run/GameStartCheck.tscn` (`40-QA.md`), 935 checks (858 before 2026-12-14, which added the ship's
-sharpening by story, a story's file changing every shelter number with no code, and the whetstone walked:
-pale with no stamina, signed with it, used, both cold after): the stories and their numbers; the ship
+`res://Scenes/Run/GameStartCheck.tscn` (`40-QA.md`), 942 checks (858 before 2026-12-14, which added the ship's
+sharpening by story, a story's file changing every shelter number with no code, the whetstone walked —
+pale with no stamina, signed with it, used, both cold after — and the question mark of the ship's two
+windows, §5.0d): the stories and their numbers; the ship
 on twenty maps of five homes (at sea, its landings, each mooring's lane on its land and off every other pin,
 the generator's map untouched) and the mooring's rules on three maps where each changes the answer; the
 landing's rules; the chest and the altar for every story; saves (at sea, moored, a save from before the ship,
