@@ -2196,6 +2196,11 @@ public partial class BossFightCheck : Node
         finally { CueBus.HitLanded -= Landed; }
     }
 
+    /// <summary>How far past the border, in seconds of walking, the walk-out's walker may still be counted inside:
+    /// a little over twice the 0.09 s by which the walk's count of ticks has run late (1.02 s against its usual
+    /// 0.93 s).</summary>
+    private const float WalkOutSeenWithinSec = 0.2f;
+
     /// <summary>Walked: a 10 m/s fighter caught 4 m from the centre is 8 m from the patch's at
     /// ratio 2, and is free — hit circle clear of the 16 m border — after (16 + 0.9 − 8) m at its
     /// full speed.</summary>
@@ -2214,15 +2219,44 @@ public partial class BossFightCheck : Node
         if (realm == null) return;
         float from = player.GlobalPosition.DistanceTo(realm.Space.Anchor);
         pad.Hold(ControlAction.MoveRight);
-        int ticks = 0;
-        for (; ticks < 60 * 5 && In(prison, player) && !prison.Over; ticks++) await Ticks(1);
+        // What the probe holds is how far it strides in a tick inside and where the prison lets it go, each read from
+        // where the body is: never the count of ticks from the press to the release. That count is 0.93 s in most runs
+        // and was 0.98 or 1.02 s in four (two of them known to be beside another Godot run), so a tolerance of four
+        // ticks failed a healthy build. Where those ticks went was never seen, so its speed is its middle stride,
+        // which holds whether it set off late, stood a few ticks or was let go late; the line printed says which.
+        int ticks = 0, lastInTick = 0;
+        float lastIn = from;
+        Vector2 was = player.GlobalPosition;
+        List<float> strides = new();
+        for (; ticks < 60 * 5 && In(prison, player) && !prison.Over; ticks++)
+        {
+            await Ticks(1);
+            if (!In(prison, player)) continue;
+            strides.Add(player.GlobalPosition.DistanceTo(was));
+            was = player.GlobalPosition;
+            lastIn = was.DistanceTo(realm.Space.Anchor);
+            lastInTick = ticks;
+        }
         pad.Hold(ControlAction.MoveRight, false);
         float seconds = ticks * Tick;
         float expected = (realm.ExitRadiusPx + player.HitRadius - from) / player.MoveSpeed;
-        Expect(!prison.Over && Mathf.Abs(seconds - expected) <= 4f * Tick,
-            $"black prison walk-out: {M(from)} m from the patch's centre, a fighter walked out in {seconds:0.00} s; at {M(player.MoveSpeed)} m/s it is {expected:0.00} s");
+        float border = realm.ExitRadiusPx + player.HitRadius;      // its hit circle clear of the 16 m border
+        float step = player.MoveSpeed * Tick;
+        bool Full(float stride) => Mathf.Abs(stride - step) <= step * 0.03f;
+        int firstFull = strides.FindIndex(Full), shortAfter = 0;
+        for (int i = Mathf.Max(firstFull, 0); i < strides.Count; i++)
+            if (!Full(strides[i])) shortAfter++;
+        List<float> sorted = new(strides);
+        sorted.Sort();
+        float speed = sorted.Count > 0 ? sorted[sorted.Count / 2] / Tick : 0f;      // its middle stride
+        Expect(!prison.Over && Mathf.Abs(speed - player.MoveSpeed) <= player.MoveSpeed * 0.03f,
+            $"black prison walk-out: inside, a {M(player.MoveSpeed)} m/s fighter must walk at its full speed; its middle stride was {M(speed)} m/s (the ratio is no slow)");
+        Expect(lastIn >= border - 2f * step,
+            $"black prison walk-out: it was let go {M(lastIn)} m from the patch's centre; its hit circle is clear of the border at {M(border)} m, not before");
+        Expect(lastIn <= border + player.MoveSpeed * WalkOutSeenWithinSec,
+            $"black prison walk-out: it was still inside {M(lastIn)} m from the patch's centre, more than {WalkOutSeenWithinSec} s of walking past the border at {M(border)} m ({seconds:0.00} s in all; at its speed {expected:0.00} s)");
         float fromCentre = (realm.ExitRadiusPx + player.HitRadius) / player.MoveSpeed;
-        GD.Print($"  boss     black prison   ratio 2: a {M(player.MoveSpeed)} m/s fighter caught 4 m off its centre walks out in {seconds:0.00} s; from the centre, {fromCentre:0.00} s of its {BlackPrison.HoldSeconds} s");
+        GD.Print($"  boss     black prison   ratio 2: a {M(player.MoveSpeed)} m/s fighter caught 4 m off its centre walks out in {seconds:0.00} s (strides of {M(speed)} m/s from tick {firstFull}, {shortAfter} short after it, let go {(lastIn - border) / Units.PixelsPerMeter:0.00} m past the border on tick {lastInTick}); from the centre, {fromCentre:0.00} s of its {BlackPrison.HoldSeconds} s");
     }
 
     /// <summary>A soul flies too: a BOSS PumpKing already in Soul Form when the player's prison

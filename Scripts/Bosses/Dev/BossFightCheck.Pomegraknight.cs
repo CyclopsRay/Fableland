@@ -370,6 +370,10 @@ public partial class BossFightCheck
         foreach (MapCreation.Runtime.CombatMapSelection map in maps) await HerFight(def, map);
     }
 
+    /// <summary>How long her fight's probe waits, after her first blow, for a slash, a Blush and a Fire Tornado:
+    /// a bound on a wait for a state, set well over the slowest order measured (19.3 s, on the Royal Garden).</summary>
+    private const int KitWithinSec = 60;
+
     private async Task HerFight(BossDef def, MapCreation.Runtime.CombatMapSelection map)
     {
         string where = $"her fight on {map.Document.Name}";
@@ -439,13 +443,21 @@ public partial class BossFightCheck
             return;
         }
 
-        // Ten seconds more of her kit on a player who cannot fall.
+        // Her kit on a player who cannot fall: she must slash, blush and spin. Which comes first is not this
+        // probe's to say: since the dial (FOES.gdd §8.4b) a rest follows each attack, her hands' rules take their
+        // turns by priority (Blush and her seeds before a slash), and a brain decides in process frames, whose
+        // count per tick is the machine's. So the probe waits for the three, bounded, and never for a number of
+        // seconds: a fixed ten failed in the runs where a seed was her first blow on the Royal Garden, when her
+        // slash comes 19.3 s after it ("slash 0").
         player.Invincible = true;
-        await Ticks(60 * 10);
-        int slashes = Rule(boss, "slash")?.Starts ?? 0, blushes = Rule(boss, "blush")?.Starts ?? 0,
-            spins = Rule(boss, "tornado")?.Starts ?? 0, seeds = Rule(boss, "seeds")?.Starts ?? 0, grenades = Rule(boss, "grenade")?.Starts ?? 0;
+        int Starts(string rule) => Rule(boss, rule)?.Starts ?? 0;
+        int kit = 0;
+        for (; kit < 60 * KitWithinSec && GodotObject.IsInstanceValid(boss) && !boss.IsDefeated
+               && !(Starts("slash") >= 1 && Starts("blush") >= 1 && Starts("tornado") >= 1); kit++)
+            await Ticks(1);
+        int slashes = Starts("slash"), blushes = Starts("blush"), spins = Starts("tornado"), seeds = Starts("seeds"), grenades = Starts("grenade");
         Expect(slashes >= 1 && blushes >= 1 && spins >= 1,
-            $"{where}: in the fight she must slash, blush and spin (slash {slashes}, blush {blushes}, tornado {spins})");
+            $"{where}: within {KitWithinSec} s of her first blow she must slash, blush and spin (slash {slashes}, blush {blushes}, tornado {spins})");
         player.Invincible = false;
 
         // Beating her resolves the mission and recruits Pomegraknight.
@@ -465,7 +477,7 @@ public partial class BossFightCheck
         await Ticks(90);
         Expect(!GodotObject.IsInstanceValid(boss), $"{where}: a beaten boss must fade and free itself");
 
-        GD.Print($"  boss     her fight      {map.Document.Name}: opens {M(opened)} m from the player on the farthest perch · first hurts them after {hurt * Tick:0.0} s ({first}) · then in 10 s: slash {slashes}, blush {blushes}, tornado {spins}, seeds {seeds}, grenade {grenades}");
+        GD.Print($"  boss     her fight      {map.Document.Name}: opens {M(opened)} m from the player on the farthest perch · first hurts them after {hurt * Tick:0.0} s ({first}) · then all three of her moves within {kit * Tick:0.0} s: slash {slashes}, blush {blushes}, tornado {spins}, seeds {seeds}, grenade {grenades}");
 
         GetTree().Paused = false;
         arena.QueueFree();

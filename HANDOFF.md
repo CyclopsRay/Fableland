@@ -13,6 +13,30 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
+## 0. Start here — v0.22.13 (2026-12-14, the `game-start` session: the boss check made reliable)
+
+- **Where:** v0.22.9–v0.22.12 (`25055ac8`: the ground point, the hub and its windows, a run's three hearts) are **merged into `main` and
+  `LocalTimeScale` and pushed** (the owner's "Merge and push", 2026-12-14); the note below (v0.22.12) was written before that. v0.22.13 is
+  this note's commit, on branch `claude/game-start-difficulty-7c157d`: the check only. Whether it too is on `main` and origin, check with
+  `git log --oneline -1 main` and `git ls-remote origin main`; **ask before each push**.
+- **Built:** BossFightCheck's two lines that failed now and then on a healthy build (BOSS Pomegraknight's fight on the Royal Garden; the
+  Black Prison walk-out) now wait for a state instead of a time (`Migration.md` §0, 0.22.13; the headless-checks skill, `timing.md`). All
+  40 checks green; BossFightCheck 765.
+- **Learnt, and a tool:** a boss's fight differs from run to run because a brain decides in process frames. `--fixed-fps N` before the
+  scene path fixes the pace (480, 240, 160, 120, 96, 80, 60: 1 to 8 physics ticks a frame): every measured line is then the same on
+  every run, and BossFightCheck takes about 10 s instead of 54. Use it to tell a pace-dependent line from a broken build.
+- **Open, engineering** (found by that sweep, not mended): `BossFightCheck` fails one line at 4 ticks a frame ("cleopastar's rules:
+  cornered against a wall … she never got past them"), one at 6 ("black prison: Q on a full ring opened no prison") and seven at 8 (the
+  list is in `timing.md`). None failed at the usual pace here; a busy machine could reach those paces. Two ways on, the owner's call:
+  mend those probes one by one, or run the checks at a fixed pace (38 of 40 pass at 240 in 275 s; AudioCheck needs real time, one
+  HudCheck line fails, and 3 of 52 fixed-pace runs printed "Handle is not initialized" from the engine's C# bridge).
+- **Open, the owner's** (nothing new): a BOSS's timer is a fall like any other since v0.22.12; quitting or restarting a fight costs
+  nothing; which crop's harvest is "random" (none is); a Blessing needs 1 stamina; the hub's looks are placeholders; the sails carry for
+  ever whoever does not swim out; the fishing nets no longer slow walkers; and the older lists below (the short jump's height, the
+  bosses' dial, the other Kingdom of Horror maps' trees).
+- **Not established:** why the walk-out's count of ticks ran 3 to 5 ticks late in four runs (it is not the frame pace by itself; the
+  probe no longer depends on the count, and its line now prints where the ticks went).
+
 ## 0. Start here — v0.22.12 (2026-12-14, the `game-start` session: a run's hearts)
 
 - **Where:** branch `claude/game-start-difficulty-7c157d`: v0.22.9 `768727fe` (the ground point), v0.22.10 `b9d83415` (the hub), v0.22.11

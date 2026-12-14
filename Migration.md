@@ -9,6 +9,35 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.13** — **The boss check's two flaky lines hold, and why they moved; v0.22.9–v0.22.12 landed on `main`** (2026-12-14; the
+  owner's "Yes, fix it"; the check only, no game code).
+  - **"her fight on The Royal Garden: in the fight she must slash, blush and spin (slash 0 …)"** failed once in a full run and passed
+    alone right after. Since the dial (v0.22.5) a rest follows each attack: on that map BOSS Pomegraknight's first blow is either her
+    tornado (all three moves 9.7 s later) or a seed (19.3 s), and the probe gave her ten seconds. Which comes differs from run to run
+    of one build, and how often shifts with what the machine is doing (the slow one in 2 of the first 10 runs, 8 of the next 12, 7
+    of the last 12). The probe now waits until
+    she has done all three, at most 60 s, and prints how long it took.
+  - **The cause, seen:** a brain decides in process frames, and at a check's 8× the number of physics ticks in a frame is the
+    machine's. With the pace fixed (`--fixed-fps 480` … `60`: 1 to 8 ticks a frame) every measured line of the check is the same on
+    every run, alone or beside two looping checks, and her fight is another fight at another pace (three of them between 1 and 5
+    ticks a frame).
+  - **"black prison walk-out: … walked out in 0.98 s; at 10.0 m/s it is 0.89 s"** failed in four runs over three sessions (0.98 or
+    1.02 s; two of them known to be beside another Godot run): it timed the walk by its count of ticks, within four. It now holds
+    the walker's middle stride inside (within 3 % of its speed) and where it is let go (not before its hit circle clears the border,
+    not more than 0.2 s of walking past it), and prints where the ticks went. Its cause was **not** found (the walk is the same
+    0.93 s at every fixed pace), and the late run did not come back: a walker made to stand five ticks mid-walk reads 1.02 s and
+    passes.
+  - **Proof:** twelve runs of the finished check, ten of them beside two other looping checks: all green (the slow order came 7
+    times of 12; the walk always 0.93 s, no short stride), after twelve of the same with the walk-out line's first version; both
+    lines pass at seven fixed paces from 1 to 8 ticks a frame. Three deliberate breaks of the game each fail the new lines by name: no slash, an exit test that
+    ignores the hit circle, a walker slowed inside. `BossFightCheck` is 765 checks (was 763); all 40 checks green. Caveats filed in
+    `fableland-headless-checks` (timing), with the fixed pace as a tool; `40-QA.md`.
+  - **Found on the way, not mended:** the same sweep shows other lines of `BossFightCheck` that follow the frame pace: one fails at
+    4 ticks a frame ("cleopastar's rules: cornered against a wall … she never got past them"), one at 6 ("black prison: Q on a
+    full ring opened no prison"), seven at 8. None failed at the usual pace in this work. At a fixed pace of 240 the forty checks
+    take 275 s instead of about twelve minutes and 38 pass (AudioCheck needs real time; one HudCheck line fails), so the usual pace
+    stays the way a check is run.
+  - v0.22.9 to v0.22.12 (`25055ac8`) were merged into `main` and `LocalTimeScale` and pushed on the owner's "Merge and push".
 - **0.22.12** — **A run has three hearts: a fall returns to the map as it was before the fight; Esc restarts the level** (2026-12-14; point 2
   of the owner's brief of that day, by an Opus agent in its own worktree; `Docs/NODES.gdd` §2.2, `Docs/HUD.gdd` §4). The owner: "When the
   game just begin the player should have 3 lifes" and "if the player is killed during the fight and there still remain hearts, it will be

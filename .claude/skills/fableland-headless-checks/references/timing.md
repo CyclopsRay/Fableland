@@ -2,6 +2,59 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A probe that gives a fight a number of seconds, or times a walk by its count of ticks, fails now and then on a healthy build — four caveats (v0.22.13, the `game-start` session: BossFightCheck)
+
+- **Wait for the moves, bounded; do not give a fight a number of seconds.** *Symptom:* "her fight on The Royal
+  Garden: in the fight she must slash, blush and spin (slash 0, blush 1, tornado 1)" failed once in a full run and
+  passed alone right after. Since the dial (v0.22.5) a rest follows each of a boss's attacks and her hands' rules
+  take their turns by priority (Blush and her seeds before a slash). On that map her first blow is either her
+  tornado, and all three moves have come 9.7 s later, or a seed, and they take 19.3 s; the probe gave her ten. Which
+  comes differs from run to run of one build, and how often shifts with what the machine is doing: the slow one came
+  in 2 of the first 10 runs, 8 of the next 12 and 7 of the last 12 (4 of 10 alone, 13 of 24 beside looping checks).
+  *Cause:* a brain decides in process frames (`BossBrain._Process`), and at a check's 8× the number of physics ticks
+  in a frame is the machine's: with the pace fixed (the next caveat) her fight is the same on every run, and another
+  fight at another pace. *Rule:* a probe of "she uses her kit" waits until each rule has started, with a bound well
+  over the slowest order measured (60 s against 19.3 s), and prints how long it took. *Why:* a fixed window holds
+  only the order it was tuned on, and 0.3 s to spare is no margin.
+- **Fix the frame pace to learn what follows it: `--fixed-fps N`.** BossFightCheck sets 480 physics ticks a second
+  (60 × 8; a check's speed-up is its own: most 8, some 6 or 4), so `--fixed-fps 480`, `240`, `160`, `120`, `96`, `80`
+  or `60`, before the scene path, puts exactly 1, 2, 3, 4, 5, 6 or 8 ticks in every process frame whatever else the
+  machine is doing, and the run no longer waits for real time (BossFightCheck: about 10 s instead of 54). At one pace
+  every measured line is the same on every run (each of 480, 240, 160 and 120 twice, 240 once more beside two looping
+  checks: no line differing; two runs at the usual pace differ in 18 of 67). Across paces her fight on the Royal
+  Garden is three fights: her tornado first after 13.7 s and the rest 5.3 s later (1 and 3 ticks a frame); a seed
+  first after 6.5 s and the rest 19.3 s later (2 and 5); her tornado after 9.5 s and the rest 9.9 s later (4). That
+  is the cause above, seen. The same sweep names the other lines of that check that follow the pace, **not mended**:
+  at 4 ticks a frame "cleopastar's rules: cornered against a wall by a player 4 m off, she never got past them"; at 6
+  "black prison: Q on a full ring opened no prison"; at 8 those two and five more (three bosses' tells read 0.53 s
+  against 0.30 s, "in a second of nothing his ring rose 10.7; it fills 10 a second", "after Blush its cooldown read
+  6.88 s; hers is 7"). At 8 ticks a frame a process frame is 0.13 s of game time, and whatever steps once a frame (a
+  brain's decision, the ring's fill) is read coarser by a probe that counts physics ticks. At 1, 2, 3 and 5 all 765
+  pass. *Rule:* when a line fails now and then, sweep the paces before guessing: a line that fails at one pace on
+  every run follows the frame pace, and its probe should wait for a state. *Not yet a way to run every check:* at
+  `--fixed-fps 240` the forty take 275 s (about twelve minutes at the usual pace) and 38 pass, but AudioCheck's
+  engine lines need real time (five fail) and one HudCheck line fails ("fight pointers: beside the boss he is in view
+  and has 1 pointer(s)"); and 3 of 52 fixed-pace runs printed "Handle is not initialized", an exception inside
+  `ResourceLoader.Load` or `PackedScene.Instantiate` logged by the engine's C# bridge (no check failed on it; never
+  seen at the usual pace).
+- **Time a walk by where the body is, not by the count of ticks from the press to the release.** *Symptom:* "black
+  prison walk-out: … a fighter walked out in 0.98 s; at 10.0 m/s it is 0.89 s", against a tolerance of four ticks:
+  the count is 0.93 s in most runs and was 0.98 or 1.02 s in four over three sessions, two of them known to be beside
+  another Godot run. *Rule:* hold the walker's middle stride in a tick (within 3 % of its speed: a tick it stood
+  still, or its first steps, do not move the middle one) and the place it was let go (not before its hit circle
+  clears the border; not more than 0.2 s of walking past it), and print where the ticks went (the tick of the first
+  full stride, the short strides after it, the tick it was let go). *Why:* the count carries every tick of latency
+  the stage has, the places do not. *The cause was not found*, and it is not the frame pace by itself: at every fixed
+  pace from 1 to 8 ticks a frame the walk is the same 0.93 s (full strides from tick 5, none short after, let go on
+  tick 54). The late run did not come back in 27 runs at the usual pace, 20 of them beside two looping checks, so
+  where its ticks go is still unknown: a walker made to stand five ticks mid-walk (a line in the probe, not kept)
+  read 1.02 s and passed, and the printed line said "5 short after it".
+- **Prove a timing line beside a neighbour, and break the game again.** Run the check ten times while another check
+  loops beside it (stopped afterwards by its own pid; its Godot child ends by itself within its run, so look for it
+  before the next build) before calling a load-sensitive line settled. After rewriting a probe, break the game on
+  purpose again: here no slash, an exit test that ignores the hit circle, and a walker slowed inside each failed the
+  new lines by name.
+
 ### A hover can be held and checked headless — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session: RecruitShelterCheck)
 
 - **A hover can be held and checked headless** (`fableland-headless-checks`). Push an `InputEventMouseMotion` into
