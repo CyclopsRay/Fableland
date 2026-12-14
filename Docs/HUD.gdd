@@ -98,9 +98,18 @@ that draws them.
 ## 4. Lives
 
 A row of hearts under the version: a full heart for each life left, an empty one for each lost (`heart_full`,
-`heart_empty`, 24 × 22). In the debug arena they are the body's lives (`Shared/Fighter.json`, three). In a run, where a
-fall ends the run (`NODES.gdd` §2.2), they show one heart, which empties when the player falls. Whether a run should
-show hearts at all is the owner's call (`Docs/_handoff/realm-bosses.md` §6).
+`heart_empty`, 24 × 22). In the debug arena they are the body's lives (`Shared/Fighter.json`, three).
+
+**In a run they are the run's hearts (2026-12-14, `NODES.gdd` §2.2).** The owner: "When the game just begin the player
+should have 3 lifes". The row is as long as the run's story begins with (`lives.hearts`, three): a full heart for each
+left, an empty one for each lost (`RunState.Hearts`, `HeartsShown`). A fall with a heart to spare empties one at once,
+and the beat's banner says so ("You fell. — A heart is lost: 2 of 3 left."; a BOSS's timer: "Time ran out. — …"); the
+last heart's fall empties the row ("You fell. — The last heart is lost."). A zone-6 mini-boss's defeat empties none
+(its own rule). A Testing fight shows one heart, which empties when the fighter falls, as before.
+
+**The map shows the same row** (the same `LivesHearts`, the default skin) top right, under the version (mine; the
+owner's to change), in every run; after a fall the run lived through, its toast says "A heart is lost: 2 of 3 left.
+You wake where you stood before the fight, as if it had not happened." (`MapController.ShowHeartNoteIfAny`).
 
 ## 5. Realm skins
 
@@ -136,9 +145,11 @@ draws anything yet: every fight uses the default set.
 
 ## 6. The check
 
-`res://Scenes/Dev/HudCheck.tscn` (`40-QA.md`), 360 checks: the skin's order on made-up files, and every default picture
+`res://Scenes/Dev/HudCheck.tscn` (`40-QA.md`), 362 checks: the skin's order on made-up files, and every default picture
 present and free of SVG text; the HP ring's shares, shield and temporary HP, ticks, its chip standing then draining,
-a heal without one; the numbers in debug mode only; the item circle with and without an item; the hearts; the boss
+a heal without one; the numbers in debug mode only; the item circle with and without an item; the hearts (since
+2026-12-14 a run's three, two of three, none of three, and a fight with no run showing the body's own lives — the
+run's hearts in a real fight, on the map and in the fall's beat are `GameStartCheck`'s, `NODES.gdd` §11.5); the boss
 bar's faces by band, the fill past the face, the blow (chip, shake, flinch, sparks born where the HP now ends), shell,
 lock, item, caption, debug numbers, the generic faces, the fade after a defeat, a new boss's first values never a
 blow; and the layout (the boss bar clears the mission panel and the rules, the hearts clear the version, Shift, E, F

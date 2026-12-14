@@ -32,7 +32,8 @@ Two sibling collections complete the manual:
 A **2.5D arena-fighter roguelike** (Godot 4.7 / .NET C#). Every run: fused storybook
 worlds form a disc-shaped overworld; the player crosses it toward the central **VOID**
 while a 45-day clock devours the map from the rim inward, then fights the dark leader
-at the core. Death is permadeath. Runs are fully **seeded** — an 8-char seed reproduces
+at the core. A run has three hearts: a fall in a fight costs one and returns the player to the map as they stood before
+it; the last heart's fall ends the run (v0.22.12, `NODES.gdd` §2.2). Runs are fully **seeded** — an 8-char seed reproduces
 the entire map.
 
 Think of the game as **three stacked layers**, each with its own GDD:
@@ -51,7 +52,7 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.22.11 (2026-12-14).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.22.12 (2026-12-14).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:

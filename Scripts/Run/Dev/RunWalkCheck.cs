@@ -1335,7 +1335,8 @@ public partial class RunWalkCheck : Node
                 $"{tag}: after the gates zone 6 is '{run.Zone6.StatusLine()}'; it must be Hunger ×1, Smoulder ×1, Burden ×1, Hesitation ×2, four powers sealed in Māra and Doubt not");
         }
 
-        // The core.
+        // The core, stepped into from where the gates left the player (the river hub after a loss).
+        string beforeCore = run.CurrentNodeId;
         GameManager throne = await Enter($"{tag}: XX-6-1", core);
         if (throne == null) return;
         var mission = throne.CurrentMission as BossMission;
@@ -1349,7 +1350,7 @@ public partial class RunWalkCheck : Node
         Expect(throne.FoeLevel == 8, $"{coreWhere}: the core fights at foe level {throne.FoeLevel}; the design fixes it at 8");
         Expect(throne.BossId == variant.FinalBossId && mission is { IsFinalBoss: true, FieldsRealBoss: true } && final != null,
             $"{coreWhere}: the core must field {variant.FinalBossId} (arena names '{throne.BossId}', staged: {final != null})");
-        Expect(throne.Rules.Zone6Role == Zone6Role.Final && !throne.Rules.SurvivableDefeat, $"{coreWhere}: the core is not a final, permadeath fight");
+        Expect(throne.Rules.Zone6Role == Zone6Role.Final && !throne.Rules.SurvivableDefeat, $"{coreWhere}: the core is not a final fight, one whose defeat no rule of zone 6 survives (a heart may: NODES §2.2)");
         Expect(mission != null && Mathf.IsEqualApprox(mission.TimeRemaining, MissionTable.BossTimeLimit(6), 5f),
             $"{coreWhere}: the final boss timer reads {mission?.TimeRemaining:0} s; the design gives {MissionTable.BossTimeLimit(6):0} s");
         ExpectPlayerStands(coreWhere, throne, player);
@@ -1398,10 +1399,37 @@ public partial class RunWalkCheck : Node
                    && string.IsNullOrEmpty(mb.FaceId),
                 $"{coreWhere}: the boss bar must show the lock and the wheel's realm, on the generic faces (lock {maraBar?.LockShare}, caption '{maraBar?.Caption}', face '{maraBar?.FaceId}')");
             coreLine = $"Māra on {arenaDealt?.Name ?? "no map"} with {final?.MaxHP:0} HP, his wheel on {wheel?.Realm} ({throne.Rules.FinalBossLine})";
-            // The core keeps permadeath: falling to Māra ends the run.
+            // The core is a fight like any other since 2026-12-14 (NODES §2.2, mine): a fall with a heart to spare
+            // costs that heart and wakes the player where they stood — the river hub — the core unbeaten.
+            int hearts = run.Hearts;
+            string standing = beforeCore;
+            string zone6Status = run.Zone6.StatusLine();
+            Expect(hearts > 1, $"{coreWhere}: premise — the walk reaches the core with a heart to spare ({hearts})");
+            player?.TakeHit(new HitInfo(player.MaxHP * 100f + 1e5f, Vector2.Zero), player.GlobalPosition);
+            for (int i = 0; i < 300 && IsInstanceValid(throne) && !throne.Dying; i++) await Ticks(1);
+            Expect(IsInstanceValid(throne) && throne.SpendingAHeart && SaveGameService.TryRead(0, out RunSaveData written, out _) && written.Hearts == hearts - 1 && written.CurrentNodeId == standing,
+                $"{coreWhere}: falling to the final boss with {hearts} hearts must cost one, written in the beat, the slot standing on {standing}");
+            Expect(await SceneIs<MapController>(900) != null && !run.RunFinished && run.Hearts == hearts - 1 && run.CurrentNodeId == standing && !run.CompletedNodeIds.Contains(core.Id) && run.Zone6.StatusLine() == zone6Status,
+                $"{coreWhere}: after the fall the map must open on {standing} with {hearts - 1} hearts, the core unbeaten, zone 6 as it was (finished {run.RunFinished}, on {run.CurrentNodeId}, hearts {run.Hearts})");
+            // The last heart (a save holding one, as two more falls would leave it): falling to Māra ends the run.
+            bool readBack = SaveGameService.TryRead(0, out written, out _) && !run.RunFinished;
+            Expect(readBack, $"{coreWhere}: the run's save could not be read, or the run is over");
+            if (!readBack) return;   // a broken build must fail by its lines, not by a throw
+            written.Hearts = 1;
+            SaveGameService.TryWrite(0, written, out _);
+            Expect(run.TryLoadRunFromSlot(0, out string loadError) && run.Hearts == 1, $"{coreWhere}: the run on its last heart did not load ({loadError})");
+            run.ResumeLoadedRun();
+            await SceneIs<MapController>(600);
+            throne = await Enter($"{coreWhere} (the last heart)", run.FindNode(core.Id));
+            if (throne == null) return;
+            mission = throne.CurrentMission as BossMission;
+            for (int i = 0; i < 600 && mission is { FieldsRealBoss: false }; i++) await Ticks(1);
+            await Ticks(20);
+            player = Player(GetTree());
             player?.TakeHit(new HitInfo(player.MaxHP * 100f + 1e5f, Vector2.Zero), player.GlobalPosition);
             RunOverController over = await SceneIs<RunOverController>(900);
-            Expect(over != null && run.RunFinished && run.LastEndKind == RunEndKind.Death, $"{coreWhere}: falling to the final boss must end the run (finished {run.RunFinished}, {run.LastEndKind})");
+            Expect(over != null && run.RunFinished && run.LastEndKind == RunEndKind.Death, $"{coreWhere}: falling to the final boss on the last heart must end the run (finished {run.RunFinished}, {run.LastEndKind})");
+            coreLine += $"; a fall with {hearts} hearts costs one and wakes on {standing}, the core unbeaten; on the last heart the fall ends the run";
         }
         Expect(!File.Exists(Path.Combine(SaveGameService.DirectoryOverride, "slot_1.json")), $"{coreWhere}: a finished run left its save behind");
         GD.Print($"  run      {variant.Id,-14} seed {seed} ({string.Join(",", worlds)}): {string.Join(" · ", opened)}");
@@ -1491,6 +1519,7 @@ public partial class RunWalkCheck : Node
         RunState run = RunState.Instance;
         float gravity = run.Zone6.Gravity;
         int stacks = run.Zone6.SealStacks(Zone6Table.Poisons[slot].Id);
+        int hearts = run.Hearts;
         string[] team = run.CurrentAdventure?.BattleTeam?.MemberIds ?? Array.Empty<string>();
         if (byTimer)
         {
@@ -1521,6 +1550,10 @@ public partial class RunWalkCheck : Node
                 $"{where}: losing to {Zone6Table.Poisons[slot].Name} did not seal {Zone6Table.Poisons[slot].SealName} in you ({run.Zone6.StatusLine()})");
         Expect(run.Zone6.Nodes.TryGetValue(node.Id, out Zone6NodeRecord record) && record.Losses >= 1, $"{where}: the gate's record does not count the loss");
         Expect(!string.IsNullOrEmpty(run.LastZone6Note), $"{where}: the defeat left no line for the player");
+        // The mini-boss's defeat is its own rule (NODES §2.2, 2026-12-14, mine): it has its price, and costs no heart.
+        RunSaveData written = SaveGameService.TryRead(run.ActiveSaveSlot, out RunSaveData read, out _) ? read : null;
+        Expect(run.Hearts == hearts && written?.Hearts == hearts && !arena.SpendingAHeart && arena.GetNode<global::Hud>("Hud").Lives.Remaining == hearts,
+            $"{where}: {how} to a mini-boss must cost no heart ({hearts} → {run.Hearts}; the slot holds {written?.Hearts})");
         await Ticks(2);
     }
 

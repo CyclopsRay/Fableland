@@ -235,6 +235,9 @@ public partial class RunState
         _saveTemplate = null;
         _lastDayCheckpoint = null;
         _fightCheckpointFor = null;
+        Hearts = 1;            // a test's fight is lost at the first fall, as it always was (NODES §2.2)
+        LastHeartNote = "";
+        ForgetTheFight();
         ResetStoryAndShip();   // a test tells the gentlest story and has no ship (no overworld)
         ActiveSaveSlot = -1;
         LastZone6Note = "";

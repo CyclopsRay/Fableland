@@ -414,6 +414,7 @@ Every entry is **provisional** — a first pass to be played and confirmed by th
 | 2026-11-27 | A mini-boss defeat = the fighter in play falls, or the timer runs out; the team returns with ≥ 25 % HP, the node stays unconquered, the penalty applies, back to the map; no limit on retries | The owner's ladder needs defeats the run survives; 25 % keeps a retry possible |
 | 2026-11-27 | Only a gate's **first** win pays the reward; a zone-6 boss recruits nobody and pays no item | The ladder is the reward; no farming a gate |
 | 2026-11-27 | The core keeps permadeath (TwistedReality still rewinds it) | The final fight stays final |
+| 2026-12-14 | A run has hearts (`NODES.gdd` §2.2): a fall at the core costs one like any fight's and wakes the player on the river hub, the last heart's ends the run (TwistedReality still rewinds that one); a mini-boss's defeat is its own rule and costs no heart (mine; the owner's to change) | The owner's three lives name no exception; the ladder already makes a gate's defeat pay |
 | 2026-11-27 | Gravity clamped to [0.25, 2.0] | Multiplicative steps never reach 0 but a losing streak grows without end |
 | 2026-11-27 | G applies to fighters on both sides, foes and gravity projectiles; launch speed unchanged | The owner's "gravity" is the world's, not the player's |
 | 2026-11-27 | Void Frontier guardians: the Ferryman, the Weigher of Hearts, Meng Po, Xolotl, Stingy Jack — five afterlives' border-keepers, one per run world's culture | "The boundary between life and death" — every storybook's dead come here |

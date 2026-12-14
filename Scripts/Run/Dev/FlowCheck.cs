@@ -778,6 +778,21 @@ public partial class FlowCheck : Node
             // This morning the run stood aboard its ship (v0.22); it has landed, and gone ashore since.
             MapNode away = run.Graph.StartNode;
             run.TryLandAt(away.Id, out _);
+            // ...and lost a heart since (2026-12-14: a save holding two, loaded; the morning's checkpoint holds three).
+            Expect(SaveGameService.TryRead(run.ActiveSaveSlot, out RunSaveData heartSave, out _) && heartSave.LastDayCheckpoint?.Hearts == 3,
+                "items: premise — this morning's checkpoint must hold the run's three hearts");
+            heartSave.Hearts = 2;
+            SaveGameService.TryWrite(run.ActiveSaveSlot, heartSave, out _);
+            Expect(run.TryLoadRunFromSlot(run.ActiveSaveSlot, out why) && run.Hearts == 2, $"items: premise — the run on two hearts did not load ({why})");
+            lead = run.FindProtagonist(run.ActiveBuild[0]);
+            // One count of item instances after a load, the held and the backpack's alike: the next item made is never
+            // given a held item's id (2026-12-14: it was, whenever the held id was the highest — and a heart's return
+            // is a load). Two items under one id: eating, freeing or enchanting one reached the other.
+            string heldId = lead.HeldItemInstanceId;
+            run.AddItem("fanchens_heart");
+            string madeId = run.Items[^1].InstanceId;
+            Expect(!string.IsNullOrEmpty(heldId) && madeId != heldId, $"items: after a load the next item made took the held Feather's id '{heldId}'");
+            run.RemoveItemInstance(madeId);
             MapNode morning = run.Ship;
             run.CurrentNodeId = away.Id;
             run.Stamina = 0;
@@ -787,6 +802,7 @@ public partial class FlowCheck : Node
             Expect(run.CurrentNodeId == morning.Id && run.Stamina == RunState.MaxStamina && Mathf.IsEqualApprox(lead.HpRatio, 1f) && run.Day == dayBefore,
                 $"items: the rewind must restore this morning's place, stamina and HP, not the day ({run.CurrentNodeId}, {run.Stamina}, {lead.HpRatio:0.00}, day {run.Day})");
             Expect(lead.HeldItemDefId == "pixolotls_wish" && !run.CanRewindToday(out _), "items: the Feather must become Pixolotl's Wish, which cannot rewind");
+            Expect(run.Hearts == 2, $"items: the Feather turns the day back, never a heart lost since the morning ({run.Hearts}; NODES §2.2)");
 
             // ── a Weird Mushroom eaten: +20 for good; the morning after, one roll ──
             run.AddItem("weird_mushroom");

@@ -410,7 +410,7 @@ start.
 | Ammo / reload | Ammo and reload timers persist; pending reloads tick at **⅕ speed** |
 | Landing effect | Each protagonist triggers a unique landing effect on switch-in |
 | Item CDs | Held items on background protagonists tick at ⅕ speed (combat CDs only) |
-| Death | Active protagonist death = permadeath (bench is not extra lives) |
+| Death | Active protagonist death = the fight lost and a heart spent; the last heart's death ends the run (bench is not extra lives) — the owner, 2026-12-14: "When the game just begin the player should have 3 lifes" and "if the player is killed during the fight and there still remain hearts, it will be returned to the last position of the map and the stamina to reach this point is returned (as if everything related to this fight didn't happen, but the player lose a heart. The player can also esc and restart the level, which will not cost a heart." (`NODES.gdd` §2.2; permadeath until then) |
 | Short party | 2 protagonists = back/forth; 1 protagonist = Tab unavailable |
 | Mid-air switch | Position and velocity preserved |
 | Projectile persistence | All active projectiles survive; owner is the **player**, not the protagonist |
@@ -444,10 +444,12 @@ On failure (timer expiry / core destroyed), the player is returned to the previo
 position with 0 stamina and must finish the day (`NODES.gdd` §2.3).
 
 **Failure states:**
-- BOSS timer expiry = immediate permadeath
+- A fall = a heart spent: with one to spare the player wakes on the map where they stood before the step, its
+  stamina back, the fight undone; the last heart's fall ends the run (`NODES.gdd` §2.2, 2026-12-14)
+- BOSS timer expiry = a fall like any other (immediate permadeath until 2026-12-14; mine, the owner's to change)
 - All other failures = node unconquered, player survives (Collection keeps the cores
   already grabbed — details in `NODES.gdd` §2.3)
-- Standing on ground the VOID devours at day-end = run over (`NODES.gdd` §2.2)
+- Standing on ground the VOID devours at day-end = run over, whatever the hearts (`NODES.gdd` §2.2)
 
 ### A.6 Arena environmental events
 

@@ -2,6 +2,15 @@
 
 Part of the `fableland-dev-tooling` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A picture of a beat needs the engine's own pace and a held moment — a caveat (v0.22.12, the `lives` agent of the `game-start` session: the fall's beat)
+
+- **`fableland-dev-tooling` (captures) — a fall's beat is 1.2 s of game time, 0.15 s at a check's 8×.** A picture of
+  it needs the engine's own pace (GameStartCheck's hearts walk runs at 1× with `--shots`) and a held moment: the
+  beat's timers no longer run while the tree is paused (`CreateTimer(DeathBeatSeconds, processAlways: false)`; in a
+  run nothing else pauses during a beat, the pause menu does not open there), so the capture pauses the tree around
+  its shot. `GameStartCheck.Shot` now bounds its wait for a drawn frame (TestingCheck's rule: a hidden window draws
+  none).
+
 ### A capture of the viewport has no cursor — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session: the hub's pictures)
 
 - **A capture of the viewport has no cursor in it** (`fableland-dev-tooling`, captures). A picture that must show

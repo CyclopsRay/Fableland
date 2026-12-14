@@ -202,6 +202,8 @@ public partial class RunState : Node
         try
         {
             ClearSandbox();   // a loaded run is never a test's
+            ForgetTheFight();
+            LastHeartNote = "";
             HydrateSave(save);
             ActiveSaveSlot = slot;
             _saveTemplate = save;
@@ -242,6 +244,7 @@ public partial class RunState : Node
             && (CurrentAdventure.Kind == NodeKind.Combat || CurrentAdventure.Kind == NodeKind.Boss);
         CurrentAdventure = null;
         _fightCheckpointFor = null;
+        ForgetTheFight();
         if (!inFight && !SaveActiveRun(out string error))
         {
             GD.PushError($"[RunState] Save & Quit failed: {error}");
@@ -263,12 +266,18 @@ public partial class RunState : Node
     /// the run from before it. The map calls this before it commits the step (its stamina, the new
     /// position, a crossing of the singularity); <see cref="BeginAdventure"/> does it itself for a fight
     /// entered any other way. Once per fight entered.
+    ///
+    /// <para>What is written is also held in memory as it was written: a fall in that fight with a heart left
+    /// returns to it (<see cref="LoseAHeart"/>, NODES.gdd §2.2).</para>
     /// </summary>
     public void CheckpointBeforeFight(string nodeId)
     {
         if (IsSandbox || Graph == null || string.IsNullOrEmpty(nodeId)) return;
         _fightCheckpointFor = nodeId;
-        if (!SaveActiveRun(out string error))
+        if (ActiveSaveSlot < 0) ActiveSaveSlot = 0;
+        RunSaveData save = BuildSaveData();
+        HoldTheCheckpoint(save, nodeId);
+        if (!SaveGameService.TryWrite(ActiveSaveSlot, save, out string error))
             GD.PushError($"[RunState] The save before the fight at {nodeId} failed: {error}");
     }
 
@@ -326,6 +335,7 @@ public partial class RunState : Node
         CurrentNodeId = start.Id;
         PreviousNodeId = start.Id;
         MarkVisited(start); // the ship is visited (NodesTraversed = 1, the home realm revealed)
+        StartHearts();      // the story's number (NODES §2.2), before this morning is captured
         CaptureLastDayCheckpoint();
     }
 
@@ -465,6 +475,7 @@ public partial class RunState : Node
     public void ReportGoal(bool success, RewardBundle rewards)
     {
         if (IsSandbox) _testGoalSucceeded = success;   // what a test fight came to (Docs/TestingMode.gdd §5.4)
+        ForgetTheFight();   // decided: no fall returns to before it, no restart begins it again
         var node = FindNode(CurrentAdventure?.NodeId);
         LastZone6Note = "";
         LastRewardLine = "";
@@ -610,6 +621,7 @@ public partial class RunState : Node
         if (RunFinished) return;
         // A Testing fight has no day to end: Finish the Day goes back to the setup.
         if (IsSandbox) { LeaveTestFight(TestGoalOutcome()); return; }
+        ForgetTheFight();
         // Notes the day left (the capital yielding TwistedReality, a recruit) are kept for this
         // summary — clearing them first threw them away (audit v0.11.1 #2).
         _pipeline.Run(this);
@@ -648,6 +660,7 @@ public partial class RunState : Node
         RunFinished = true;
         LastEndKind = kind;
         _fightCheckpointFor = null;
+        ForgetTheFight();
         // A run on the overworld ended, won or lost (a staged fight has no map): the record that
         // outlives runs counts it — the first win lets the save book's quill write a seed.
         if (Graph != null) GameProgress.NoteRunEnded(kind == RunEndKind.Victory);
@@ -662,7 +675,9 @@ public partial class RunState : Node
 
     /// <summary>Consume TwistedReality when a boss would kill the player and restore the last
     /// completed day's checkpoint. This is intentionally called only by the arena's boss death
-    /// paths; ordinary deaths remain terminal.</summary>
+    /// paths; ordinary deaths remain terminal. Since 2026-12-14 a fall with a heart to spare is not
+    /// terminal (NODES §2.2): the arena asks this only for the fall that would take the last heart, and
+    /// the run keeps the hearts it has — the morning's count is never given back.</summary>
     public bool TryRecoverFromBossFailure()
     {
         // A Testing fight has no day before it to rewind to: the loss stands, and the result says so.
@@ -670,7 +685,10 @@ public partial class RunState : Node
         if (!HasTwistedReality() || _lastDayCheckpoint == null) return false;
         RunSaveData checkpoint = SaveGameService.CloneRunSave(_lastDayCheckpoint);
         if (checkpoint == null) return false;
+        int hearts = Hearts;
+        ForgetTheFight();
         HydrateSave(checkpoint);
+        Hearts = hearts;
         RemoveTwistedReality();
         CaptureLastDayCheckpoint();
         if (!SaveActiveRun(out string saveError))
@@ -1361,6 +1379,7 @@ public partial class RunState : Node
         save.WorldsVisited = SortedIds(_worldsSet);
         save.Zone6 = Zone6?.ToSave();
         save.ItemLedger = Ledger?.ToSave();
+        save.Hearts = Hearts;
 
         save.Map ??= new MapSaveData();
         SaveShip(save);
@@ -1469,6 +1488,7 @@ public partial class RunState : Node
         Day = Math.Max(1, save.Day);
         Stamina = Math.Clamp(save.Stamina, 0, MaxStamina);
         InVoid = save.InVoid;
+        RestoreHearts(save);   // after RestoreShip: a save from before hearts gets its story's number
         RunFinished = false;
         LastEndKind = RunEndKind.Death;
         CurrentAdventure = null; // live arena state is not part of a checkpoint
@@ -1486,6 +1506,10 @@ public partial class RunState : Node
         WakeBeforeASavedFight(save);
         if (!VisitedNodeIds.Contains(CurrentNodeId)) VisitedNodeIds.Add(CurrentNodeId);
 
+        // One count of item instances for the held and the backpack's alike: set back once, before either is
+        // read. (Until 2026-12-14 it was set back between the two, so a held "item-1" was forgotten and the next
+        // item made after a load was given its id — two items under one name; a heart's return loads too.)
+        _nextItemInstanceOrdinal = 1;
         Owned.Clear();
         if (save.Owned != null)
         {
@@ -1527,7 +1551,6 @@ public partial class RunState : Node
 
         WonderCores = Math.Max(0, save.WonderCores);
         Items.Clear();
-        _nextItemInstanceOrdinal = 1;
         if (save.Items != null)
             foreach (ItemSaveData item in save.Items)
             {

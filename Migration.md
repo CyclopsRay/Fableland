@@ -9,6 +9,31 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.12** — **A run has three hearts: a fall returns to the map as it was before the fight; Esc restarts the level** (2026-12-14; point 2
+  of the owner's brief of that day, by an Opus agent in its own worktree; `Docs/NODES.gdd` §2.2, `Docs/HUD.gdd` §4). The owner: "When the
+  game just begin the player should have 3 lifes" and "if the player is killed during the fight and there still remain hearts, it will be
+  returned to the last position of the map and the stamina to reach this point is returned (as if everything related to this fight didn't
+  happen, but the player lose a heart. The player can also esc and restart the level, which will not cost a heart."
+  - **Three hearts** for the whole run (`lives.hearts` in `Data/Balance/Shared/Story.json`, so a story's file may give fewer; none does),
+    saved with it (`RunSaveData.Hearts`; an old save loads with its story's three). They show top left in a fight and top right on the map.
+  - **A fall with a heart to spare** costs that heart and nothing else: "You fell. A heart is lost: 2 of 3 left.", then the map where the
+    player stood before the step, that step's stamina back, the node unbeaten, nothing of the fight kept. It is the checkpoint written before
+    the step, restored (`RunState.Hearts.cs`); the heart is written the moment of the fall, before the beat, so no quit or reload gives it
+    back. The last heart's fall ends the run as before.
+  - **Esc offers "Restart the level"**: the same fight from its start (the same seed, its clock full), no heart spent, nothing written.
+    Not offered during the fall's beat or once the fight is won.
+  - **The edges** (the agent's, marked in the GDD): a BOSS's timer running out is a fall like any other (it was immediate death); a zone-6
+    mini-boss keeps its own defeat rule and costs no heart; the core spends a heart like any fight; the VOID taking the ground under the
+    player ends the run whatever the hearts; a fall after an Eidolon Shelter's crossing wakes on the shelter with its Blessing unspent;
+    TwistedReality takes only the last heart's kill; hearts are never won back; Testing, Practice and the Playtest are unchanged.
+  - **A bug found and fixed:** after a load the next item made could take a held item's id (`HydrateSave` reset the item counter between
+    counting the held items and the backpack's); a heart's return is a load, so it would have struck after every fall.
+  - **Checks:** `GameStartCheck` 1,017 (was 942), `RunWalkCheck` 2,089, `FlowCheck`, `HudCheck`,
+    `SaveBookCheck`, `TestingCheck` extended. **All 40 checks green** on the combined build. Deliberate breaks: 10. Caveats filed in
+    `fableland-run-saves`, `fableland-headless-checks`, `fableland-dev-tooling`. Record: `Docs/_handoff/fix-lives.md`.
+  - **For the owner to judge:** quitting or restarting a fight that goes badly costs nothing, so only a fall the player did not escape
+    costs a heart; a lost mission timer (not a fall) still sends the player back with no stamina; a BOSS's timer as a fall; no hearts on
+    the save book's pages yet; none of it played by hand.
 - **0.22.11** — **The shelter's windows say less: a question mark by the title, a fighter is a button at the fire, the expected harvest
   under a slot** (2026-12-14; the owner's revision of v0.22.10's windows, by the same Fable agent; `Docs/NODES.gdd` §5.0c, §5.0d, §5.5).
   The owner: "the current description in the menu is too much. We had that "question mark" by the title design so when the cursor hover

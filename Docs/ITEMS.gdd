@@ -544,7 +544,9 @@ each status application received by the holder, not once to the aggregate stack.
 
 > **Design note:** "Last day" is the complete state captured at the start of the current day:
 > immediately after the preceding successful day-end resolution (or the fresh-run state on day
-> 1). Boss KO and fatal BOSS timer expiry both qualify as terminal BOSS failures. TwistedReality's
+> 1). Boss KO and fatal BOSS timer expiry both qualify as terminal BOSS failures — since 2026-12-14 only when they
+> take the run's last heart (`NODES.gdd` §2.2): with a heart to spare the heart pays and TwistedReality stays. When it
+> does rewind, the run keeps the hearts it has (the morning's count is never given back). TwistedReality's
 > Possession passive therefore works from the backpack, while its bridge skill still requires the
 > item to be held. The bridge does not consume stamina; its map-changing cost is the four-day
 > cooldown and the irreversible route decision. See `MapGDD.md` §§5–7 and `NODES.gdd` §5.

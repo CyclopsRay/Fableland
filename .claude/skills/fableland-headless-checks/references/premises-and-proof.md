@@ -2,6 +2,16 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A save nests the morning, and "where the player stood" is read before the step — two caveats (v0.22.12, the `lives` agent of the `game-start` session: GameStartCheck, RunWalkCheck)
+
+- **`fableland-headless-checks` (premises) — a save nests the morning: staging an old save strips both.**
+  - *Symptom:* GameStartCheck's premise "the old save still names its hearts" failed: the key was gone from the run
+    and still in `lastDayCheckpoint`.
+  - *Rule:* to stage a save from before a field, remove it from the nested checkpoint too.
+- **`fableland-headless-checks` (premises) — "where the player stood" is read before the step.** RunWalkCheck's core
+  section read `CurrentNodeId` after `Enter` and expected the return there (the node itself): `BeginAdventure`
+  moves the player onto the node. Read the place before entering.
+
 ### Commit before a mutation run — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session)
 
 - **The mutation driver restores with `git checkout -- <file>`: commit before a mutation run**

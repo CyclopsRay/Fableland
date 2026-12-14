@@ -178,6 +178,7 @@ public static class SaveGameService
                 CurrentNodeId = "VK-1-A",
                 ActiveBuild = new List<string> { "Pixolotl" },
                 Story = "tribulation",
+                Hearts = 2,
                 Map = new MapSaveData
                 {
                     DevouredNodeIds = new List<string> { "SL-1-A" },
@@ -207,7 +208,7 @@ public static class SaveGameService
             if (restored?.Version != CurrentVersion || restored.Seed != source.Seed
                 || restored.WorldPool?.Count != 5 || restored.WorldPool[1] != "KH"
                 || restored.Owned?.Count != 1 || restored.Owned[0].BonusAtk != 10
-                || restored.Map?.DevouredNodeIds?.Count != 1 || restored.Story != "tribulation"
+                || restored.Map?.DevouredNodeIds?.Count != 1 || restored.Story != "tribulation" || restored.Hearts != 2
                 || restored.Map.Ship?.LandingNodeId != "VK-1-2" || restored.Map.Ship.ChestTaken?.Count != 1 || restored.Map.Ship.EnchantsUsed != 1
                 || restored.Map.Ship.SharpensUsed != 1 || restored.Map.HubChests?.Count != 1 || restored.Map.HubChests[0].Taken?.Count != 1
                 || restored.Owned[0].SpiritMaxHpPoints != 8.25f
@@ -379,6 +380,9 @@ public sealed class RunSaveData
     /// <summary>The wonder items' ledger — perish clocks, enchantments, plots, VOID phantoms,
     /// mushrooms (ITEMS.gdd §4, §7). Optional: null before v0.12.8, which loads an empty ledger.</summary>
     public ItemLedgerSaveData ItemLedger { get; set; }
+    /// <summary>The hearts the run has left (NODES.gdd §2.2; 2026-12-14). Optional: null in a save from before
+    /// hearts, which loads with its story's starting number (<c>lives.hearts</c>) — so the save version stays 4.</summary>
+    public int? Hearts { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement> ExtensionData { get; set; }

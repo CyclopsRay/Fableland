@@ -635,4 +635,8 @@ public partial class Hud : CanvasLayer
     }
 
     public void HideBanner() => _banner.Visible = false;
+
+    /// <summary>What the banner says while it shows ("" otherwise): read-only, for checks — a fall's beat says
+    /// whether a heart paid for it and how many are left (NODES.gdd §2.2).</summary>
+    public string BannerText => _banner != null && _banner.Visible ? _banner.Text : "";
 }

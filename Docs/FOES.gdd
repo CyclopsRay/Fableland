@@ -588,7 +588,7 @@ reads the boss it finds:
 HP and damage are the design's, to the point. The two **no** rows are a deliberate
 difference from a foe and the owner's to overturn (TBD #31). A 25-second evolution would
 hand every boss a level and a 30% heal before the player has climbed to it — +540 HP on
-days 36–40, with a timer whose expiry is permadeath — and a faster boss needs legs that do
+days 36–40, with a timer whose expiry is a death (a heart, and the run on the last: `NODES.gdd` §2.2) — and a faster boss needs legs that do
 not overshoot a perch at twice the speed. Neither should arrive by accident.
 
 ### 8.3 BOSS PumpKing

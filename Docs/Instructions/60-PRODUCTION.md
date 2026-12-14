@@ -48,7 +48,7 @@ them in the milestone's tracking note. Baselines:
   debug foe-level override + sight draw. Old `Enemy.cs` retired.
 - **v0.5.0 Nodes** — Map ⇄ Arena scene flow through RunState; ≥1 mission type *fun*
   (Collection first: it's 60% of nodes), Finish-the-Day button rules per node type,
-  full day-end resolution pipeline, shelter free actions + Rest/Sharpen, permadeath +
+  full day-end resolution pipeline, shelter free actions + Rest/Sharpen, permadeath (a run's three hearts since v0.22.12) +
   boss-timer death + devour death, node completed/re-attempt semantics.
 - **v0.6.0 Items** — Item instances with slots/backpack, both CD axes, all five tags
   enforced (incl. Eternal×Convertible validation), 3+ catalog items live end-to-end

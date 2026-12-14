@@ -546,6 +546,10 @@ public partial class TestingCheck : Node
             PauseMenu pause = arena.GetNodeOrNull<PauseMenu>("PauseMenu");
             Expect(pause != null && pause.QuitText == GameManager.PracticeQuitText && pause.QuitNote == GameManager.PracticeQuitNote,
                 $"a practice fight's pause menu must say what leaving does ('{pause?.QuitText}': '{pause?.QuitNote}')");
+            // A run's hearts are not a test's (NODES §2.2, 2026-12-14): one heart on its HUD, and no restart — the setup is it.
+            Hud hud = arena.GetNodeOrNull<Hud>("Hud");
+            Expect(pause != null && !pause.OffersRestart && hud != null && hud.Lives.Remaining == 1 && hud.Lives.Max == 1 && run.Hearts == 1,
+                $"a practice fight must keep one heart and offer no restart (restart offered {pause?.OffersRestart}, hearts {hud?.Lives.Remaining} of {hud?.Lives.Max}, the run's {run.Hearts})");
             await Shot("practice_pause");
             Button leave = null;
             if (pause != null)

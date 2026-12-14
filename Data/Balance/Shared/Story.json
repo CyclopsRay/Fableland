@@ -47,5 +47,10 @@
     "_about": "How the run's bosses fight (FOES.gdd §8.4b). The owner, 2026-12-13: \"BOSS的攻击欲望太强了 … 在不同的难度和等级天数下，应该给不同的AI逻辑\".",
     "aggression": 0.2,
     "_aggressionNote": "the story's part of a boss's wish to attack, 0 to 1; Shared/BossAggression adds the node's and the day's and turns it into how long a boss rests between attacks. The gentlest story's: at a realm's 4-1 in the first ten days a player can walk up to the boss between two attacks (mine; the owner's to tune)."
+  },
+  "lives": {
+    "_about": "A run's hearts (NODES.gdd §2.2). The owner, 2026-12-14: \"When the game just begin the player should have 3 lifes\", and: \"if the player is killed during the fight and there still remain hearts, it will be returned to the last position of the map and the stamina to reach this point is returned (as if everything related to this fight didn't happen, but the player lose a heart. The player can also esc and restart the level, which will not cost a heart.\"",
+    "hearts": 3,
+    "_heartsNote": "how many hearts a run begins with, kept by its save. A heart is a life: a fall in a fight costs one and, with one still left, wakes the player on the map where they stood before the step into that fight; the fall that takes the last ends the run. 1: no fall is survived (the game before 2026-12-14). A heart is never won back. (Three hearts as three lives, so that the third fall ends the run, is mine; the owner's to change.)"
   }
 }

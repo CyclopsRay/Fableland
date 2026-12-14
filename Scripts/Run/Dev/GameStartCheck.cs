@@ -117,6 +117,7 @@ public partial class GameStartCheck : Node
             CheckTheShipsSharpening();
             CheckAStoryChangesTheNumbers();
             CheckSaves();
+            CheckHearts();
             CheckTheVoidTakesTheShip();
             CheckASaveFromInsideAFight();
 
@@ -127,7 +128,11 @@ public partial class GameStartCheck : Node
             await Ticks(1);
             ShelterController ship = await TheMapAsksWhereToLand();
             MapController map = ship == null ? null : await AboardTheShip(ship);
-            if (map != null) await AFightQuitUnfinished(map);
+            if (map != null) map = await AFightQuitUnfinished(map);
+            if (map != null) await TheHeartsOfARun(map);
+            await TheBossTimerAndTwistedReality();
+            await AFallAcrossTheBridge();
+            await TheVoidTakesTheGround();
             await TheShipsWhetstone();
         }
         catch (Exception e)
@@ -546,10 +551,10 @@ public partial class GameStartCheck : Node
         Func<string, string> read = Balance.ReadText;
         var patches = new Dictionary<string, (string Key, string Json)[]>
         {
-            // "Nothing is given twice": no sharpening aboard, no chest in any hub.
-            ["Stories/Tribulation"] = new[] { ("ship", "\"sharpens\": 0"), ("hub", "\"chestShare\": 0") },
-            // A gift, like the enchantment; a smaller fire; every hub with a chest.
-            ["Stories/Adventure"] = new[] { ("ship", "\"sharpenTakesTheDay\": false, \"sharpens\": 2"), ("blessing", "\"fireSpirits\": 2, \"fireSpiritHealShare\": 0.2, \"fireSpiritExcessPerMaxHp\": 2, \"staminaNeeded\": 0, \"sharpenAtk\": 4"), ("hub", "\"chestShare\": 1") },
+            // "Nothing is given twice": no sharpening aboard, no chest in any hub, one heart (2026-12-14).
+            ["Stories/Tribulation"] = new[] { ("ship", "\"sharpens\": 0"), ("hub", "\"chestShare\": 0"), ("lives", "\"hearts\": 1") },
+            // A gift, like the enchantment; a smaller fire; every hub with a chest; five hearts.
+            ["Stories/Adventure"] = new[] { ("ship", "\"sharpenTakesTheDay\": false, \"sharpens\": 2"), ("blessing", "\"fireSpirits\": 2, \"fireSpiritHealShare\": 0.2, \"fireSpiritExcessPerMaxHp\": 2, \"staminaNeeded\": 0, \"sharpenAtk\": 4"), ("hub", "\"chestShare\": 1"), ("lives", "\"hearts\": 5") },
         };
         try
         {
@@ -587,6 +592,7 @@ public partial class GameStartCheck : Node
             foreach (MapNode node in run.Graph.Nodes)
                 if (node.Kind == NodeKind.TransportHub && !node.IsShip) { hubs++; if (run.HubHasChest(node.Id)) chests++; }
             Expect(hubs > 5 && chests == 0, $"story numbers: with hub.chestShare 0, {chests} of {hubs} hubs hold a chest");
+            Expect(run.Hearts == 1 && run.HeartsShown == 1 && !run.CanSpareAHeart, $"story numbers: with lives.hearts 1 a run must begin on one heart, with none to spare ({run.Hearts} of {run.HeartsShown})");
 
             // Adventure, with a free sharpening (two of them), a smaller fire and a chest in every hub.
             run.NewRun("GSTARTDIAL", "VK", StoryTable.Adventure);
@@ -616,6 +622,14 @@ public partial class GameStartCheck : Node
             foreach (MapNode node in run.Graph.Nodes)
                 if (node.Kind == NodeKind.TransportHub && !node.IsShip) { hubs++; if (run.HubHasChest(node.Id)) chests++; }
             Expect(hubs > 5 && chests == hubs, $"story numbers: with hub.chestShare 1, {chests} of {hubs} hubs hold a chest");
+            // Five hearts; and a save from before hearts telling this story loads with its five.
+            Expect(run.Hearts == 5 && run.HeartsShown == 5, $"story numbers: with lives.hearts 5 a run must begin on five hearts ({run.Hearts} of {run.HeartsShown})");
+            Expect(run.StartNewRunInSlot(2, "GSTARTDIAL", "VK", StoryTable.Adventure, out string error), "story numbers: the patched adventure could not start in a slot: " + error);
+            ForgetTheHearts(2);
+            run.NewRun("OTHER");   // friendship: three hearts in memory, so only the save's story can give five
+            Expect(run.TryLoadRunFromSlot(2, out error) && run.Story == StoryTable.Adventure && run.Hearts == 5,
+                $"story numbers: a save from before hearts telling the patched adventure must load with its five ({run.Hearts}; {error})");
+            SaveGameService.DeleteSlot(2, out _);
         }
         finally
         {
@@ -625,7 +639,7 @@ public partial class GameStartCheck : Node
         // The files' own numbers are back.
         Expect(StoryTable.Of(StoryTable.Tribulation).Numbers.Ship.Sharpens == 1 && StoryTable.Of(StoryTable.Adventure).Numbers.Blessing.FireSpirits == 3,
             "story numbers: the stories' own files were not read again after the patched ones");
-        GD.Print("  start    story numbers  a story's file alone takes the ship's sharpening away (its whetstone says so, and the picker), makes it free (open with no stamina, no sign of a cost), changes the fire's spirits, what a Blessing asks of stamina and how many hubs hold a chest");
+        GD.Print("  start    story numbers  a story's file alone takes the ship's sharpening away (its whetstone says so, and the picker), makes it free (open with no stamina, no sign of a cost), changes the fire's spirits, what a Blessing asks of stamina, how many hubs hold a chest, and how many hearts a run begins with (an old save of that story loads with them)");
     }
 
     /// <summary>What a ship's station offers a run standing aboard with that much stamina.</summary>
@@ -832,13 +846,25 @@ public partial class GameStartCheck : Node
         return false;
     }
 
-    /// <summary>A picture of the screen, when asked for one (<c>--shots</c>, in a window).</summary>
+    /// <summary>A picture of the screen, when asked for one (<c>--shots</c>, in a window). A window hidden behind
+    /// another draws no frame: two drawn frames, or 3 s of real time at most (TestingCheck's rule).</summary>
     private async Task Shot(string name)
     {
         if (_shots == null) return;
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        ulong until = Time.GetTicksMsec() + 3000;
+        for (int drawn = 0; drawn < 2; drawn++)
+        {
+            SignalAwaiter frame = ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            while (!frame.IsCompleted && Time.GetTicksMsec() < until) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!frame.IsCompleted)
+            {
+                GD.Print($"  shot     no picture '{name}': the window drew no frame in 3 s (is it hidden behind another window?)");
+                return;
+            }
+        }
         Image image = GetViewport().GetTexture().GetImage();
         image?.SavePng(Path.Combine(_shots, name + ".png"));
+        GD.Print("  shot     " + Path.Combine(_shots, name + ".png"));
     }
 
     private async Task Click(Vector2 at)
@@ -1275,8 +1301,9 @@ public partial class GameStartCheck : Node
     }
 
     /// <summary>A fight entered from the map and quit before its goal resolves leaves the run as it was
-    /// before the step; quit after it resolves, its result is kept. Every load opens on the map.</summary>
-    private async Task AFightQuitUnfinished(MapController map)
+    /// before the step; quit after it resolves, its result is kept. Every load opens on the map. Returns the
+    /// map it ends on (the run aboard its ship, on day 2), or null when a step failed.</summary>
+    private async Task<MapController> AFightQuitUnfinished(MapController map)
     {
         RunState run = RunState.Instance;
         MapNode ship = run.Ship;
@@ -1293,7 +1320,7 @@ public partial class GameStartCheck : Node
         GameManager arena = await SceneIs<GameManager>(900);
         Expect(arena != null && run.CurrentAdventure?.NodeId == cityId && run.Stamina == 0 && run.CurrentNodeId == cityId && run.VisitedNodeIds.Contains(cityId),
             $"{where}: a click on the ship's town must open its fight (on {run.CurrentNodeId}, stamina {run.Stamina})");
-        if (arena == null) return;
+        if (arena == null) return null;
         await Ticks(30);
         // The fight goes badly, and the player leaves it by the pause menu.
         arena.PlayerBody?.TakeHit(new HitInfo(40f, Vector2.Zero));
@@ -1315,7 +1342,7 @@ public partial class GameStartCheck : Node
         map = await SceneIs<MapController>(600);
         Expect(map != null && GetTree().CurrentScene is MapController && run.CurrentAdventure == null,
             $"{where}: Continue must open on the map, never in a fight (scene {GetTree().CurrentScene?.Name})");
-        if (map == null) return;
+        if (map == null) return null;
         await Ticks(12);
         Expect(run.CurrentNodeId == shipId && run.Stamina == RunState.MaxStamina - 1 && run.Day == 1 && !run.VisitedNodeIds.Contains(cityId) && !run.CompletedNodeIds.Contains(cityId)
                && Mathf.IsEqualApprox(run.FindProtagonist(leadId).HpRatio, 1f) && run.FindProtagonist(leadId).HeldItemDefId != null,
@@ -1323,7 +1350,7 @@ public partial class GameStartCheck : Node
         await Click(map.ScreenOf(run.FindNode(cityId)));
         arena = await SceneIs<GameManager>(900);
         Expect(arena != null && run.CurrentAdventure?.NodeId == cityId, $"{where}: the fight could not be tried again");
-        if (arena == null) return;
+        if (arena == null) return null;
         await Ticks(30);
 
         // Decided, a fight is the run's: Save & Quit keeps it, and Continue still opens on the map.
@@ -1340,7 +1367,7 @@ public partial class GameStartCheck : Node
         run.ResumeLoadedRun();
         map = await SceneIs<MapController>(600);
         Expect(map != null, $"{where}: Continue after a decided fight did not open on the map");
-        if (map == null) return;
+        if (map == null) return null;
 
         // The ship stays on the map: the next day the player walks back along its lane, one step, and its
         // room opens again — the chest as it was left, the altar's own enchantment used.
@@ -1352,49 +1379,24 @@ public partial class GameStartCheck : Node
         for (int i = 0; i < 900 && run.Day == 1; i++) await Ticks(1);
         map = await SceneIs<MapController>(600);
         Expect(map != null && run.Day == 2 && run.Stamina == RunState.MaxStamina && run.CurrentNodeId == cityId, $"{where}: the day did not end on the conquered town (day {run.Day}, stamina {run.Stamina})");
-        if (map == null) return;
+        if (map == null) return null;
         await Ticks(12);
         await Click(map.ScreenOf(run.Ship));
         ShelterController aboard = await SceneIs<ShelterController>(900);
         Expect(aboard != null && aboard.Kind == ShelterKind.Ship && run.CurrentNodeId == shipId && run.Stamina == RunState.MaxStamina - 1,
             $"{where}: the next day a click on the ship must walk back to it, one step, and open its room (on {run.CurrentNodeId}, stamina {run.Stamina})");
-        if (aboard == null) return;
+        if (aboard == null) return null;
         await Ticks(20);
         Expect(!aboard.Station(ShelterTable.SeaChest).Offer.Enabled && run.ShipChestTaken.Count == 1 && run.ShipFreeEnchantsLeft == 0,
             $"{where}: come back to, the ship is as it was left (taken {run.ShipChestTaken.Count}, free enchantments left {run.ShipFreeEnchantsLeft})");
         run.ReturnToMap();
         map = await SceneIs<MapController>(600);
         Expect(map != null, $"{where}: the ship's room did not hand back to the map");
-        if (map == null) return;
-
-        // A fall is no fight left. A fight entered any other way than the map's step is written before it
-        // too; and for the beat between the fall and the run-over screen the pause menu does not open —
-        // "Leave the fight" writes nothing, so there it would take a death back. The run ends, its slot goes.
-        MapNode other = run.Graph.Nodes.Find(node => node.Kind == NodeKind.Combat && node.WorldIndex == 0 && node.Id != cityId && !run.CompletedNodeIds.Contains(node.Id));
-        Expect(other != null, $"{where}: the home realm has no other town to fall in");
-        if (other == null) return;
-        run.Stamina = 2;                       // not what the slot holds: the write before the fight must be a new one
-        run.BeginAdventure(other.Id);
-        arena = await SceneIs<GameManager>(900);
-        Expect(arena != null && run.CurrentAdventure?.NodeId == other.Id, $"{where}: the fight at {other.Id} did not open");
-        if (arena == null) return;
-        Expect(SaveGameService.TryRead(0, out save, out _) && save.CurrentNodeId == shipId && save.CompletedNodeIds.Contains(cityId) && !save.VisitedNodeIds.Contains(other.Id) && save.Stamina == 2,
-            $"{where}: a fight entered without the map's step must be written before it too (the slot stands on {save?.CurrentNodeId}, stamina {save?.Stamina})");
-        for (int i = 0; i < 900 && IsInstanceValid(arena) && !arena.Dying; i++)
-        {
-            arena.PlayerBody?.TakeHit(new HitInfo(100000f, Vector2.Zero));
-            await Ticks(1);
-        }
-        bool fell = IsInstanceValid(arena) && arena.Dying;
-        GetViewport().PushInput(new InputEventAction { Action = "pause", Pressed = true });
-        await Frames(2);
-        Expect(fell && IsInstanceValid(arena) && arena.GetNodeOrNull<PauseMenu>("PauseMenu") == null && !GetTree().Paused,
-            $"{where}: once the fighter has fallen the pause menu must not open (fell {fell}, paused {GetTree().Paused})");
-        GetTree().Paused = false;   // a failure above must not hold the rest of the check
-        for (int i = 0; i < 900 && !run.RunFinished; i++) await Ticks(1);
-        Expect(run.RunFinished && run.LastEndKind == RunEndKind.Death && !SaveGameService.TryRead(0, out _, out _),
-            $"{where}: the fall must end the run and erase its slot (finished {run.RunFinished}, {run.LastEndKind})");
-        GD.Print($"  start    a fight quit   entered from the map, quit undecided: the pause menu says so, the slot holds the run from before the step, Continue opens on the map with the stamina and HP it had, and the fight can be tried again; quit decided, its result is kept; the ship is walked back to the next day, as it was left; a fall cannot be quit out of: no pause menu, the run ends and its slot goes");
+        if (map == null) return null;
+        // A fall is no fight left: the hearts' walk goes on from here (GameStartCheck.Hearts.cs) — a fall with a
+        // heart left, a restart, a fight entered without the map's step, and the last heart's fall, which ends the run.
+        GD.Print($"  start    a fight quit   entered from the map, quit undecided: the pause menu says so, the slot holds the run from before the step, Continue opens on the map with the stamina and HP it had, and the fight can be tried again; quit decided, its result is kept; the ship is walked back to the next day, as it was left");
+        return map;
     }
 
     private static void PressNamed(Node root, string text)

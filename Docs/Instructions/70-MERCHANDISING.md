@@ -70,7 +70,7 @@ reconstructing them at launch.
 - [ ] Press kit folder: logo, 5 key arts, 10 GIFs, fact sheet (genre, hook, platform,
       solo-dev story — the "every department is me" angle is itself press-worthy)
 - [ ] Store-page draft: hook line ("Cross the fused storybook worlds before the VOID
-      eats the map"), 3 pillars (seeded permadeath runs / two-axis difficulty /
+      eats the map"), 3 pillars (seeded runs on three hearts (they were permadeath until v0.22.12) / two-axis difficulty /
       recruitable bosses), system requirements from Godot export presets
 - [ ] Monetization stance (recommendation: **premium, no P2W**; cosmetics only if
       ever; roguelike audiences punish anything else)

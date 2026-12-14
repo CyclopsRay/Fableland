@@ -103,24 +103,60 @@ without stopping. The rules:
 Reach the **level-6 node** (`XX-6-1`) in zone 6 and defeat the **final BOSS**
 (the dark leader: the variant's final boss, the Unwritten or Māra; see `Zone6.gdd`, `Mara.gdd`).
 
-### 2.2 Permadeath
+### 2.2 Hearts, and the end of a run (2026-12-14; permadeath until then)
 
-This is a **rogue-like**. If the player **dies in combat**, the run is over — permadeath,
-no continue, no restart-from-shelter. A new run starts from scratch with a fresh seed.
+This is a **rogue-like**, and a run is lost for good when its last heart is. The owner, 2026-12-14:
 
-**The one exception (v0.12.0, provisional): a zone-6 mini-boss** (an LV5 node — `Docs/Zone6.gdd`
-§3). Falling to one, or its timer running out, loses the fight and not the run: the battle team
-comes back with at least 25 % HP, the node stays unconquered, the zone-6 variant's penalty
-applies (heavier gravity; a seal), and the player is sent back as for a non-death failure
-(§2.3). The LV6 core keeps permadeath.
+> 2. When the game just begin the player should have 3 lifes
 
-Additionally, **running out of time in a BOSS fight** (LV4 or LV6) is **immediate death**
-(§4.5).
+and, asked what losing one does:
 
-The VOID is the third death source: **if the node the player is standing on is devoured
-at day-end** (§7.4, `MapGDD.md` §8), the run is over — the ground itself is gone.
-(Corollary: a player who has not entered zone 6 when the last outer ring is devoured at
-the end of day 45 is consumed with it.)
+> 1. if the player is killed during the fight and there still remain hearts, it will be returned to the last
+> position of the map and the stamina to reach this point is returned (as if everything related to this fight
+> didn't happen, but the player lose a heart. The player can also esc and restart the level, which will not cost a
+> heart.
+
+- **A run begins with three hearts**: its story's number (`lives.hearts` in `Data/Balance/Shared/Story.json`, 3 in
+  every story so far, §11.1), a stock for the whole run, kept in its save (`RunSaveData.Hearts`). A save from before
+  hearts names none and loads with its story's number. **A heart is a life (mine; the owner's to change):** the
+  heart a run lives on is one of the three, so the third fall ends it.
+- **A fall in a fight with a heart to spare costs that heart and nothing else.** The player wakes on the map where
+  they stood before the step into that fight, with the stamina of before that step, as if the fight had not
+  happened: the node unbeaten (and, if it was new, unvisited), nothing won or spent in it kept, the HP, items,
+  cooldowns, ammunition, ult rings, wonder cores and the day as they were. It is the run written before the step
+  (§7.5, `CheckpointBeforeFight`), restored whole — not the fight undone piece by piece. **The heart is written
+  the moment the fall is final**, before the fall's beat: no quit, crash or reload gives it back. The beat says
+  "You fell. — A heart is lost: 2 of 3 left."; the map then says it again and shows the hearts (top right).
+- **The fall that takes the last heart ends the run**, as every fall did before: "You fell. — The last heart is
+  lost.", then the run-over screen, and the slot is erased.
+- **Esc can restart the level, and that costs no heart.** In a fight not yet decided the pause menu offers
+  **Restart the level** ("This fight begins again from its start, as you came into it. It costs no heart."): the
+  run goes back to how it stood when the fight began — the run before the step plus the step itself — and the same
+  node's fight opens again, the same handshake on the same seed (the same map, mission and foes in the same order;
+  a restart is the level again, not a reroll — mine). Its countdown runs again and **its clock starts full
+  (mine)**; **nothing of the abandoned attempt is kept** — cores picked up, wounds, cooldowns, ammunition, ult
+  charge, items used or eaten, a DD let go — **and nothing is written (mine)**: the slot still holds the run from
+  before the step, so a quit from a restarted fight wakes there. It is not offered in a fall's beat (the pause menu
+  does not open there) nor once the goal has resolved.
+- **A heart is never won back** (not asked: no). Nothing gives one; no rewind gives back a count from before.
+
+**The edges, each mine; the owner's to change:**
+
+| Edge | What it costs |
+|------|---------------|
+| **A BOSS's timer runs out** (LV4, LV6; "immediate death" until 2026-12-14) | A fall like any other: a heart, and the map before the step; on the last heart, the end of the run (`BossTimer`) unless TwistedReality rewinds. |
+| **A zone-6 mini-boss** (an LV5 node — `Docs/Zone6.gdd` §3; v0.12.0, provisional) | **Its own rule, and no heart.** Falling to one, or its timer running out, loses the fight and not the run: the battle team comes back with at least 25 % HP, the node stays unconquered, the zone-6 variant's penalty applies (heavier gravity; a seal), and the player is sent back as for a non-death failure (§2.3). It has its price already; a heart as well would make it pay twice. |
+| **Any other zone-6 fight, and the LV6 core** (which "kept permadeath") | A fall like any other: a heart, and back where the player stood (the river hub). |
+| **The VOID devours the node the player stands on at day-end** (§7.4, `MapGDD.md` §8) | **The run is over, whatever the hearts**: the ground itself is gone, and a heart cannot give it back. (Corollary: a player who has not entered zone 6 when the last outer ring is devoured at the end of day 45 is consumed with it.) |
+| **A fight entered by an Eidolon Shelter's crossing** (§5) | A fall wakes the player on the shelter with its Blessing unspent and nothing it gave (the crossing writes the run before it spends the Blessing). A restart keeps the crossing and what it gave: the fight began with them. |
+| **A fight entered from the ship's landing** (§11.2) | A fall wakes the player aboard the moored ship with the step's stamina; the landing stays (it was saved at the click). |
+| **A fight entered by the step across the singularity** (the step that devours the outer ring, `MapGDD.md` §7) | A fall wakes the player before the crossing, the outer ring as it was: the crossing was part of the step (a quit from that fight already woke there, §7.5). |
+| **TwistedReality** (`ITEMS.gdd` §7.12) | It takes a boss's kill only when that fall would end the run — a terminal failure is the last heart's. With a heart to spare, the heart pays. When it rewinds, the run keeps the hearts it has. |
+| **A boss's fight tried again** | Nothing of the first attempt is kept: the boss whole, its clock full, the node unbeaten. |
+| **The Testing sandbox, Practice, the editor's Playtest** | Unchanged — no run: a Testing fight is lost at its first fall (one heart, `TestingMode.gdd`), and offers no restart; the debug arena keeps its own three lives and respawns. |
+
+(Mechanics: `RunState.Hearts.cs` — `LoseAHeart`, `ReturnAfterAFall`, `NoteFightBegins`, `TryRestartFight`; the arena's
+`GameManager.TrySpendAHeart`. The check: `GameStartCheck`, `RunWalkCheck`, §11.5.)
 
 ### 2.3 Non-death failure
 
@@ -132,10 +168,11 @@ For all other mission types, failing to achieve the goal is **not fatal**:
 | Protect | Condensed Wonder Core destroyed | The mission ends **immediately**. No victory loot. Player survives. Node is **not** marked as completed. |
 | Destroy | Timer expires, objectives not all destroyed | No reward. Node is **not** marked as completed. Player survives. |
 | Slaughter | Timer expires, waves not all cleared | No reward. Node is **not** marked as completed. Player survives. |
-| BOSS | Timer expires | **Immediate death** (permadeath) — except a zone-6 mini-boss (LV5), whose timer is a defeat the run survives (§2.2). |
+| BOSS | Timer expires | **A death**: it costs a heart like a fall (and the last heart's ends the run, §2.2; "immediate death", permadeath, until 2026-12-14) — except a zone-6 mini-boss (LV5), whose timer is a defeat the run survives (§2.2). |
 
-(Dying during *any* mission is permadeath, as always — the table lists the non-death
-failure conditions.)
+(Dying during *any* mission costs a heart, and the last heart's death ends the run (§2.2) — the table lists the
+non-death failure conditions. A fall with a heart to spare wakes the player where they stood before the step with
+that step's stamina back; a failure in this table sends them back with 0 stamina and keeps what it keeps.)
 
 No matter success or failure, **entering a combat node depletes all stamina** (§7.1) —
 at most one combat per day. On failure, the player is sent back to the previous
@@ -242,7 +279,7 @@ Arena scene's authoring placeholder before combat starts.
 | **Landing effect** | When a protagonist is switched **in**, they trigger their unique **Protagonist Landing Effect** (defined per-character; see character GDDs). |
 | **Item CDs** | Held items on background protagonists tick at the same 1/(2n−2) rate (day-based CDs are unaffected — only combat second-based CDs are penalized). |
 | **Ult ring** | Each protagonist has **their own ult ring** (the owner, v0.12.13). The incoming protagonist brings theirs; the outgoing one keeps what they had, unchanged on the bench (a ring fills only from the body in play — damage dealt and taken). **A fight's end does not clear it:** the run record carries it to the next fight, through days, saves and loads. A new run and a new recruit start empty. A body worn from the debug page starts empty and keeps its ring to itself. |
-| **Death** | If the active protagonist dies, the run is over (permadeath; §2.2) — the bench does not serve as extra lives. |
+| **Death** | If the active protagonist dies, the fight is lost and costs a heart; the last heart's ends the run (§2.2, 2026-12-14; permadeath until then) — the bench does not serve as extra lives. |
 | **Short party** | With 2 protagonists, Tab switches back and forth. With 1 protagonist — how every run starts (§3.1) — Tab does nothing and the HUD has **no Switch slot**: it appears, with the next fighter's face, once a second one joins (v0.12.9; the slot was always hidden with nobody to switch to). |
 | **Mid-air switch** | Position and velocity are **preserved** — the incoming protagonist appears exactly where the outgoing one was, continuing any existing trajectory. No reset, no ground-snap. |
 
@@ -429,7 +466,8 @@ that affect allies, they may work on the core (TBD per ability).
   v0.12.0 it is the zone-6 variant's final boss — the Unwritten (the Void Frontier) or Māra
   Pāpīyas (Avīci) — on its stand-in kit (`Docs/Zone6.gdd` §4.2, §5.2).*
 
-- **Timer expiry in any BOSS fight = immediate death** (permadeath; §2.2).
+- **Timer expiry in any BOSS fight = a death** (§2.2): it costs a heart like a fall, and the last heart's ends the
+  run (immediate death, permadeath, until 2026-12-14). A zone-6 mini-boss's timer is its own defeat (§2.2).
 
 Boss design details (phases, arenas, unique skills) belong to `FOES.gdd` §8.
 
@@ -963,7 +1001,8 @@ The player must click `Finish the Day` (or use a day-ending shelter action) to e
   Eidolon Shelter and modify their team build. An Eidolon Shelter's ordinary exit is disabled:
   its Blessing transfers the player across the bridge instead.
 - **Service-node day-ending actions** (§5.5) end the day.
-- **Combat nodes** lock the player in until the goal is achieved (or they die).
+- **Combat nodes** lock the player in until the goal is achieved (or they fall: with a heart to spare they wake
+  on the map where they stood before the step, §2.2; or they restart the level from the pause menu).
   Once the goal is achieved, `Finish the Day` becomes available.
 - **? nodes** lock the player in until all event choices are resolved.
 
@@ -1018,7 +1057,8 @@ The map section is intentionally a distinct extensibility boundary: future autho
 or world changes are added there rather than serializing the derived seeded graph.
 
 From the **map** or an active **battle**, **Esc** pauses the game and presents
-**Continue**, **Controls**, **Settings**, and **Save & Quit**. Continue resumes the frozen
+**Continue**, **Controls**, **Settings**, and **Save & Quit** — and, in a run's fight not yet
+decided, **Restart the level** over the quit (§2.2, 2026-12-14). Continue resumes the frozen
 scene. Save & Quit writes the active slot and returns to title. Settings is the reserved
 entry point for the later versioned meta save (unlocks/settings/statistics).
 
@@ -1040,10 +1080,15 @@ level (That is my mercy, you are welcome.)"
   fight can be entered again, the same day.
 - **Once the goal has resolved** (won, or a failure the run survives, §2.3) the result is
   the run's: it was written at the resolution, and the button is a plain Save & Quit.
-- **A fall is decided, not left.** For the beat between the fall and the run-over screen
-  the pause menu does not open: "Leave the fight" writes nothing, so there it would take a
-  death back. Permadeath stands (§2.2). The mercy is for a fight left while standing — which
-  does mean a fight going badly can be left and tried again; that is the rule as given.
+- **A fall is decided, not left.** For the beat between the fall and what follows it — the
+  run-over screen, or, with a heart to spare (§2.2, 2026-12-14), the map — the pause menu does
+  not open: "Leave the fight" writes nothing, so there it would take a death back, and a restart
+  would take back a heart already written lost. The mercy is for a fight left while standing —
+  which does mean a fight going badly can be left and tried again; that is the rule as given.
+- **What a fall with a heart to spare writes (2026-12-14):** the run written before the step (the
+  write above, also held in memory), with that heart gone — at the fall, before the beat. After
+  the beat that same run is restored whole and the map opens (§2.2). **A restart from the pause
+  menu writes nothing** (§2.2): the slot still holds the run from before the step.
 - **A load never enters a node.** Continue opens the map where the save stands: at sea if
   the ship has not landed (§11), aboard the ship, in a town, at a hub (a click on the node
   the player stands on reopens a service node's room, §1.3).
@@ -1054,8 +1099,8 @@ level (That is my mercy, you are welcome.)"
 
 The game also writes a checkpoint immediately after every **non-terminal mission
 resolution** (goal achieved or survivable timeout/failure) and after successful
-**Finish the Day** resolution. Death and run victory erase the slot, preserving
-permadeath. Snapshots write through a temporary same-directory file then replace the
+**Finish the Day** resolution. The last heart's death and run victory erase the slot (§2.2).
+Snapshots write through a temporary same-directory file then replace the
 slot, and unknown newer fields survive a load/rewrite by an older build.
 
 ---
@@ -1115,7 +1160,8 @@ shape the variant is part of TBD #63 (rotation as meta-progression).
   not a bug. Mundane shelters still allow plant-tending.
 - **Traders & wanderers leave after 5 days.** The player can't hoard NPCs
   indefinitely; there's a window to trade/recruit, then they're gone.
-- **Permadeath.** This is a rogue-like. Death = run over. No continues.
+- **Permadeath.** This is a rogue-like. Death = run over. No continues. *(Since 2026-12-14 a run has hearts: a death
+  costs one, and the last heart's death is the run over — §2.2.)*
 - **Boss recruitment is a major feature.** LV4 bosses double as playable protagonists.
   Each needs both a boss encounter kit and a balanced player-character kit. Scope
   accordingly.
@@ -1268,11 +1314,18 @@ shape the variant is part of TBD #63 (rotation as meta-progression).
 - **(2026-12-14) Under a slot stands its expected harvest** (§5.0c), and "random" where it is drawn at
   harvest (no crop is, today). **(mine; the owner's to change)** "empty" under an empty slot; seeds
   planted from one row, into the first empty slot; a ripe slot is the thing to click.
+- **(2026-12-14) A run has three hearts** (§2.2; the owner: "When the game just begin the player should have 3
+  lifes"). A fall with a heart to spare costs it and restores the run written before the step; Esc restarts the
+  level for nothing. **(mine; the owner's to change)** a heart is a life (the third fall ends the run); a BOSS's
+  timer is a fall; a zone-6 mini-boss keeps its own rule and costs no heart; the core spends a heart like any
+  fight; the VOID's fall still ends the run; TwistedReality takes only the last heart's fall and keeps the
+  hearts; a restart is the same seed, its clock full, nothing of the attempt kept, nothing written.
 - **(v0.12.0, provisional) A zone-6 mini-boss defeat is survived.** The owner's zone-6 ladders
   (gravity up on a defeat; a seal on a defeat) need defeats the run lives through. A defeat is
   the fighter in play falling or the gate's timer; the battle team returns with ≥ 25 % HP, the
   node stays unconquered, the penalty is paid and the player is sent back. The core keeps
   permadeath. Rewards (lighter gravity, a sealed power) are paid on the first win only.
+  *(2026-12-14: the core's fall costs a heart like any fight's; the mini-boss's defeat still costs none — §2.2.)*
 
 ---
 
@@ -1322,6 +1375,7 @@ kingdom; it is saved with the run and never changes.
   | `blessing.sharpenAtk` · `sharpenDef` *(2026-12-14)* | 10 · 10 | what Sharpen Weapon and Sharpen Armor give (§5.5) |
   | `hub.chestShare` *(2026-12-14)* | 0.5 | the share of hubs that hold a chest (§5.0b) |
   | `bosses.aggression` *(v0.22.5)* | 0.2 | the story's part of a boss's wish to attack (`FOES.gdd` §8.4b): adventure 0.35, tribulation 0.5 |
+  | `lives.hearts` *(2026-12-14)* | 3 | how many hearts a run begins with (§2.2), 1 to 9; every story so far inherits the three (no story's own file names it); a story that gave fewer would also want a word on the picker (`StoryTable.ShipLine` names the ship's gifts only) |
 
   A story lists only what it takes away: adventure is `chestChoices` 1; tribulation is that and
   `freeEnchants` 0 (written out in its own file over the shared one: a `basedOn` chain is at most three
@@ -1433,3 +1487,13 @@ the real scenes, the book asking the story, the map asking where to land, the sh
 cut again on the way back to the map), a fight quit unfinished and decided, the ship walked back to the next
 day, and a fall that cannot be quit out of. With `-- --shots=<dir>` in a window it saves ten pictures;
 `-- --scan-moorings=N` is a probe that measures the moorings over N seeds of each home.
+
+*2026-12-14, the hearts (§2.2; `GameStartCheck.Hearts.cs`), 1010 checks:* every story begins on its file's hearts, the
+save keeps them, a save from before hearts loads with its story's number (a patched story's too), none loads as one;
+in the real scenes a fall after a step from the ship costs a heart written before its beat ends, wakes aboard the ship
+with the step's stamina and nothing of the fight, and the map says so; Esc's restart reopens the same fight, clock full,
+no heart spent, nothing written, and a won fight offers none; a fight entered without the map's step returns there; the
+last heart's fall ends the run; a BOSS's timer costs a heart; TwistedReality takes the last heart's kill and keeps the
+heart; the timer on the last heart ends the run; across an Eidolon bridge a restart keeps the crossing and a fall returns
+to the shelter with its Blessing unspent; the VOID taking the ground under three hearts ends the run. With `--shots` it also saves four pictures of the hearts (`lives_*.png`). The
+zone-6 edges (a mini-boss costs no heart, the core does) are `RunWalkCheck`'s.

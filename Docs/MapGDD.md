@@ -373,7 +373,8 @@ unchanged; what the nodes hold is the variant's:
   does **not** end the run: the team comes back with at least 25 % HP, the node stays
   unconquered, the variant's penalty applies, and the player is back on the map. A first win
   pays the variant's reward.
-- **The core is its final boss**, and keeps permadeath.
+- **The core is its final boss.** A fall there costs a heart like any fight's, and the last heart's ends the run
+  (`NODES.gdd` §2.2, 2026-12-14; it kept permadeath until then).
 - **The Void Frontier (虚无边境):** beyond the Styx. Gravity ×0.8 per win, ×1.1 per loss
   (the owner's numbers), on every fighter, foe and thrown thing; the final boss, the Unwritten,
   sweeps an empty floor with the Styx Tide — a wave only a jump clears, easily at low gravity.

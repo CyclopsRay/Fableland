@@ -323,7 +323,9 @@ Pressing **FIGHT**:
 saved." (it read Save & Quit, which it never did here). It abandons the fight back to the setup, as before.
 
 It is a run's fight: permadeath (no lives), Tab switching, held items, the reward choice, the
-HUD's rules lines. Every debug tool that works in a run works here: SKIP, F9, key 4's body swap,
+HUD's rules lines. *(2026-12-14: a run has hearts — `NODES.gdd` §2.2 — and a test does not: its fight is lost at the
+first fall, its HUD shows one heart, and its pause menu offers no restart. A test has no map to wake on and no
+slot to write a heart into; the setup is its restart.)* Every debug tool that works in a run works here: SKIP, F9, key 4's body swap,
 key 5's log.
 
 ### 5.4 Coming back — every way out leads to the setup

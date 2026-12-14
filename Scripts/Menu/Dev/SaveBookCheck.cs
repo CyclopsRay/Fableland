@@ -152,6 +152,7 @@ public partial class SaveBookCheck : Node
         List<WorldDef> worlds = MapGenerator.PickWorlds(seed, "VK", WorldDef.Resolve(save.WorldPool));
         save.WorldsVisited = new List<string> { worlds[0].Abbr, worlds[2].Abbr };
         save.ResumeBattleNodeId = save.CurrentNodeId;
+        save.Hearts = null;                   // an older build's: it named no hearts (NODES §2.2, 2026-12-14)
         Expect(SaveGameService.TryWrite(slot, save, out error), $"slot {slot + 1}: the dressed save could not be written: {error}");
         return save;
     }
@@ -544,14 +545,21 @@ public partial class SaveBookCheck : Node
     {
         ResetRecord(newGames: 2);
         RunSaveData save = WriteLongRun(0, "PLAY0001");
+        RunState run = RunState.Instance;
+        // A run in memory on one heart (the same save, holding one): only the page's own save can give it three.
+        RunSaveData oneHeart = SaveGameService.CloneRunSave(save, includeLastDayCheckpoint: true);
+        oneHeart.Hearts = 1;
+        Expect(SaveGameService.TryWrite(2, oneHeart, out string error) && run.TryLoadRunFromSlot(2, out error) && run.Hearts == 1,
+            $"play: premise — a save holding one heart must load with one ({run.Hearts}; {error})");
+        SaveGameService.DeleteSlot(2, out _);
         SaveBook book = OpenBook();
         await Frames(2);
         _left = 0;
         bool closed = false;
         book.Closed += () => closed = true;
         book.ClickAt(SaveBook.RightPageCentre);
-        RunState run = RunState.Instance;
         Expect(_left == 1 && run.Seed == "PLAY0001" && run.Day == 12 && run.ActiveSaveSlot == 0, $"play: clicking a written page did not load it (seed {run.Seed}, day {run.Day})");
+        Expect(run.Hearts == run.HeartsAtStart && run.Hearts == 3, $"play: a page saved before hearts must play with its story's three ({run.Hearts})");
         book.ShowPage(1);
         book.ClickPage();
         Expect(_left == 1 && book.Note.Contains("quill"), "play: an empty page did something without the quill");
@@ -559,7 +567,7 @@ public partial class SaveBookCheck : Node
         await Frames(1);
         Expect(closed && !IsInstanceValid(book), "close: Esc with nothing open did not close the book");
         _ = save;
-        GD.Print("  book     play           a written page plays its save; Esc with nothing open closes the book");
+        GD.Print("  book     play           a written page plays its save (one from before hearts, with its story's three); Esc with nothing open closes the book");
     }
 
     // ---------------------------------------------------------------- the pictures (in a window)

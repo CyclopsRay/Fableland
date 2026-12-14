@@ -31,12 +31,38 @@ public sealed class StoryNumbers : BalanceFile, IValidated
     /// <summary>How the run's bosses fight (FOES.gdd §8.4b).</summary>
     public required StoryBossNumbers Bosses { get; init; }
 
+    /// <summary>A run's hearts (NODES.gdd §2.2; 2026-12-14): how many it begins with.</summary>
+    public required LivesNumbers Lives { get; init; }
+
     public IEnumerable<string> Validate()
     {
         foreach (string problem in Ship.Validate()) yield return problem;
         foreach (string problem in Blessing.Validate()) yield return problem;
         foreach (string problem in Hub.Validate()) yield return problem;
         foreach (string problem in Bosses.Validate()) yield return problem;
+        foreach (string problem in Lives.Validate()) yield return problem;
+    }
+}
+
+/// <summary>
+/// A run's hearts (<c>lives</c>; NODES.gdd §2.2). The owner, 2026-12-14: "When the game just begin the player
+/// should have 3 lifes". A heart is a life: a fall in a fight costs one and, with one still left, wakes the
+/// player on the map where they stood before the step into that fight (<c>RunState.LoseAHeart</c>); the fall
+/// that takes the last ends the run. A heart is never won back.
+/// </summary>
+public sealed class LivesNumbers : IValidated
+{
+    /// <summary>The most hearts a row lays out, on the fight's HUD and on the map (a bound of the layout, not a
+    /// balance number).</summary>
+    public const int MostHearts = 9;
+
+    /// <summary>How many hearts a run begins with. 1: no fall is survived.</summary>
+    public required int Hearts { get; init; }
+
+    public IEnumerable<string> Validate()
+    {
+        if (Hearts < 1) yield return $"lives.hearts {Hearts}: a run begins with at least the heart it lives on";
+        if (Hearts > MostHearts) yield return $"lives.hearts {Hearts} is more than a row of hearts lays out ({MostHearts})";
     }
 }
 

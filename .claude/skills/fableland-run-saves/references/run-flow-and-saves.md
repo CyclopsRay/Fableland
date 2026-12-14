@@ -2,6 +2,49 @@
 
 Part of the `fableland-run-saves` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A run's hearts: a fall returns through the checkpoint, and what that needs of every restore — five caveats (v0.22.12, the `lives` agent of the `game-start` session; `Docs/NODES.gdd` §2.2)
+
+*The owner (2026-12-14): "When the game just begin the player should have 3 lifes" and "if the player is killed during the fight and
+there still remain hearts, it will be returned to the last position of the map and the stamina to reach this point is returned (as if
+everything related to this fight didn't happen, but the player lose a heart. The player can also esc and restart the level, which will
+not cost a heart."*
+
+- **`fableland-run-saves` (run flow) — the item count was set back after the held items were counted** (a bug,
+  fixed, 2026-12-14).
+  - *Symptom:* FlowCheck, once its Feather walk loaded a save: eating a Weird Mushroom left it in the lead's hand
+    and took Pixolotl's Wish out of the backpack instead. The new mushroom had been made as `item-1`, the id the
+    held Feather (now the Wish) already had.
+  - *Rule:* `HydrateSave` sets `_nextItemInstanceOrdinal` back once, **before** both the held items and the
+    backpack's are read (`NoteLoadedInstanceId` on each); anything that restores item instances counts all of them
+    before the next is made.
+  - *Why:* the count was set back between the two loops (the roster, then the backpack), so a held id was
+    forgotten whenever it was the highest. It hid behind loads being rare; a heart's return is a load after every
+    fall it pays for.
+- **`fableland-run-saves` — no restore of a snapshot carries an older heart count** (designed in; mutant M3).
+  - *Rule:* every path that hydrates a snapshot — a heart's return, a restart, TwistedReality's rewind — keeps
+    `Hearts` across `HydrateSave` (`int hearts = Hearts; HydrateSave(…); Hearts = hearts;`). Only a load from the slot
+    reads the count from the save. A new snapshot path does the same.
+  - *Why:* the morning's checkpoint holds the morning's count: TwistedReality rewinding to it gave back a heart lost
+    that day (M3 read 3 for 1).
+- **`fableland-run-saves` — the arena hands the run back before it hydrates it** (designed in).
+  - *Rule:* `GameManager` sets `_handedBack` before any call that hydrates the run (a restart, a heart's return,
+    TwistedReality) and its `_Process` then does nothing.
+  - *Why:* `HydrateSave` replaces the run's objects at once and the scene swap waits for the frame's end; in between
+    the arena's `_Process` would tick a benched fighter's cooldowns, through `RunState.FindProtagonist`, into the run
+    just restored.
+- **`fableland-run-saves` — the fight's start is noted by the arena, not by `BeginAdventure`** (designed in).
+  - *Rule:* `NoteFightBegins` runs in the arena's `_Ready`. An Eidolon Shelter applies what its Blessing gives
+    (the sharpening, the fire's spirits) after `TryCrossEidolonShelter` → `BeginAdventure` has returned, the swap
+    being deferred; noted in `BeginAdventure`, a restart would take those away.
+  - *Why:* v0.22.10's "what a step gives comes after the save the step writes" — and before the fight's first frame.
+- **`fableland-run-saves` — a debug door over a resolved mission must wait out a fall's beat** (caught in review).
+  - *Symptom it would have had:* a BOSS's timer resolves the mission as failed before its heart's beat; SKIP over a
+    failed, resolved mission reports a win and writes the run — a won fight over a heart already written lost, and
+    the checkpoint forgotten, so the return after the beat would have found nothing to return to.
+  - *Rule:* `OnSkipRequested` and `OnFinishDayPressed` return while `_dying` or `_handedBack`; a new door into a
+    resolved arena does the same.
+  - *Why:* "resolved" and "decided" were one state until a timer could be paid for with a heart.
+
 ### A window that gives click by click hands the run the lot when it closes — a caveat (v0.22.11, the `hub` agent's revision, the `game-start` session: the fire spirits; `Docs/NODES.gdd` §5.5)
 
 - **A window that gives click by click keeps what it gave until it closes** (`fableland-run-saves`; the second

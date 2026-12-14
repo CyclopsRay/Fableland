@@ -56,7 +56,8 @@ live in `Migration.md` (see §0 for the delivered prototype).
   `res://Scenes/Testing/TestingCheck.tscn`; for a story (`StoryTable`, `Data/Balance/Stories`), the ship a run
   starts on, the map's landing, the new-game bubble, what a save holds of a fight (`CheckpointBeforeFight`, the
   arena's pause menu), the ship's whetstone and anvil, a story's shelter numbers (`blessing`, `hub`, `ship` in
-  `Shared/Story.json`) or the VOID's rule for a function node also the start check,
+  `Shared/Story.json`), a run's hearts (`RunState.Hearts.cs`, `lives.hearts`, a fall's return, the pause menu's
+  restart) or the VOID's rule for a function node also the start check,
   `res://Scenes/Run/GameStartCheck.tscn`; for a shelter's stations or room, the sign of a stamina cost, the campfire's
   fire spirits, a hub's chest, the plantation's slots or a window's title and its question mark (`HelpMark`) also the
   recruit and shelter check,

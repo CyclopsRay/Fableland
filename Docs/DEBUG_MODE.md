@@ -102,7 +102,9 @@ playing out every mission.
 Input action `restart`. After a win/lose banner in a **debug-launched** arena
 (direct F5 on `Arena.tscn`, no run in progress), R reloads the scene
 (`GameManager._Process`). Inactive during a real run — runs end through
-`RunState.EndRun`/permadeath, never a scene reload.
+`RunState.EndRun` (the last heart's fall), never a scene reload — a fall with a heart to spare restores the run
+written before the step and opens the map, and the pause menu's restart reopens the fight from its start
+(`NODES.gdd` §2.2, 2026-12-14).
 
 ## 7. `GameManager` debug exports — `DebugFoeLevel` / `DebugDay`
 

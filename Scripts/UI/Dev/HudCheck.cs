@@ -291,12 +291,17 @@ public partial class HudCheck : Node
         hud.SetHeldItem(null, 0f, 0f);
         Expect(hud.ItemIconPath == empty, "item: dropping it brings the pale picture back");
 
-        // Hearts.
+        // Hearts: a run's three (NODES §2.2, 2026-12-14) — a full one for each left, an empty one for each lost.
         hud.SetLives(2, 3);
-        Expect(hud.Lives.Visible && hud.Lives.Remaining == 2 && hud.Lives.Max == 3 && hud.Lives.HeartPath(true) == UiSkin.Default.PathOf("heart_full"),
+        Expect(hud.Lives.Visible && hud.Lives.Remaining == 2 && hud.Lives.Max == 3 && hud.Lives.HeartPath(true) == UiSkin.Default.PathOf("heart_full")
+               && hud.Lives.HeartPath(false) == UiSkin.Default.PathOf("heart_empty"),
             $"hearts: two of three left ({hud.Lives.Remaining}/{hud.Lives.Max})");
-        hud.SetLives(1, 1);
-        Expect(hud.Lives.Remaining == 1 && hud.Lives.Max == 1, "hearts: a run's one life is one heart");
+        hud.SetLives(0, 3);
+        Expect(hud.Lives.Remaining == 0 && hud.Lives.Max == 3, $"hearts: the last heart lost leaves three empty ({hud.Lives.Remaining}/{hud.Lives.Max})");
+        hud.SetLives(3, 3);
+        float row = 3 * LivesHearts.HeartW + 2 * LivesHearts.Gap;
+        Expect(hud.Lives.Remaining == 3 && hud.Lives.Max == 3 && Mathf.IsEqualApprox(hud.Lives.Size.X, row),
+            $"hearts: a new run's three, full, in a row {row:0} px wide ({hud.Lives.Remaining}/{hud.Lives.Max}, {hud.Lives.Size.X:0} px)");
 
         await CheckBossBar(hud);
         CheckLayout(hud);
@@ -568,6 +573,9 @@ public partial class HudCheck : Node
         Expect(boss != null, "fight pointers: the boss never took the field");
         if (boss == null) { arena.QueueFree(); await Frames(2); return; }
         CharacterController player = arena.PlayerBody;
+        // A fight with no run keeps the debug arena's own lives (Shared/Fighter.json): the run's hearts are not its.
+        Expect(hud.Lives.Visible && hud.Lives.Remaining == player.LivesRemaining && hud.Lives.Max == player.MaxLives && player.MaxLives == 3,
+            $"fight pointers: a fight with no run shows the body's own lives ({hud.Lives.Remaining} of {hud.Lives.Max}; the body has {player.LivesRemaining} of {player.MaxLives})");
         Expect(boss.BaseTint.IsEqualApprox(BossLook.Shade) && player.BaseTint.IsEqualApprox(Colors.White),
             $"fight pointers: a boss in a hero's body wears the darker colour ({boss.BaseTint}), the player's own does not ({player.BaseTint})");
         Sprite2D sprite = boss.GetNodeOrNull<Sprite2D>("Sprite2D");

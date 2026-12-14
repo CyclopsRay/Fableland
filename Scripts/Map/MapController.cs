@@ -101,6 +101,17 @@ public partial class MapController : Node2D
     private float _toastTimer;
     private const float ToastDuration = 5f;
 
+    // The run's hearts (NODES §2.2, 2026-12-14), top right under the version: the fight HUD's row.
+    private LivesHearts _hearts;
+    private const float HeartsTop = 28f, HeartsRight = 8f;
+
+    /// <summary>The run's hearts as the map shows them (read-only, for checks): full, and in all.</summary>
+    public int HeartsShownFull => _hearts?.Remaining ?? 0;
+    public int HeartsShownInAll => _hearts?.Max ?? 0;
+    public bool HeartsVisible => _hearts?.Visible == true;
+    /// <summary>What the map's toast says while it shows ("" otherwise): read-only, for checks.</summary>
+    public string ToastText => _toastLabel != null && _toastLabel.Visible ? _toastLabel.Text : "";
+
     public override void _Ready()
     {
         _seedEdit = GetNode<LineEdit>("UI/SeedEdit");
@@ -158,6 +169,8 @@ public partial class MapController : Node2D
         _toastLabel = GetNode<Label>("UI/ToastLabel");
         _toastLabel.Visible = false;
         BuildLandingBanner();
+        _hearts = new LivesHearts { Name = "Hearts", Visible = false };
+        GetNode<CanvasLayer>("UI").AddChild(_hearts);
 
         // Null-tolerant boot: if no run is in progress (e.g. F5 straight into Map.tscn), start one
         // so the map stays directly launchable. Otherwise adopt the run RunState already holds.
@@ -169,6 +182,7 @@ public partial class MapController : Node2D
         _seedEdit.Text = rs?.Seed ?? "";
         UpdateInfo();
         ShowDayEndToastIfAny();
+        ShowHeartNoteIfAny();
         QueueRedraw();
 
         // flow/map.enter: the overworld is up. Variant = the day, tag = the world the token
@@ -203,6 +217,32 @@ public partial class MapController : Node2D
         _toastLabel.Visible = true;
         _toastTimer = ToastDuration;
         rs.LastDayEndSummary = ""; // shows once
+    }
+
+    /// <summary>After a fall the run lived through on a heart (NODES §2.2): what happened, once, on the toast —
+    /// a heart lost, how many are left, and where the player woke.</summary>
+    private void ShowHeartNoteIfAny()
+    {
+        var rs = RunState.Instance;
+        string note = rs?.LastHeartNote;
+        if (string.IsNullOrEmpty(note)) return;
+        _toastLabel.Text = _toastLabel.Visible && _toastLabel.Text.Length > 0 ? note + "\n" + _toastLabel.Text : note;
+        _toastLabel.Visible = true;
+        _toastTimer = ToastDuration * 1.5f;
+        rs.LastHeartNote = "";   // shows once
+    }
+
+    /// <summary>The run's hearts, top right under the version: the fight HUD's row (a full heart for each left, an
+    /// empty one for each lost). Shown in every run on the overworld.</summary>
+    private void UpdateHearts()
+    {
+        if (_hearts == null) return;
+        var rs = RunState.Instance;
+        _hearts.Visible = rs?.Graph != null && !rs.IsSandbox;
+        if (!_hearts.Visible) return;
+        _hearts.SetLives(rs.Hearts, rs.HeartsShown);
+        float width = GetViewport().GetVisibleRect().Size.X;
+        _hearts.Position = new Vector2(width - HeartsRight - _hearts.Size.X, HeartsTop);
     }
 
     /// <summary>Rebuild the local view caches (_graph, _current, _visited, _revealed) from RunState.</summary>
@@ -482,6 +522,7 @@ public partial class MapController : Node2D
                           PhantomLine();
         UpdateTwistedRealityButton();
         UpdateFeatherButton();
+        UpdateHearts();
     }
 
     /// <summary>THE VOID's phantoms on the map, and when the next one rises (ITEMS.gdd §7.2).</summary>

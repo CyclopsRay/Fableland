@@ -120,8 +120,11 @@ public partial class GameManager : Node2D
 
     /// <summary>True once the mission has resolved and its outcome was reported to the run.</summary>
     public bool GoalResolved => _goalResolved;
-    /// <summary>The fighter has fallen and the run is about to end (read-only, for checks).</summary>
+    /// <summary>The fall is decided and its beat is running: the run is about to end, or a heart has paid for it
+    /// and the map is about to open (read-only, for checks).</summary>
     public bool Dying => _dying;
+    /// <summary>The fall's beat is a heart's: the map opens after it, not the run-over screen (read-only, for checks).</summary>
+    public bool SpendingAHeart { get; private set; }
     /// <summary>The opening countdown has ended and the fight is on (read-only, for checks).</summary>
     public bool CountdownOver => _graceTimer < 0f;
 
@@ -193,9 +196,12 @@ public partial class GameManager : Node2D
     private int _nodeLevel;
     private MissionType _missionType;
     private bool _goalResolved;
-    // The run is ending (the last fighter fell): the fight holds still for a beat before RUN
-    // OVER, and nothing in the arena may resolve or end the run a second time meanwhile.
+    // A fall is decided (the run ends, or a heart pays for it and the map waits): the fight holds
+    // still for a beat, and nothing in the arena may resolve or end the run a second time meanwhile.
     private bool _dying;
+    // The arena has handed the run back — a restart begins the fight again, a heart's return opens the
+    // map: the run in memory is already the restored one, and this arena touches it no more.
+    private bool _handedBack;
 
     /// <summary>Seconds the fall holds before the run-over screen (audit v0.11.1 #20: death
     /// cut straight to it).</summary>
@@ -229,6 +235,9 @@ public partial class GameManager : Node2D
         _hasRun = adv != null;
         _rules = _hasRun ? adv.Rules ?? ArenaRules.None : ArenaRules.None;
         _voidTouched = _hasRun && adv.VoidTouched;
+        // The fight begins: where the pause menu's restart begins it again (NODES §2.2) — before anything
+        // of the fight touches the run.
+        if (_hasRun && !rs.IsSandbox) rs.NoteFightBegins();
 
         // A real battle starts from the immutable team snapshot in its adventure
         // handoff, not the authoring placeholder baked into Arena.tscn and not the
@@ -686,8 +695,8 @@ public partial class GameManager : Node2D
             _itemRuntime = new ItemRuntime(_player, _protagonist);
             BindPossessions(rs);
             ApplyMushroomDay(rs);
-            // Permadeath in a run (NODES §2.2): one life, one heart.
-            _hud.SetLives(1, 1);
+            // The run's hearts (NODES §2.2): a full one for each left, an empty one for each lost.
+            PushHearts();
             _hud.SetLivesVisible(true);
             UpdateNextMugshot();
         }
@@ -1058,9 +1067,21 @@ public partial class GameManager : Node2D
             return;
         }
 
+        // The run in memory is the restored one now (a restart, a heart's return): a benched fighter's
+        // cooldown ticked here would be ticked in it.
+        if (_handedBack) return;
+
         // This node normally processes while paused for the debug win/restart path above. A real
         // pause menu must freeze every combat timer, spawn, and mission tick instead.
         if (GetTree().Paused) return;
+
+        // A fall is decided: for its beat the fight holds still — no spawn, no switch, no item, no
+        // clock — and nothing is pointed at.
+        if (_dying)
+        {
+            PushGoalPointers();
+            return;
+        }
 
         // Universal pre-combat grace: no foe source, including mission-owned waves and bosses,
         // may begin until the Arena opens the shared spawner gate. Keep the countdown HUD
@@ -1252,9 +1273,14 @@ public partial class GameManager : Node2D
             // defeat the run lives through, not a kill — that branch is for every other boss.
             if (_mission.Status == MissionStatus.Failed && _mission.FatalTimeout && !_rules.SurvivableDefeat)
             {
-                // A fatal boss timer is a real boss kill. TwistedReality may consume itself to
-                // return the run to its last completed day; every other timer loss is terminal.
-                if (RunState.Instance.TryRecoverFromBossFailure()) return;
+                // A fatal boss timer is a real boss kill — a fall like any other (NODES §2.2, 2026-12-14):
+                // with a heart to spare it costs that heart and wakes the player on the map before the
+                // step. With the last heart, TwistedReality may consume itself to return the run to its
+                // last completed day; otherwise the run is over.
+                if (TrySpendAHeart(TimeRanOutLine)) return;
+                if (TryTwistedReality()) return;
+                _dying = true;   // decided: no pause menu writes anything over it now
+                PushHearts();
                 RaiseFlow("run.over", "boss_timer");
                 RunState.Instance.EndRun(RunEndKind.BossTimer);
                 return;
@@ -1305,7 +1331,7 @@ public partial class GameManager : Node2D
 
     private void OnFinishDayPressed()
     {
-        if (!_hasRun || !_goalResolved) return;
+        if (!_hasRun || !_goalResolved || _dying || _handedBack) return;
 
         var dlg = new ConfirmationDialog { DialogText = "Finish the Day?", Title = "Adventure" };
         AddChild(dlg);
@@ -1327,7 +1353,9 @@ public partial class GameManager : Node2D
 
     private void OnSkipRequested()
     {
-        if (_mission == null) return;
+        // A fall is decided: SKIP does not win it back (a boss's timer leaves the mission failed and resolved
+        // while a heart's beat runs — a skip there would report a win over the heart already written lost).
+        if (_mission == null || _dying || _handedBack) return;
         if (_mission.Status == MissionStatus.Running)
         {
             _mission.DebugForceComplete();
@@ -1365,22 +1393,92 @@ public partial class GameManager : Node2D
     {
         if (!@event.IsActionPressed("pause")) return;
         GetViewport().SetInputAsHandled();
-        // A fall is decided. For the beat before the run-over screen there is nothing to pause and nothing
-        // to leave: "Leave the fight" writes nothing, so there it would take a death back (NODES §2.2, §7.5).
-        if (_dying) return;
-        // A fight not yet decided is not saved (NODES.gdd §7.5): the menu says what quitting it does.
+        // A fall is decided. For its beat there is nothing to pause and nothing to leave or restart: "Leave
+        // the fight" writes nothing, so there it would take a death back, and a restart would take back a
+        // heart already written lost (NODES §2.2, §7.5).
+        if (_dying || _handedBack) return;
+        // A fight not yet decided is not saved (NODES.gdd §7.5): the menu says what quitting it does, and
+        // offers to begin it again (the owner, 2026-12-14: "The player can also esc and restart the level,
+        // which will not cost a heart").
         bool undecided = _hasRun && !_goalResolved && RunState.Instance is { IsSandbox: false };
         // A practice fight (Testing) saves nothing and leaves to its setup, not to the title: it says so.
         bool practice = RunState.Instance is { IsSandbox: true };
+        bool restartable = undecided && RunState.Instance.CanRestartFight;
         PauseMenu.Open(this, SaveBattleAndQuit,
             practice ? PracticeQuitText : undecided ? UndecidedQuitText : null,
-            practice ? PracticeQuitNote : undecided ? UndecidedQuitNote : null);
+            practice ? PracticeQuitNote : undecided ? UndecidedQuitNote : null,
+            restartable ? RestartFight : null, RestartText, RestartNote);
     }
 
     public const string PracticeQuitText = "Back to the setup";
     public const string PracticeQuitNote = "A practice fight: nothing is saved.";
     public const string UndecidedQuitText = "Leave the fight & Quit";
     public const string UndecidedQuitNote = "This fight is not saved. You wake on the map as you were before it, free to try it again.";
+    public const string RestartText = "Restart the level";
+    public const string RestartNote = "This fight begins again from its start, as you came into it. It costs no heart.";
+    /// <summary>The fall's beat, before the hearts left (NODES §2.2).</summary>
+    public const string FellLine = "You fell.";
+    public const string TimeRanOutLine = "Time ran out.";
+    public const string LastHeartLine = "The last heart is lost.";
+
+    /// <summary>The pause menu's restart: the fight begins again from its start, costing no heart (NODES §2.2).
+    /// Not while a fall's beat runs, nor once the goal has resolved.</summary>
+    private bool RestartFight()
+    {
+        if (!_hasRun || _dying || _goalResolved || _handedBack || RunState.Instance == null) return false;
+        _handedBack = true;
+        if (RunState.Instance.TryRestartFight(out string reason)) return true;
+        _handedBack = false;
+        GD.PushWarning("[GameManager] " + reason);
+        return false;
+    }
+
+    /// <summary>The run's hearts on the HUD: a full one for each left, an empty one for each lost. A Testing
+    /// fight is lost at its first fall: one heart, which empties when the fighter falls.</summary>
+    private void PushHearts()
+    {
+        RunState rs = RunState.Instance;
+        if (!_hasRun || rs == null) return;
+        if (rs.IsSandbox) _hud.SetLives(_dying ? 0 : 1, 1);
+        else _hud.SetLives(_dying && !SpendingAHeart ? 0 : rs.Hearts, rs.HeartsShown);
+    }
+
+    /// <summary>
+    /// A fall (or a boss's timer) the run lives through on a heart (NODES §2.2; the owner, 2026-12-14): the heart
+    /// is written lost at once, the HUD shows it, and after the beat the run goes back to the map as it stood
+    /// before the step into this fight. False, changing nothing, when no heart can be spared — the last one, or
+    /// a Testing fight.
+    /// </summary>
+    private bool TrySpendAHeart(string what)
+    {
+        RunState rs = RunState.Instance;
+        if (!_hasRun || rs == null || !rs.LoseAHeart()) return false;
+        _dying = true;
+        SpendingAHeart = true;
+        PushHearts();
+        _hud.ShowBanner($"{what}\nA heart is lost: {rs.HeartsLeftLine}.");
+        ReturnAfterTheBeat();
+        return true;
+    }
+
+    /// <summary>TwistedReality takes a boss's kill of the last heart (ITEMS.gdd §7.12): the run rewinds to its
+    /// morning and opens the map. The run in memory is the morning's from then on: this arena hands it back.</summary>
+    private bool TryTwistedReality()
+    {
+        if (RunState.Instance == null) return false;
+        _handedBack = true;
+        if (RunState.Instance.TryRecoverFromBossFailure()) return true;
+        _handedBack = false;
+        return false;
+    }
+
+    private async void ReturnAfterTheBeat()
+    {
+        await ToSignal(GetTree().CreateTimer(DeathBeatSeconds, processAlways: false), SceneTreeTimer.SignalName.Timeout);
+        if (!IsInstanceValid(this) || RunState.Instance == null || RunState.Instance.RunFinished) return;
+        _handedBack = true;
+        RunState.Instance.ReturnAfterAFall();
+    }
 
     /// <summary>Pause-menu checkpoint boundary. Once the goal has resolved the fight's outcome is the
     /// run's: the active body's live HP, ammo and skill cooldowns are copied into its ProtagonistState
@@ -1410,24 +1508,32 @@ public partial class GameManager : Node2D
         if (_hasRun)
         {
             WriteBackHp();   // CurrentHP is already 0 here, so this writes back ~0
-            _hud.SetLives(0, 1);
+            // A fall after the goal resolved, or a second one in the same beat, is no new fall: the first
+            // decided it (a resolved fight makes every body invincible; this is the guard, not the rule).
+            if (_dying || _handedBack) return;
             // A zone-6 mini-boss beats you without ending the run (Docs/Zone6.gdd §3): the fight
             // is lost, the run goes on — resolved as a failed mission, which RunState turns
-            // into the variant's penalty and a battle team on at least a quarter of its HP.
+            // into the variant's penalty and a battle team on at least a quarter of its HP. It is
+            // the mini-boss's own rule and costs no heart (NODES §2.2, 2026-12-14).
             if (_rules.SurvivableDefeat && _mission != null && !_goalResolved)
             {
                 _mission.Concede();
                 OnMissionResolved();
                 return;
             }
-            if (RunState.Instance.CurrentAdventure?.Kind == NodeKind.Boss
-                && RunState.Instance.TryRecoverFromBossFailure()) return;
-            // Permadeath — no lives, no respawn in a run (NODES §2.2). A beat first: the fall is
-            // seen, the mission's clock stops, then the run-over screen.
+            // A heart to spare pays for the fall (NODES §2.2; the owner, 2026-12-14): written at once, a
+            // beat, then the map as it stood before the step into this fight.
+            if (TrySpendAHeart(FellLine)) return;
+            // The last heart: TwistedReality may take the boss's kill instead (ITEMS.gdd §7.12, a terminal
+            // failure in a BOSS adventure) — the run rewinds to its morning and keeps the heart.
+            if (RunState.Instance.CurrentAdventure?.Kind == NodeKind.Boss && TryTwistedReality()) return;
+            // The fall that takes the last heart ends the run (NODES §2.2). A beat first: the fall is seen,
+            // the mission's clock stops, then the run-over screen.
             _dying = true;
+            PushHearts();
             RaiseFlow("run.over", "death");
-            _hud.ShowBanner("You fell.");
-            await ToSignal(GetTree().CreateTimer(DeathBeatSeconds), SceneTreeTimer.SignalName.Timeout);
+            _hud.ShowBanner(RunState.Instance.IsSandbox ? FellLine : $"{FellLine}\n{LastHeartLine}");
+            await ToSignal(GetTree().CreateTimer(DeathBeatSeconds, processAlways: false), SceneTreeTimer.SignalName.Timeout);
             if (!IsInstanceValid(this) || RunState.Instance.RunFinished) return;
             RunState.Instance.EndRun(RunEndKind.Death);
             return;
