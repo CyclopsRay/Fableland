@@ -729,24 +729,8 @@ public partial class RunState : Node
     public void AddAtk(int amount) { foreach (var p in Owned) p.BonusAtk += amount; DebugManager.Instance?.LogBuff("ATK", amount, Owned.Count > 0 ? Owned[0].BonusAtk : 0); }
     public void AddDef(int amount) { foreach (var p in Owned) p.BonusDef += amount; DebugManager.Instance?.LogBuff("DEF", amount, Owned.Count > 0 ? Owned[0].BonusDef : 0); }
 
-    /// <summary>
-    /// Rest Blessing (NODES §5.5): heal 30% max HP; 1/3 of any excess above 100% becomes a
-    /// permanent additive max-HP percentage-point bump. Global across the party.
-    /// </summary>
-    public void RestBlessing()
-    {
-        DebugManager.Instance?.LogSystem("Rest Blessing applied to " + Owned.Count + " protagonists");
-        foreach (var p in Owned)
-        {
-            float healed = p.HpRatio + 0.30f;
-            if (healed > 1f)
-            {
-                float excessPp = (healed - 1f) * 100f;      // e.g. full HP → 30 pp
-                p.MaxHpPercentPoints += Mathf.RoundToInt(excessPp / 3f); // → +10 pp
-            }
-            p.HpRatio = Mathf.Min(1f, healed);
-        }
-    }
+    // The campfire's Blessing is the fire spirits' (RunState.Shelter.cs: TryGiveFireSpirits). Until
+    // 2026-12-14 it was Rest: 30% of max HP to every fighter, a third of the excess to everyone's max HP.
 
     /// <summary>Heal the party by a HP ratio, no excess conversion (used by "?" events).</summary>
     public void HealParty(float ratio)
@@ -1660,6 +1644,7 @@ public partial class RunState : Node
         destination.AmmoAttackCooldownRemaining = source.AmmoAttackCooldownRemaining;
         destination.AmmoReloadActive = source.AmmoReloadActive;
         destination.AmmoReloadRemaining = source.AmmoReloadRemaining;
+        destination.SpiritMaxHpPoints = source.SpiritMaxHpPoints;
     }
 
     private static ProtagonistState CopyFromSave(ProtagonistSaveData source)
@@ -1685,6 +1670,7 @@ public partial class RunState : Node
             AmmoAttackCooldownRemaining = Math.Max(0f, source.AmmoAttackCooldownRemaining),
             AmmoReloadActive = source.AmmoReloadActive,
             AmmoReloadRemaining = Math.Max(0f, source.AmmoReloadRemaining),
+            SpiritMaxHpPoints = float.IsFinite(source.SpiritMaxHpPoints) ? Math.Max(0f, source.SpiritMaxHpPoints) : 0f,
         };
     }
 

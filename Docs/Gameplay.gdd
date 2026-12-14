@@ -588,7 +588,7 @@ Opens a menu with three options (fourth TBD):
 
 | Action | Effect |
 |--------|--------|
-| **Rest** | Restore 30% Max HP; ⅓ of excess healing converted to permanent Max HP |
+| **The fire spirits** (the campfire; **Rest** until 2026-12-14) | 3 fire spirits, each given to a fighter of the active team: 30% of that fighter's ORIGINAL Max HP; ⅓ of what heals past full becomes that fighter's Max HP for the run; a spirit not given is gone (`NODES.gdd` §5.5) |
 | **Sharpen Weapon** | +10 ATK (global). Formula: `final_dmg = base_dmg × (100 + ATK) / 100` |
 | **Sharpen Armor** | +10 DEF (global). Formula: `received = incoming × 100 / (100 + DEF)` |
 | **Wish** | TBD — reserved for future |

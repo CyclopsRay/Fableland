@@ -463,7 +463,7 @@ public partial class RunState
                 HpPercent = p.HpRatio * 100f,
                 BonusAtk = p.BonusAtk,
                 BonusDef = p.BonusDef,
-                MaxHpPoints = p.MaxHpPercentPoints,
+                MaxHpPoints = Mathf.RoundToInt(p.MaxHpPercentPoints + p.SpiritMaxHpPoints),   // a test's sheet holds whole points
                 UltPercent = p.UltCharge / CharacterController.DefaultMaxUltCharge * 100f,
                 HeldItemId = p.HeldItemDefId ?? "",
                 HeldItemSecondsLeft = p.HeldItemSecondCooldownRemaining,

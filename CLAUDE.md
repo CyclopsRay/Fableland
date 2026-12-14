@@ -55,8 +55,11 @@ live in `Migration.md` (see §0 for the delivered prototype).
   Testing, the sandbox run, the run's save and exit doors or a mission's goal marks also the testing check,
   `res://Scenes/Testing/TestingCheck.tscn`; for a story (`StoryTable`, `Data/Balance/Stories`), the ship a run
   starts on, the map's landing, the new-game bubble, what a save holds of a fight (`CheckpointBeforeFight`, the
-  arena's pause menu) or the VOID's rule for a function node also the start check,
-  `res://Scenes/Run/GameStartCheck.tscn`; for a fighter's movement or jump (`CharacterController`'s tick,
+  arena's pause menu), the ship's whetstone and anvil, a story's shelter numbers (`blessing`, `hub`, `ship` in
+  `Shared/Story.json`) or the VOID's rule for a function node also the start check,
+  `res://Scenes/Run/GameStartCheck.tscn`; for a shelter's stations or room, the sign of a stamina cost, the campfire's
+  fire spirits, a hub's chest or the plantation's slots also the recruit and shelter check,
+  `res://Scenes/Run/RecruitShelterCheck.tscn`; for a fighter's movement or jump (`CharacterController`'s tick,
   `CharacterController.MoveFeel.cs`, a controls source, the jump and tolerance numbers of `Shared/Fighter.json`) also
   the move-feel check, `res://Scenes/Dev/MoveFeelCheck.tscn`; for the seagull, its spawn heights or
   `BaseFoe.FieldBounds` also the seagull check, `res://Scenes/Foes/SeagullCheck.tscn`; for a foe's variety (`variety` in

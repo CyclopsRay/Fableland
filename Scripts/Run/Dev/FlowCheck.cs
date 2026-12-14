@@ -172,18 +172,35 @@ public partial class FlowCheck : Node
 
     private void CheckShelterExits()
     {
-        // An Eidolon Shelter: its Blessing is the way out while it can carry you across.
-        var crossing = ShelterController.Exits(eidolon: true, blessed: true, canCross: true, stamina: 3);
-        Expect(!crossing.Back && !crossing.Finish && crossing.Blessings, "shelter: a blessed Eidolon Shelter offers its Blessing as the only exit");
+        // What a Blessing asks of the day's stamina is the story's (blessing.staminaNeeded; 2026-12-14).
+        int needed = Fableland.Data.StoryTable.OrDefault(Fableland.Data.StoryTable.Default).Numbers.Blessing.StaminaNeeded;
+        // An Eidolon Shelter: its Blessing is the way out while it can carry you across — at any stamina:
+        // the crossing takes none.
+        foreach (int stamina in new[] { 0, 3 })
+        {
+            var crossing = ShelterController.Exits(eidolon: true, blessed: true, canCross: true, stamina, needed);
+            Expect(!crossing.Back && !crossing.Finish && crossing.Blessings, $"shelter: a blessed Eidolon Shelter offers its Blessing as the only exit (stamina {stamina})");
+        }
         foreach ((bool blessed, bool canCross, string what) in new[] { (false, false, "spent"), (true, false, "blocked (far shore devoured)") })
             foreach (int stamina in new[] { 0, 3 })
             {
-                var exits = ShelterController.Exits(eidolon: true, blessed, canCross, stamina);
+                var exits = ShelterController.Exits(eidolon: true, blessed, canCross, stamina, needed);
                 Expect(exits.Back && !exits.Blessings, $"shelter: an Eidolon Shelter whose crossing is {what} must open Back (stamina {stamina}) — it was a screen with no exit (#16)");
             }
-        var hub = ShelterController.Exits(eidolon: false, blessed: true, canCross: false, stamina: 0);
-        Expect(hub.Finish && !hub.Back && hub.Blessings, "shelter: a hub with no stamina keeps Finish the Day and its Blessing");
-        GD.Print("  flow     shelter        an Eidolon Shelter opens Back once its crossing is spent or blocked, at any stamina; hubs unchanged");
+        // A hub: Finish the Day at any stamina (so no stamina is never a dead end); its Blessing while
+        // blessed and while the day has the stamina a Blessing asks for.
+        Expect(needed >= 0 && needed <= RunState.MaxStamina, $"shelter: a Blessing asks for {needed} stamina; a day has {RunState.MaxStamina}");
+        for (int stamina = 0; stamina <= RunState.MaxStamina; stamina++)
+        {
+            var hub = ShelterController.Exits(eidolon: false, blessed: true, canCross: false, stamina, needed);
+            Expect(hub.Finish && hub.Back == (stamina > 0) && hub.Blessings == (stamina >= needed),
+                $"shelter: a blessed hub at stamina {stamina} offers Finish {hub.Finish}, Back {hub.Back}, its Blessing {hub.Blessings}; a Blessing asks for {needed}");
+            var spent = ShelterController.Exits(eidolon: false, blessed: false, canCross: false, stamina, needed);
+            Expect(spent.Finish && !spent.Blessings, $"shelter: a spent hub at stamina {stamina} offers its Blessing ({spent.Blessings}) or no Finish the Day");
+        }
+        var asOfOld = ShelterController.Exits(eidolon: false, blessed: true, canCross: false, stamina: 0, blessingStamina: 0);
+        Expect(asOfOld.Blessings, "shelter: with blessing.staminaNeeded 0 a hub's Blessing must be open with no stamina left, as it was before 2026-12-14");
+        GD.Print($"  flow     shelter        an Eidolon Shelter opens Back once its crossing is spent or blocked, at any stamina; a hub keeps Finish the Day at any stamina and its Blessing from {needed} stamina up");
     }
 
     // ---------------------------------------------------------------- #2, #6 what the player is told

@@ -9,6 +9,34 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.10** — **The Transportation Hub: a sign on what costs stamina, fire spirits at the campfire, a chest in half the hubs, the ship's
+  whetstone and anvil, the plantation's slots in a row** (2026-12-14; point 3 of the owner's brief of that day, by a Fable agent in its own
+  worktree; `Docs/NODES.gdd` §5, §5.0a–c, §5.5, §11.3).
+  - **A station shows that it will cost stamina.** The owner: "it should have some visual effects telling you that use this function will
+    cost your stamina, like a some stars and dusts circling it. If you don't have stamina or you already used it then the stars will gone and
+    the function gone pale." A tilted ring of gold dust and six stars circles the campfire, whetstone and anvil while they can be used; with
+    no stamina, or once used, the ring is gone and the station is pale and closed (`StationCostSign`, `StationPale`). **A Blessing now needs
+    1 stamina** (`blessing.staminaNeeded`; before, it could be used with none): a player who arrives at a hub on the last point finishes the
+    day and uses it next morning.
+  - **The campfire gives three fire spirits.** The owner: "provide 3 fire spirits, each recovers 30% max HP (1/3 excess turns to max HP), the
+    max HP is the original HP (so for pomo it will be 200*30% = 60, always) … It must be allocated right now or those spirits will be gone."
+    The fire opens a window: the spirits above, the active team's cards below, each saying what a spirit would do; Give, Take back, Done; a
+    spirit left in hand is gone, and the window says so first. A spirit heals 30 % of the fighter's ORIGINAL max HP; a third of what
+    overflows becomes that fighter's max HP for the run (saved; an old save loads). It replaces Rest.
+  - **The ship has a whetstone and an anvil:** one sharpening between the two, at the day's cost, in every story (`ship.sharpens`,
+    `ship.sharpenTakesTheDay`, numbers a story's file can change).
+  - **A hub may hold a chest:** 50 % (`hub.chestShare`), decided by the run's seed on a stream of its own per hub (575 of 1,191 hubs
+    measured); it offers by the sea chest's rules and stays opened in the save.
+  - **The plantation shows real slots in a row**, in the room and in its panel: an empty slot with a dashed seed outline, a planted one with
+    its crop as tall as it has grown and a pip per day; a ripe one glows.
+  - All the numbers are in `Data/Balance/Shared/Story.json` (`blessing`, `hub`, `ship`), so a story's file changes them with no code.
+    Everything new is drawn by code (placeholders marked `TODO(art)`): nothing was painted and nothing spent.
+  - **Checks:** `RecruitShelterCheck` 4,996 (was 424), `GameStartCheck` 935 (was 858), `FlowCheck` 115. **All 40 checks green** on the
+    combined build. Deliberate breaks: 19. Caveats filed in `fableland-run-saves`, `fableland-hud-ui`, `fableland-numbers-dictionary`,
+    `fableland-headless-checks`. Record: `Docs/_handoff/fix-hub.md`.
+  - **For the owner to judge:** a Blessing needing 1 stamina (`staminaNeeded: 0` restores the old rule); max HP grown by a spirit is that
+    fighter's alone; the ship's one sharpening; the chest's pool and that the map does not show which hubs have one; the looks, all
+    placeholders; none of it played by hand.
 - **0.22.9** — **A body is in a soft volume while its ground point is inside it** (2026-12-14; an Opus agent in its own worktree). The owner, on
   deciding the windmill's balcony by the spot under the fighter's feet: "Thats a good idea and I think all softvolumn should be like that,
   only check the ground point rather than any parts of the protagonist". This supersedes their "Keep as built" of v0.22.8.

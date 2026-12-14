@@ -22,13 +22,76 @@ public sealed class StoryNumbers : BalanceFile, IValidated
     /// <summary>What the ship a run starts on gives.</summary>
     public required ShipNumbers Ship { get; init; }
 
+    /// <summary>What a shelter's Blessing asks and gives: the campfire's fire spirits, a sharpening.</summary>
+    public required BlessingNumbers Blessing { get; init; }
+
+    /// <summary>A Transportation Hub's own: how often one holds a chest.</summary>
+    public required HubNumbers Hub { get; init; }
+
     /// <summary>How the run's bosses fight (FOES.gdd §8.4b).</summary>
     public required StoryBossNumbers Bosses { get; init; }
 
     public IEnumerable<string> Validate()
     {
         foreach (string problem in Ship.Validate()) yield return problem;
+        foreach (string problem in Blessing.Validate()) yield return problem;
+        foreach (string problem in Hub.Validate()) yield return problem;
         foreach (string problem in Bosses.Validate()) yield return problem;
+    }
+}
+
+/// <summary>
+/// A shelter's Blessing (<c>blessing</c>; NODES.gdd §5.5): what the campfire, the whetstone and the anvil ask
+/// and give, at a hub, an Eidolon Shelter, the Last Shelter and (the two sharpenings) aboard the ship. The
+/// owner, 2026-12-14: the campfire gives fire spirits, each healing a share of a fighter's ORIGINAL max HP,
+/// a third of what heals past full becoming max HP.
+/// </summary>
+public sealed class BlessingNumbers : IValidated
+{
+    /// <summary>The most fire spirits the fire's window lays out: a row of them in hand, and as many on one
+    /// fighter's card (a bound of the window's layout, not a balance number).</summary>
+    public const int MostFireSpirits = 6;
+
+    /// <summary>The least stamina a station that takes the day's stamina needs to be used. 0: such a
+    /// station can be used with none left, as before 2026-12-14.</summary>
+    public required int StaminaNeeded { get; init; }
+
+    /// <summary>How many fire spirits the campfire gives.</summary>
+    public required int FireSpirits { get; init; }
+
+    /// <summary>What one spirit heals, as a share of the fighter's original max HP: its kind's own
+    /// <c>body.hp</c>, before anything the run added.</summary>
+    public required float FireSpiritHealShare { get; init; }
+
+    /// <summary>Healing past full becomes max HP at this many points of it for one (3 = a third). 0: none
+    /// of it does.</summary>
+    public required float FireSpiritExcessPerMaxHp { get; init; }
+
+    /// <summary>The ATK Sharpen Weapon adds to every fighter, for the rest of the run.</summary>
+    public required int SharpenAtk { get; init; }
+
+    /// <summary>The DEF Sharpen Armor adds to every fighter, for the rest of the run.</summary>
+    public required int SharpenDef { get; init; }
+
+    public IEnumerable<string> Validate()
+    {
+        if (FireSpirits > MostFireSpirits)
+            yield return $"blessing.fireSpirits {FireSpirits} is more than the fire's window lays out ({MostFireSpirits})";
+        if (FireSpiritExcessPerMaxHp > 0f && FireSpiritExcessPerMaxHp < 1f)
+            yield return $"blessing.fireSpiritExcessPerMaxHp {FireSpiritExcessPerMaxHp} would turn healing past full into more max HP than was healed (1 or more, or 0 for none)";
+    }
+}
+
+/// <summary>A Transportation Hub's own (<c>hub</c>; NODES.gdd §5.0).</summary>
+public sealed class HubNumbers : IValidated
+{
+    /// <summary>The share of hubs that hold a chest, decided for each hub by the run's seed. What a chest
+    /// shows is the ship's sea chest's rule (<see cref="ShipNumbers"/>).</summary>
+    public required float ChestShare { get; init; }
+
+    public IEnumerable<string> Validate()
+    {
+        if (ChestShare < 0f || ChestShare > 1f) yield return $"hub.chestShare {ChestShare} must be within [0, 1]";
     }
 }
 
@@ -48,8 +111,8 @@ public sealed class StoryBossNumbers : IValidated
 }
 
 /// <summary>
-/// The ship a run starts on (<c>ship</c>; NODES.gdd §11): a shelter with a sea chest, a team board and an
-/// enchanting altar. These are what a story may take away.
+/// The ship a run starts on (<c>ship</c>; NODES.gdd §11): a shelter with a sea chest, a team board, an
+/// enchanting altar and, since 2026-12-14, a whetstone and an anvil. These are what a story may take away.
 /// </summary>
 public sealed class ShipNumbers : IValidated
 {
@@ -67,6 +130,14 @@ public sealed class ShipNumbers : IValidated
 
     /// <summary>The items the chest draws from, by id (the item catalog's).</summary>
     public required string[] ChestPool { get; init; }
+
+    /// <summary>How many times in all the ship's whetstone and anvil may be used (2026-12-14). 0: both
+    /// stand cold.</summary>
+    public required int Sharpens { get; init; }
+
+    /// <summary>True: a sharpening aboard costs what a hub's Blessing costs, all the day's stamina, and
+    /// ends the day. False: it costs nothing and the day goes on.</summary>
+    public required bool SharpenTakesTheDay { get; init; }
 
     public IEnumerable<string> Validate()
     {

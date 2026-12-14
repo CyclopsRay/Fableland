@@ -317,7 +317,12 @@ public partial class BalanceCheck : Node
         if (raw["toxic"] is JsonObject toxic)
             parts.Add($"toxic: at most {Show(toxic["maxStack"])} stacks · deals {Show(toxic["dealtPenaltyShare"])} less");
         if (raw["ship"] is JsonObject ship)
-            parts.Add($"ship: chest {Show(ship["chestPicks"])} of {Show(ship["chestChoices"])} from {(ship["chestPool"] as JsonArray)?.Count ?? 0} · {Show(ship["freeEnchants"])} free enchantment(s)");
+            parts.Add($"ship: chest {Show(ship["chestPicks"])} of {Show(ship["chestChoices"])} from {(ship["chestPool"] as JsonArray)?.Count ?? 0} · {Show(ship["freeEnchants"])} free enchantment(s)"
+                      + $" · {Show(ship["sharpens"])} sharpening(s){(ship["sharpenTakesTheDay"]?.GetValue<bool>() == true ? " for the day" : " for nothing")}");
+        if (raw["blessing"] is JsonObject blessing)
+            parts.Add($"blessing: asks {Show(blessing["staminaNeeded"])} stamina · {Show(blessing["fireSpirits"])} fire spirits of {Show(blessing["fireSpiritHealShare"])}, 1 max HP per {Show(blessing["fireSpiritExcessPerMaxHp"])} past full · sharpen +{Show(blessing["sharpenAtk"])} ATK / +{Show(blessing["sharpenDef"])} DEF");
+        if (raw["hub"] is JsonObject hub)
+            parts.Add($"hub: a chest in {Show(hub["chestShare"])} of them");
         if (raw["bosses"] is JsonObject bosses)
             parts.Add($"bosses: aggression {Show(bosses["aggression"])}");
         if (raw["dial"] is JsonArray dial && raw["nodeLevel"] is JsonObject nodeLevel)

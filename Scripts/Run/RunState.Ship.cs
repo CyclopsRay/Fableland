@@ -57,6 +57,9 @@ public partial class RunState
     /// <summary>How many of the altar's free enchantments have been used.</summary>
     public int ShipEnchantsUsed { get; private set; }
 
+    /// <summary>How many of the ship's sharpenings (its whetstone's and its anvil's) have been used.</summary>
+    public int ShipSharpensUsed { get; private set; }
+
     /// <summary>The towns the ship may land at: the home realm's lowest level.</summary>
     public List<MapNode> LandingChoices() => Graph?.LandingChoices() ?? new List<MapNode>();
 
@@ -163,12 +166,15 @@ public partial class RunState
         Story = StoryTable.Default;
         _shipChestTaken.Clear();
         ShipEnchantsUsed = 0;
+        ShipSharpensUsed = 0;
+        _hubChestTaken.Clear();   // the hubs' chests are the same run's (RunState.Shelter.cs)
     }
 
     private void SaveShip(RunSaveData save)
     {
         save.Story = Story;
         save.Map ??= new MapSaveData();
+        SaveHubChests(save.Map);   // with or without a ship: a run from before the ship has hubs too
         if (Graph?.Ship == null)
         {
             save.Map.Ship = null;
@@ -178,6 +184,7 @@ public partial class RunState
         save.Map.Ship.LandingNodeId = Graph.ShipLanding?.Id ?? "";
         save.Map.Ship.ChestTaken = new List<string>(_shipChestTaken);
         save.Map.Ship.EnchantsUsed = ShipEnchantsUsed;
+        save.Map.Ship.SharpensUsed = ShipSharpensUsed;
     }
 
     /// <summary>Puts a save's ship back on the map just regrown from its seed — before the node index is
@@ -186,6 +193,7 @@ public partial class RunState
     {
         ResetStoryAndShip();
         Story = StoryIdOf(save.Story);
+        RestoreHubChests(save.Map);
         ShipSaveData ship = save.Map?.Ship;
         if (ship == null || Graph.AddShip() == null) return;
         if (!string.IsNullOrWhiteSpace(ship.LandingNodeId))
@@ -198,5 +206,6 @@ public partial class RunState
             foreach (string id in ship.ChestTaken)
                 if (!string.IsNullOrWhiteSpace(id)) _shipChestTaken.Add(id);
         ShipEnchantsUsed = Math.Max(0, ship.EnchantsUsed);
+        ShipSharpensUsed = Math.Max(0, ship.SharpensUsed);
     }
 }

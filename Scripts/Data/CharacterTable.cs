@@ -59,6 +59,12 @@ public static class CharacterTable
         return null;
     }
 
+    /// <summary>A protagonist's ORIGINAL max HP: its kind's own <c>body.hp</c>, before anything a run
+    /// adds (a fire spirit heals a share of this, whatever the fighter has grown to: NODES §5.5). For
+    /// code with no body at hand; a fighter with no file of its own has the shared fighter's.</summary>
+    public static float BaseHpOf(string protagonistId) =>
+        Balance.Section<BodyNumbers>(RowOf(protagonistId)?.NumbersPath ?? SharedFighterNumbers.Path, "body").Hp;
+
     /// <summary>Whether this protagonist's kit winds the field's tape back. A party with one
     /// records the field from the fight's first tick (<c>RewindTimeline</c>; Pixolotl.gdd, Shift).</summary>
     public static bool WindsTheTape(string protagonistId) => protagonistId == "Pixolotl";

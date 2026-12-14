@@ -2,6 +2,16 @@
 
 Part of the `fableland-run-saves` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### What a step gives comes after the save the step writes — a caveat (v0.22.10, the `hub` agent of the `game-start` session: the fire spirits at an Eidolon Shelter; `Docs/NODES.gdd` §5)
+
+- **What a step gives comes after the save the step writes** (`fableland-run-saves`, run flow; designed around).
+  An Eidolon Shelter's crossing writes the run before a fight on the far shore, with the Blessing unspent. Had
+  the fire's spirits been given before the crossing, that save would have held the healing AND a fire still to
+  use: quit the fight, wake healed, light it again, for ever. Rule: anything a day-ending or crossing action
+  grants is applied after `CheckpointBeforeFight` has written (the old Rest was applied after, and so are the
+  spirits); `TheFireAtTheBridge` holds it and mutant #19 fails it. Why: v0.22.0's "the write before a fight comes
+  before the step changes anything" has a second half: nothing the step gives may come before it either.
+
 ### The game's start: the ship, the story, and a save that never holds a fight — seven caveats (v0.22.0, the `game-start` session; `Docs/NODES.gdd` §7.5, §11)
 
 - **A function node's fall was never warned, and a room never warned at all** (a bug, fixed).

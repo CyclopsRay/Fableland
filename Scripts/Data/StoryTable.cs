@@ -73,7 +73,10 @@ public static class StoryTable
         string altar = ship.FreeEnchants <= 0 ? "no enchantment to start with"
             : ship.FreeEnchants == 1 ? "one enchantment at the ship's altar"
             : $"{Count(ship.FreeEnchants)} enchantments at the ship's altar";
-        return $"{chest}; {altar}.";
+        // The whetstone and the anvil aboard are every story's so far: the line names them only where a story
+        // takes them away, or gives them for nothing.
+        string edge = ship.Sharpens <= 0 ? "; no sharpening aboard" : !ship.SharpenTakesTheDay ? "; a sharpening for nothing" : "";
+        return $"{chest}; {altar}{edge}.";
     }
 
     private static string Count(int n) => n switch

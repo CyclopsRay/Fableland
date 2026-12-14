@@ -20,6 +20,12 @@ public sealed class ProtagonistState
     public int BonusDef;
     public int MaxHpPercentPoints;  // additive percentage points: two full-HP Rests → +10, +20 (NOT compounding)
 
+    /// <summary>Max HP a fire spirit's healing past full turned into (NODES §5.5, 2026-12-14), in the same
+    /// additive percentage points of the kind's own max HP, and on top of <see cref="MaxHpPercentPoints"/>.
+    /// Its own pool because it is this fighter's alone (a spirit is given to one member of the team, so a
+    /// recruit does not inherit it) and is not whole: a third of an overflow rarely is.</summary>
+    public float SpiritMaxHpPoints;
+
     /// <summary>The single held wonder-item slot (defId, null = empty). ONE held slot per
     /// protagonist (ITEMS.gdd §1.1 / T30 §4). These fields are the held location of the same
     /// concrete instance that otherwise lives in RunState.Items; RunState inventory transactions

@@ -49,18 +49,20 @@ Two buttons live in the top-right corner during Adventure mode:
 
 **Service node (Transportation Hub, Eidolon Shelter, or the zone-6 Shelter):**
 - Transportation Hubs and the zone-6 Shelter expose Map and Finish-the-Day normally.
-- An Eidolon Shelter exposes only Rest, both Sharpen actions, and Team Build. Its Map/Back exit
+- An Eidolon Shelter exposes only the campfire's fire spirits (§5.5; Rest until 2026-12-14), both
+  Sharpen actions, and Team Build. Its Map/Back exit
   is closed while its Blessing can still carry you across, and it has no Finish the Day;
   spending its Blessing immediately crosses the bridge. Once the Blessing is spent or the
   crossing blocked, the road back to the map opens, at any stamina (v0.12.4, #16; v0.12.9).
 - The player may open the map and **move to other nodes** as long as stamina remains
   (entering a shelter does not automatically end the day).
 - Clicking `Finish the Day` ends the day immediately and returns to Exploration mode.
-- Day-ending actions (Rest / Sharpen / Wish — §5.5) also trigger the "Finish the Day?"
-  confirmation.
+- Day-ending actions (the fire spirits / Sharpen / Wish — §5.5) also trigger the "Finish the Day?"
+  confirmation. Since 2026-12-14 they need the stamina a Blessing asks for (§5.0a).
 - **The ship a run starts on** (§11, v0.22) is a shelter of a kind of its own: Map and
   Finish-the-Day as at a hub, Team Build, and its own two stations — the sea chest and an
-  enchanting altar. It has no Blessing, so no Rest and no Sharpen.
+  enchanting altar — and, since 2026-12-14, a whetstone and an anvil with a sharpening of the
+  ship's own (§11.3). It has no Blessing and no campfire.
 
 **Question-mark node (story/event):**
 - The player must **complete all choices** in the event before finishing the day.
@@ -185,7 +187,8 @@ protagonists whose homes a run did not draw are the wanderers' to bring (§5.4).
   the **bench**, and Team Build at any shelter fields it. The fighter who opens the next
   battle does not change.
 - A recruit joins at **full HP** with **the Blessings the roster shares** — ATK, DEF and
-  max HP are global (§3.3), so a newcomer gets what every fighter already has.
+  the max HP everyone has in common are global (§3.3), so a newcomer gets what every fighter
+  already has. What a fire spirit grew on one fighter (§5.5) is that fighter's, and is not shared.
 - **Once:** a protagonist already on the roster is never added again.
 - **Told:** the boss's toast ("BOSS PumpKing falls — Cleopastar joins you!"), the reward
   line, and the day's summary ("Cleopastar joins your team." — or, benched, "… joins your
@@ -254,9 +257,11 @@ Pomegraknight fires seeds → switch to Pixolotl and SOBRECARGA accelerates them
 > (not protagonist) to support potential future multiplayer. A player-level projectile
 > handler should track all live projectiles across protagonist switches.
 
-**Global stats:** ATK, DEF, and Max HP improvements from shelter Blessings
-(Rest / Sharpen Weapon / Sharpen Armor) are **global** — they apply to all
-protagonists equally. Once improved, every protagonist benefits.
+**Global stats:** ATK and DEF improvements from sharpening (Sharpen Weapon / Sharpen Armor, at a
+shelter or aboard the ship) are **global** — they apply to all protagonists equally. Once improved,
+every protagonist benefits. **Max HP from the campfire is not** (2026-12-14): a fire spirit is given
+to one fighter of the team, and the max HP its healing past full becomes is that fighter's alone
+(§5.5). Max HP a run gave everyone before then (the old Rest, in a save from before) stays everyone's.
 
 The switch protagonist mechanic is the core team-play feature. It lets the player
 adapt to different combat situations (e.g., switch to a tank when pressured, switch
@@ -457,12 +462,14 @@ slot if the current protagonist has an empty slot, otherwise to the backpack. Pr
 
 The current generated map uses **Transportation Hubs** in every outer realm. A
 `TwistedReality` bridge may additionally create an **Eidolon Shelter** at its midpoint; it is
-not seeded content and exists only while that bridge exists. Transportation Hubs expose **Rest**,
-**Sharpen Weapon**, **Sharpen Armor**, **Team Build**, and leave/finish-the-day. Eidolon Shelters
+not seeded content and exists only while that bridge exists. Transportation Hubs expose the
+campfire's **fire spirits** (§5.5; it was **Rest** until 2026-12-14), **Sharpen Weapon**,
+**Sharpen Armor**, **Team Build**, and leave/finish-the-day. Eidolon Shelters
 expose only the first four: their Blessing is the crossing action. Since v0.12.9 each action is
-a **station** in the shelter's room, walked to and used (§5.0). Plantations, traders, jousting,
+a **station** in the shelter's room, walked to and used (§5.0). A hub also has a plantation and an
+enchanting altar (v0.12.10) and, in half the hubs, a chest (2026-12-14, §5.0b). Traders, jousting,
 wishes, and other optional services are not generated or available at either type (the room
-keeps spots for a plantation, an enchanting altar and a wanderer).
+keeps a spot for a wanderer).
 
 Legacy optional-service designs below are retained as future reference only and are explicitly
 overridden by this current-map contract. See `MapGDD.md` §§6–8 for placement, one-way traversal,
@@ -474,7 +481,7 @@ may either:
 
 - **Leave** for another node via the map (if stamina remains), or
 - **Click `Finish the Day`** to end the day and return to Exploration mode, or
-- **Choose a day-ending action** (Rest / Sharpen / Wish — §5.5), which consumes the
+- **Choose a day-ending action** (the fire spirits / Sharpen / Wish — §5.5), which consumes the
   Blessing and ends the day.
 
 Day-ending actions can be taken after the Team Build action, then the player may leave or finish
@@ -496,19 +503,21 @@ still. Built by `ShelterController` (`Scenes/Shelter.tscn`), its stations by `Sc
 | **The road** (a door in the left wall) | Back to the map · *Continue into the VOID* in the Last Shelter | Back | every kind |
 | **Team board** | Team Build | always | every kind |
 | **Lantern** | Finish the Day | Finish | hubs, the Last Shelter |
-| **Campfire** | Rest | the Blessing | every kind |
-| **Whetstone** | Sharpen Weapon | the Blessing | every kind |
-| **Anvil** | Sharpen Armor | the Blessing | every kind |
-| **Plantation** (two plots) | *new (v0.12.10)* — sow from the backpack, harvest what is ripe (`ITEMS.gdd` §4.3; its panel) | always (says how the plots stand) | hubs |
+| **Campfire** | The fire spirits (§5.5) — *Rest* until 2026-12-14 | the Blessing, and the stamina it asks for (§5.0a) | every kind on land |
+| **Whetstone** | Sharpen Weapon | the Blessing, and the stamina it asks for · aboard, the ship's own sharpening (§11.3) | every kind, and the ship |
+| **Anvil** | Sharpen Armor | the Blessing, and the stamina it asks for · aboard, the ship's own sharpening (§11.3) | every kind, and the ship |
+| **Chest** | *new (2026-12-14)* — open it and take from what it holds, by the sea chest's rules (§5.0b; its screen) | while it has something to give | the hubs the run's seed gave one |
+| **Plantation** (two slots, side by side) | *new (v0.12.10)* — put a seed from the backpack into a slot, harvest what is ripe (`ITEMS.gdd` §4.3; its panel; the slots: §5.0c) | always (says how the slots stand) | hubs |
 | **Enchanting altar** | *new (v0.12.10)* — spend the Blessing of Shieldon to enchant Possession (`ITEMS.gdd` §7.1; its panel) | a team member holds the Blessing | hubs |
 | Wanderer | *reserved* — the joust (§5.4) | — | hubs |
 
 - **One rule for the ways out.** *Back*, *Finish* and *the Blessing* are
-  `ShelterController.Exits(eidolon, blessed, canCross, stamina)` — §1.2's rule and audit #16's
-  fix; the stations only show it. A hub (and the Last Shelter): the Blessing while blessed,
+  `ShelterController.Exits(eidolon, blessed, canCross, stamina, blessingStamina)` — §1.2's rule and
+  audit #16's fix; the stations only show it. A hub (and the Last Shelter): the Blessing while
+  blessed and while the day has the stamina a Blessing asks for (§5.0a; 2026-12-14),
   Finish always, Back while stamina lasts. An Eidolon Shelter: the Blessing is the way across
-  while it can cross; once spent or blocked, the road opens **at any stamina**, because the map
-  has Finish the Day. (The old Back button also refused when stamina was 0, so a spent Eidolon
+  while it can cross, at any stamina; once spent or blocked, the road opens **at any stamina**,
+  because the map has Finish the Day. (The old Back button also refused when stamina was 0, so a spent Eidolon
   Shelter entered on the last stamina point was a screen with no way out — fixed with the road.)
 - **The rules stay.** A Blessing asks "You will use all your stamina and the Blessing of this
   shelter…"; at a hub or the Last Shelter it ends the day; at an Eidolon Shelter it carries you
@@ -516,10 +525,11 @@ still. Built by `ShelterController` (`Scenes/Shelter.tscn`), its stations by `Sc
 - **The three kinds.** A Transportation Hub; an Eidolon Shelter (a bridge's midpoint: no
   lantern); the Last Shelter (a Shelter node that is no bridge — zone 6's; the generator makes
   none today, the room still serves it).
-- **One room now** (`ShelterTable.Default`, 48 × 16 m; you arrive at 5.5 m): the road at
-  2.5 m, the team board at 8, the lantern at 12.5, the campfire at 17, the whetstone at 22, the
-  anvil at 27; the plantation (33), the altar (39) and the wanderer (44) keep their spots. No
-  two stations share floor (the table refuses it).
+- **One room now** (`ShelterTable.Default`, 52 × 16 m — 48 until 2026-12-14, when the chest's spot
+  came; you arrive at 5.5 m): the road at 2.5 m, the team board at 8, the lantern at 12.5, the
+  campfire at 17, the whetstone at 22, the anvil at 27; then the chest's spot (31.5; bare floor in a
+  hub the seed gave none), the plantation (37), the altar (43) and the wanderer's reserved spot
+  (48). No two stations share floor (the table refuses it).
 - **Every world's shelter will differ.** A room is a row in `ShelterTable` with its world's
   abbreviation — its size, where you arrive, a spot for each station; a world without one uses
   the default. Until then the default is drawn toward each world's map colour (drained past the
@@ -528,7 +538,9 @@ still. Built by `ShelterController` (`Scenes/Shelter.tscn`), its stations by `Sc
   width, the kinds it stands in) with a spot in each room, and a behaviour in `ShelterStations`
   (what it offers in this visit; what using it does — the shelter screen's dialogs, Team Build,
   the status line, or a panel of its own via `ShowPanel`). A station with no behaviour is not
-  built: its spot stays empty (an outline in debug mode).
+  built: its spot stays empty (an outline in debug mode). A behaviour may also say that its
+  station does not stand in this shelter at all (`Stands`: the chest, where the seed put none), and
+  an offer that its use takes the day's stamina (`StationOffer.TakesStamina`: §5.0a).
 
 **Placeholders — TODO(art).** All drawn in code; art direction belongs to the Fable model.
 
@@ -541,9 +553,98 @@ still. Built by `ShelterController` (`Scenes/Shelter.tscn`), its stations by `Sc
 | Campfire | crossed logs, a three-triangle flame, a bedroll |
 | Whetstone | a stone wheel on a wooden frame |
 | Anvil | an anvil on a stump |
-| Plantation · altar · wanderer | two tilled plots · a stone altar with a ring · (nothing) — drawn once they have behaviours |
+| Chest (a hub's) | the sea chest's picture bound in brass; its lid up once it has given what it had |
+| Plantation | a planter box for each slot, side by side (§5.0c): a hollow and a dashed seed outline when empty; a stalk and a cap or a stem, leaves and fruit as it grows; a pip for each day |
+| Altar · wanderer | a stone altar with a ring · (nothing) |
+| The sign of a stamina cost | a tilted ring of gold dust round the station with six four-pointed stars riding it (§5.0a) |
+| A station that cannot be paid for | its own picture drained to a chalky grey and half let go (a material; §5.0a) |
+| A fire spirit, the fire's window | a small flame with two eyes that sways and blinks; plain cards with the fighters' own mugshots (real art) and an HP bar (§5.5) |
 | The prompt, the key over a station | plain panels (the shared paper-and-ink `Theme` is still to come) |
 | The walker | the lead's own sprite (real art) |
+
+### 5.0a What a station costs, and how it says so (2026-12-14)
+
+The owner, 2026-12-14:
+
+> If you have the stamina and if a function requires a stamina, it should have some visual effects
+> telling you that use this function will cost your stamina, like a some stars and dusts circling it.
+> If you don't have stamina or you already used it then the stars will gone and the function gone pale.
+
+**What each station costs** (read from the code on 2026-12-14; "now" is after this change):
+
+| Station | Costs | Needs | Wears the sign |
+|---------|-------|-------|----------------|
+| **Campfire, whetstone, anvil** — a hub, the Last Shelter | the shelter's Blessing, **all the day's stamina**, and the day (it ends) | the Blessing unspent; **since 2026-12-14, 1 stamina or more** (before: usable with none left) | yes, while it can be used |
+| The same three — an Eidolon Shelter | the Blessing; **no stamina**, and the day goes on (it carries you across the bridge) | the Blessing unspent and a far shore to cross to | no |
+| **Whetstone, anvil** — the ship (§11.3) | one of the ship's own sharpenings (1 between the two), all the day's stamina, and the day | a sharpening left; 1 stamina or more | yes, while it can be used |
+| Lantern | nothing of its own: the day ends, and whatever stamina was left goes with it | nothing | no |
+| The road, the gangway | nothing; the step on the map costs its stamina there | 1 stamina or more (a hub, the Last Shelter, the ship) | no |
+| Team board, plantation, a chest, the sea chest | nothing | — | no |
+| Enchanting altar | the Blessing of Shieldon (an item), or one of the ship's free enchantments | one of the two | no |
+
+- **The sign.** A station whose use takes the day's stamina wears it while it can be used: a tilted
+  ring of gold dust turning slowly round the station, with six stars riding it faster, each
+  brightening the dust in its wake; the ring's far half passes behind the station
+  (`StationCostSign`). The stars are the sign and are always all there; the dust is decoration and
+  thins with the particles setting (30 motes at full, 8 at the lowest: `FeedbackSettings.Particles`).
+  Off screen it does not run.
+- **Pale.** With no stamina left, or once it has been used (the Blessing spent, the ship's
+  sharpening used), the sign is gone and the station is drawn pale: drained to a chalky grey, the
+  wall showing through (`StationPale`, a material: a tint could only darken it, and dark is how a
+  station closed for any other reason is still drawn). It is closed, and its prompt says which of
+  the two it is: "This shelter's Blessing is spent." or "No stamina left today: this takes the
+  day's stamina. Finish the day at the lantern and come back in the morning."
+- **One rule.** Whether a station takes stamina here is its offer's (`StationOffer.TakesStamina`):
+  the sign is `ShowsCost` (open and taking), pale is `Pale` (closed and taking). Nothing else in
+  the room wears either.
+- **The number.** `blessing.staminaNeeded` (1) in `Shared/Story.json`, the least stamina such a
+  station needs; a story may change it, and 0 is the rule as it was before (a Blessing usable with
+  no stamina left: then nothing is ever pale for want of stamina).
+- **(mine; the owner's to change)** **Reading "the function gone pale" as closed.** Until now a
+  hub's Blessing could be used on the last stamina point's arrival, with none left. A pale station
+  that still worked would be a trap, so it now needs 1 stamina: a player who walks into a hub on
+  the day's last point, or is sent back to one by a lost fight, finishes the day at the lantern
+  and uses the Blessing in the morning. The lantern is always open, so this is never a dead end.
+- **(mine; the owner's to change)** An Eidolon Shelter's three wear no sign: their Blessing takes no
+  stamina. The lantern and the road wear none: they take nothing themselves.
+
+### 5.0b A hub's chest (2026-12-14)
+
+The owner, 2026-12-14: "The normal transportation hub should also have a chance to have a chest (lets
+set to 50% for now)."
+
+- **Which hubs.** The run's seed decides, hub by hub, each on a stream of its own named by the hub's
+  node (`seed:hub:chest:<node>`): no other draw moves, no hub's chest depends on another's, and the
+  same run always has the same chests. The share is `hub.chestShare` (0.5) in `Shared/Story.json`.
+  Measured over 60 maps: 575 of 1,191 hubs (48.3 %). Only a Transportation Hub: never an Eidolon
+  Shelter, the Last Shelter or the ship (which has its sea chest).
+- **What it holds** follows the ship's sea chest (§11.1): the story's `ship.chestChoices` items of
+  `ship.chestPool`, dealt for this hub by its own stream; `ship.chestPicks` of them may be taken; an
+  item taken goes to the lead's hand when that is empty, else to the backpack, and is saved at once.
+  Emptied, the chest stands open and says what it gave, on every later visit (`MapSaveData.HubChests`).
+  So a story about adventure finds one item it does not choose in a hub's chest too.
+- **In the room** it stands at its spot (31.5 m) in the hubs that have one; in the others that floor
+  is bare. Its screen is the sea chest's (`SeaChestPanel`), titled CHEST.
+- **(mine; the owner's to change)** Where the ship's rule does not carry over: **the same pool of six
+  as the sea chest**, with nothing left out for what the run already owns, so a run may hold two of
+  an item (each fighter holds one; the rest wait in the backpack); **one chance for every hub**, with
+  no promise of a chest in a realm or a run; **a run saved before the chests** finds them shut in the
+  hubs its seed gives them to; **nothing on the map** says which hubs hold one.
+
+### 5.0c The plantation's slots (2026-12-14)
+
+The owner, 2026-12-14: "Plantation visual needs to change to real slots, horizontally aligned".
+
+- A plot is a **slot**: a framed box with earth in its foot. The slots stand **side by side**, in the
+  room (planter boxes of one size on the floor, left to right) and in the plantation's panel (one
+  column for each: the slot, its name, what it holds, what can be done).
+- **Empty**, a slot shows a hollow in the earth and the dashed outline of a seed with a plus in it: a
+  place to put one. Under it the panel offers a button for each plantable kind in the backpack.
+- **Planted**, it shows what grows (the Rotten Mushroom a stalk and a cap; Pome's Seed and Pixolotl's
+  Wish a stem with leaves), as tall as it has come, and a pip for each day it needs, filled for each
+  day it has had. **Ripe**, it bears its fruit, glows, and the panel offers Harvest.
+- One painter draws both (`PlotSlotPainter`), from the plot's own state (`PlotView`), so the room and
+  the panel cannot disagree. The rules of planting are unchanged (`ITEMS.gdd` §4.3).
 
 ### 5.1 Always available (any shelter, Blessed or Mundane)
 
@@ -654,18 +755,56 @@ confirmation popup: **"You will use all your stamina and the Blessing of this
 shelter to make the magic happen."** → `Yes` / `Cancel`.
 
 On `Yes`: **all remaining stamina is consumed** (set to 0), the day ends, and the VOID devour
-clock advances.
+clock advances. Since 2026-12-14 the action needs the stamina a Blessing asks for (1: §5.0a). The
+campfire ends the day once its spirits have been given (below).
 
 | Action | Effect |
 |--------|--------|
-| **Rest** | Restore 30% of max HP (HP is tracked as a **ratio**, shared party-wide via switch inheritance). 1/3 of any excess healing above 100% converts into a **permanent max-HP multiplier**, in additive percentage points, applied globally — e.g. resting at full HP: 30 pp excess → +10 pp ⇒ ×1.10 (a second full-HP Rest ⇒ ×1.20). |
+| **The fire spirits** (the campfire; *Rest* until 2026-12-14) | The fire gives **3 fire spirits**, to be given, there and then, to fighters of the active team, in any split. A spirit heals **30 % of that fighter's ORIGINAL max HP** — its kind's own, before anything the run added (Pomegraknight: 200 × 30 % = 60 HP, always). Where it heals more than the fighter is missing, **one third of the excess is added to that fighter's max HP**, for the rest of the run, and the fighter is left full. A spirit not given is gone. |
 | **Sharpen Weapon** | Permanently increase **ATK by +10**. ATK scales direct damage: `final_dmg = base_dmg × (100 + ATK) / 100`. |
 | **Sharpen Armor** | Permanently increase **DEF by +10**. DEF reduces damage taken: `final_dmg_received = incoming_dmg × 100 / (100 + DEF)`. |
 
-> **Design note:** the "excess → max HP" rule on Rest means a player who rests at
-> full HP still gains value (10% max HP increase), but a wounded player gets both
-> the heal and a smaller max-HP bump. This rewards resting strategically rather
-> than always at low HP.
+**The fire spirits** — the owner, 2026-12-14:
+
+> The firecamp change the function to provide 3 fire spirits, each recovers 30% max HP (1/3 excess
+> turns to max HP), the max HP is the original HP (so for pomo it will be 200*30% = 60, always), and
+> you can assign them to the team (the active team build will be listed below), so when you use the
+> campfire you automatically gain 3 fire spirits, and in the open window you need to allocate them to
+> the team. It must be allocated right now or those spirits will be gone.
+
+- **The window** (`FireSpiritPanel`). Using the campfire asks as every Blessing does; on Yes the fire's
+  window opens: the spirits above, in the player's hand; the active team listed below, a card for each
+  fighter with its face, its HP and a bar. **Give a spirit** on a card hands it one; **Take back**
+  returns it to the hand. Each card shows what its spirits will do before they do it: "+45 HP", or
+  "+24 HP, +15 max HP" where they heal past full, the bar growing past its old end.
+- **Given now, or gone.** Nothing is given until **Done**. With spirits still in hand, Done first says
+  so — "Two fire spirits are still in your hand. Leave the fire now and they are gone." — and asks:
+  *Stay by the fire* or *Let them go*. There is no other way out of the window: the fire has been used.
+- **Then** the spirits are given, the Blessing is spent and the day ends (a hub, the Last Shelter), or
+  the bridge is crossed (an Eidolon Shelter: across first, then the spirits, so that the save written
+  before a fight on the far shore holds neither the healing nor a Blessing unspent). Nothing is saved
+  while the window is open: a game closed there wakes before the fire was used.
+- **The arithmetic** (`RunState.FireSpiritsOn`), in points of the fighter's own max HP (100 of them):
+  a spirit is 30; `excess = max(0, hp + spirits × 30 − max)`; `max += excess / 3`; the fighter has
+  `hp + spirits × 30`, or is full at the new max where there was excess. The order spirits are given
+  in changes nothing. Examples for Pomegraknight (200): at 100 HP, one spirit → 160 / 200; at 200,
+  one → 220 / 220, three → 260 / 260; at 180, one → 213.3 / 213.3 (40 of excess, 13.3 of max HP).
+- **Kept by the run.** The max HP grown is that fighter's (`ProtagonistState.SpiritMaxHpPoints`, not
+  whole: a third of an overflow rarely is), on top of the whole points every fighter shares; the save
+  keeps it, a save from before has none, and the next fight's body has it.
+- **The numbers** are the story's (`Shared/Story.json`, `blessing`): `fireSpirits` 3,
+  `fireSpiritHealShare` 0.3, `fireSpiritExcessPerMaxHp` 3 (one max HP for every 3 of excess), and for
+  the two sharpenings `sharpenAtk` 10, `sharpenDef` 10. A harder story changes its file (§11.1). The
+  file is refused with more than 6 spirits: that is as many as the fire's window lays out.
+- **(mine; the owner's to change)** **Take back, and nothing given until Done**: a spirit handed over
+  can be handed back while the window is open (the owner said "allocate"; a slip should not cost a
+  spirit). **The fighter is left full** at the new max HP (the third of the excess is healing that
+  became max HP, as Rest's was). **Any fighter of the active team**, full or not; not the bench.
+  **The max HP is one fighter's**, where Rest's was everyone's: the spirits are given one by one.
+
+> **Design note:** a spirit given to a full fighter is not wasted (10 % of its own max HP, for the
+> run), but a wounded fighter gets the whole 30 % as healing: the player chooses, fighter by
+> fighter, between healing now and growing for later.
 >
 > **ATK/DEF start at 0** (1× multiplier). Each Sharpen adds ~10% effectiveness
 > (diminishing relative returns as the stat grows). ATK and DEF are tracked
@@ -1023,6 +1162,20 @@ shape the variant is part of TBD #63 (rotation as meta-progression).
   tribulation until they are written, and the picker says so.
 - **(v0.22.0, mine) A fall cannot be quit out of.** The mercy of §7.5 is for a fight left
   while standing; the pause menu does not open during the fall's beat.
+- **(2026-12-14) The campfire gives fire spirits; Rest is gone.** The owner's hub brief (§5.5):
+  three spirits, each 30 % of a fighter's original max HP, a third of the excess to that fighter's
+  max HP, given in a window to the active team, there and then. Max HP from the fire is no longer
+  everyone's (§3.3).
+- **(2026-12-14) A station says what it costs** (§5.0a): stars and dust circle a station whose use
+  takes the day's stamina; with no stamina, or once used, it is pale.
+  **(mine; the owner's to change)** a Blessing now needs 1 stamina (`blessing.staminaNeeded`);
+  before, it could be used with none left.
+- **(2026-12-14) Half the hubs hold a chest** (§5.0b), by the seed, on the hub's own stream; the sea
+  chest's rules. **(mine)** the same pool of six, and nothing on the map says which hubs.
+- **(2026-12-14) The ship has a whetstone and an anvil** (§11.3). **(mine; the owner's to change)**
+  one sharpening between the two (`ship.sharpens`), at a Blessing's cost (`ship.sharpenTakesTheDay`:
+  all the day's stamina, and the day), in every story so far.
+- **(2026-12-14) The plantation's plots are slots, side by side** (§5.0c), in the room and its panel.
 - **(v0.12.0, provisional) A zone-6 mini-boss defeat is survived.** The owner's zone-6 ladders
   (gravity up on a defeat; a seal on a defeat) need defeats the run lives through. A defeat is
   the fighter in play falling or the gate's timer; the battle team returns with ≥ 25 % HP, the
@@ -1070,6 +1223,12 @@ kingdom; it is saved with the run and never changes.
   | `ship.chestPicks` | 1 | how many of them may be taken |
   | `ship.freeEnchants` | 1 | how many enchantments the ship's altar gives for nothing |
   | `ship.chestPool` | six items | what the chest is dealt from |
+  | `ship.sharpens` *(2026-12-14)* | 1 | how many times in all the ship's whetstone and anvil may be used (§11.3); 0: both stand cold |
+  | `ship.sharpenTakesTheDay` *(2026-12-14)* | true | true: a sharpening aboard costs what a hub's Blessing costs (all the day's stamina, and the day); false: nothing, and the day goes on |
+  | `blessing.staminaNeeded` *(2026-12-14)* | 1 | the least stamina a station that takes the day's stamina needs (§5.0a) |
+  | `blessing.fireSpirits` · `fireSpiritHealShare` · `fireSpiritExcessPerMaxHp` *(2026-12-14)* | 3 · 0.3 · 3 | the campfire's fire spirits (§5.5) |
+  | `blessing.sharpenAtk` · `sharpenDef` *(2026-12-14)* | 10 · 10 | what Sharpen Weapon and Sharpen Armor give (§5.5) |
+  | `hub.chestShare` *(2026-12-14)* | 0.5 | the share of hubs that hold a chest (§5.0b) |
   | `bosses.aggression` *(v0.22.5)* | 0.2 | the story's part of a boss's wish to attack (`FOES.gdd` §8.4b): adventure 0.35, tribulation 0.5 |
 
   A story lists only what it takes away: adventure is `chestChoices` 1; tribulation is that and
@@ -1121,8 +1280,8 @@ kingdom; it is saved with the run and never changes.
 
 ### 11.3 The ship's room
 
-A shelter room (§5.0), 30 m by 16 m, entered by the gangway on the left; the lead arrives at 5.5 m. In the
-order a run's first minute uses them:
+A shelter room (§5.0), 40 m by 16 m (30 until 2026-12-14, when the whetstone and the anvil came aboard),
+entered by the gangway on the left; the lead arrives at 5.5 m. In the order a run's first minute uses them:
 
 | Station | At | What it does |
 |---------|----|--------------|
@@ -1130,12 +1289,24 @@ order a run's first minute uses them:
 | **The sea chest** | 9.5 m | Opens the chest's screen: each item it holds with its picture, its passive and its skill, and **Take**. As many may be taken as the story allows; an item taken goes to the lead's hand when that is empty, else to the backpack, and is saved at once. Emptied, the chest stands open and says what it gave. |
 | **The enchanting altar** | 15 m | While the story's free enchantments last it enchants Possession onto a wonder item **with no Blessing of Shieldon asked for or spent** (`RunState.EnchantIsFree`: aboard the ship only), saved at once. After that it is an altar like a hub's: it needs the Blessing of Shieldon (`ITEMS.gdd` §7.1), and says why it is closed. |
 | **The team board** | 20.5 m | Team Build, as at every shelter. |
-| **The lantern** | 25.5 m | Finish the Day (with the VOID's warning on the day the ship's town falls, §7.4). |
+| **The whetstone** *(2026-12-14)* | 26 m | Sharpen Weapon (+10 ATK to every fighter, for the run): one of the ship's own sharpenings. |
+| **The anvil** *(2026-12-14)* | 31 m | Sharpen Armor (+10 DEF to every fighter, for the run): one of the ship's own sharpenings. |
+| **The lantern** | 35.5 m | Finish the Day (with the VOID's warning on the day the ship's town falls, §7.4). |
 
-- The ship has **no Blessing**: no campfire, whetstone or anvil. It is `ShelterKind.Ship`, its room
-  `ShelterTable.Ship`, its two stations rows of the stations table with their behaviours
-  (`ShelterStations`), so a station more is a row and a callback.
-- The status line says the story and what the ship still has to give.
+- **The whetstone and the anvil** (the owner, 2026-12-14: "The initial boat also should have the whetstone
+  and the anvil"). The ship has **no Blessing** and no campfire; it has **sharpenings of its own**, as
+  many as its story gives between the two stations (`ship.sharpens`, 1: Sharpen Weapon or Sharpen Armor,
+  the player's choice), at the cost its story sets (`ship.sharpenTakesTheDay`, true: all the day's
+  stamina, and the day ends, as a hub's Blessing; false: nothing, and the day goes on). It asks as a
+  Blessing does ("You will use all your stamina and the ship's sharpening…", with the VOID's warning on
+  the day the ship's town falls). While one is left and the day has the stamina, both stations wear the
+  stamina's sign; used, or with no stamina, both are pale and say why (§5.0a). A story that gives none
+  leaves them standing, cold: "A story about … leaves the ship's whetstone and anvil cold."
+  `RunState.TryUseShipSharpening`; the save keeps how many are used (`ShipSaveData.SharpensUsed`).
+- It is `ShelterKind.Ship`, its room `ShelterTable.Ship`, its stations rows of the stations table with
+  their behaviours (`ShelterStations`), so a station more is a row and a callback.
+- The status line says the story and what the ship still has to give (the chest, the altar, the
+  sharpening); the prompt stands under it, however many lines it takes.
 - `// NOTE(art)`: the ship on the map, the room's hull and its stations are drawn in code.
 
 ### 11.4 Mine, for the owner to confirm or change
@@ -1145,6 +1316,12 @@ order a run's first minute uses them:
 - **The very first game is asked its story too**, then starts in the Vanilla Kingdom at once (only that
   kingdom is open then, so the kingdoms step has nothing to ask).
 - **The room opens by itself after the landing**, and has a lantern and no Blessing.
+- **(2026-12-14) One sharpening aboard, of the weapon or of the armor, at a Blessing's cost.** The owner
+  asked for the two stations; what they cost where there is no Blessing was not said. One, because a
+  hub's Blessing is one choice of three and the ship's is one of two; the day, because sharpening costs
+  a day everywhere else, and a first day spent sharpening is a real choice against the VOID's clock. A
+  free one, two of them, or none in a harder story, is a number each (§11.1); the picker's line names
+  the sharpening only where a story takes it away or gives it for nothing.
 - **The step ashore is a fight** (the landing town is unconquered): the ship does not conquer its town.
 - **Every level-1 town is a landing, even the few whose lane cannot be drawn clean** (§11.2: about 1 in 470
   runs over another pin). The brief says "all the lowest level are highlighted". The cure, if wanted, is a
@@ -1152,7 +1329,9 @@ order a run's first minute uses them:
 
 ### 11.5 The check
 
-`res://Scenes/Run/GameStartCheck.tscn` (`40-QA.md`), 858 checks: the stories and their numbers; the ship
+`res://Scenes/Run/GameStartCheck.tscn` (`40-QA.md`), 935 checks (858 before 2026-12-14, which added the ship's
+sharpening by story, a story's file changing every shelter number with no code, and the whetstone walked:
+pale with no stamina, signed with it, used, both cold after): the stories and their numbers; the ship
 on twenty maps of five homes (at sea, its landings, each mooring's lane on its land and off every other pin,
 the generator's map untouched) and the mooring's rules on three maps where each changes the answer; the
 landing's rules; the chest and the altar for every story; saves (at sea, moored, a save from before the ship,

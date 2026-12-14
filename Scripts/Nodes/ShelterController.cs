@@ -12,8 +12,8 @@ using Fableland.UI;
 /// The shelter Adventure scene (NODES §5): a small room the player walks through as the
 /// team's lead fighter — the fighter's own walk and jump, no attacks — using a station for
 /// each action with the interact key (§5.0): the road out, the team board (Team Build), the
-/// lantern (Finish the Day), and the campfire, whetstone and anvil (the Blessing: Rest,
-/// Sharpen Weapon, Sharpen Armor). Which stations stand where is data (<see cref="ShelterTable"/>,
+/// lantern (Finish the Day), and the campfire, whetstone and anvil (the Blessing: the fire
+/// spirits, Sharpen Weapon, Sharpen Armor). Which stations stand where is data (<see cref="ShelterTable"/>,
 /// one room per world, else the default); what each does is a behaviour
 /// (<see cref="ShelterStations"/>). Blessings remain day-ending actions while Team Build is a
 /// free management action; Team Build keeps the editable next-battle order inside RunState,
@@ -23,6 +23,10 @@ public partial class ShelterController : Node2D
 {
     private const string BlessingConfirm =
         "You will use all your stamina and the Blessing of this shelter to make the magic happen.";
+    private const string ShipSharpeningConfirm =
+        "You will use all your stamina and the ship's sharpening to make the magic happen.";
+    /// <summary>Where the prompt box starts under a status line of one line.</summary>
+    private const float PromptTopPx = 96f;
 
     private Node2D _world;
     private CanvasLayer _ui;
@@ -135,8 +139,12 @@ public partial class ShelterController : Node2D
         {
             ShelterStationDef def = ShelterTable.Station(spot.StationId);
             if (def == null || !def.StandsIn(_kind)) continue;
+            ShelterStationBehaviour behaviour = ShelterStations.Get(def.Id);
+            // A station that says it does not stand in this shelter is not there at all (a hub's chest,
+            // where the run's seed put none): its spot is bare floor.
+            if (behaviour?.Stands != null && !behaviour.Stands(RunState.Instance?.Graph != null ? RunState.Instance : null, _nodeId)) continue;
             // A station with no behaviour is not built: its spot waits (an outline in debug mode).
-            var station = ShelterStationNode.Create(def, ShelterStations.Get(def.Id), Units.Px(spot.XM), _accent);
+            var station = ShelterStationNode.Create(def, behaviour, Units.Px(spot.XM), _accent);
             _world.AddChild(station);
             _stations.Add(station);
         }
@@ -167,8 +175,8 @@ public partial class ShelterController : Node2D
         // stations are (the first capture had it hiding both).
         _promptBox.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
         _promptBox.GrowHorizontal = Control.GrowDirection.Both;
-        _promptBox.OffsetTop = 96f;
-        _promptBox.OffsetBottom = 160f;
+        _promptBox.OffsetTop = PromptTopPx;
+        _promptBox.OffsetBottom = PromptTopPx + 64f;
         _promptBox.OffsetLeft = -330f;
         _promptBox.OffsetRight = 330f;
         var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -347,6 +355,9 @@ public partial class ShelterController : Node2D
         // the map always has Finish the Day, so this room can never be a dead end (#16).
         string blocked = null;
         bool canCross = _isEidolonShelter && blessed && rs != null && rs.CanCrossEidolonShelter(_nodeId, out blocked);
+        // A shelter opened with no run (F5 on this scene) has a RunState with no map: no story to ask.
+        RunState run = rs?.Graph != null ? rs : null;
+        int staminaNeeded = (run?.BlessingRules ?? StoryTable.OrDefault(StoryTable.Default).Numbers.Blessing).StaminaNeeded;
         _visit = new ShelterVisit
         {
             Shelter = this,
@@ -357,7 +368,7 @@ public partial class ShelterController : Node2D
             CanCross = canCross,
             CrossBlocked = blocked,
             Stamina = stamina,
-            Exits = Exits(_isEidolonShelter, blessed, canCross, stamina),
+            Exits = Exits(_isEidolonShelter, blessed, canCross, stamina, staminaNeeded),
         };
 
         WorldDef world = WorldDef.ByAbbr(rs?.FindNode(_nodeId)?.Zone);
@@ -370,13 +381,24 @@ public partial class ShelterController : Node2D
                 : blessed ? $"{blocked ?? "The bridge cannot be crossed."} Team Build, or take the road back to the map."
                 : "The bridge has been crossed: Team Build, or take the road back to the map.")
             : _isVoidShelter
-                ? "The singularity has closed behind you. Rest, sharpen, or rebuild before the VOID."
-                : (blessed ? "Blessed — one day-ending action available." : "Mundane — the Blessing is spent.");
+                ? "The singularity has closed behind you. Call the fire spirits, sharpen, or rebuild before the VOID."
+                : !blessed ? "Mundane — the Blessing is spent."
+                : _visit.Exits.Blessings ? "Blessed — one day-ending action available."
+                : "Blessed — but no stamina is left today: finish the day at the lantern and come back in the morning.";
 
         foreach (ShelterStationNode station in _stations)
             if (station.Usable) station.Show(station.Behaviour.Offer(_visit), station == _current, FirstKey(InputDefaults.Interact));
         ShowTeamFaces();
+        ShowPlots();
         ShowPrompt();
+    }
+
+    /// <summary>The plantation shows its plots as slots, side by side: what each holds and how far along.</summary>
+    private void ShowPlots()
+    {
+        ShelterStationNode plantation = _stations.Find(s => s.Def.Id == ShelterTable.Plantation);
+        if (plantation == null) return;
+        plantation.ShowPlots(RunState.Instance?.Graph != null ? PlotView.Of(RunState.Instance.Ledger.PlotsAt(_nodeId)) : PlotView.Bare(ItemLedger.PlotsPerHub));
     }
 
     /// <summary>The ship's status line (NODES §11): the story the run tells, and what the ship still
@@ -390,7 +412,10 @@ public partial class ShelterController : Node2D
         string altar = run.ShipFreeEnchantsLeft > 0 ? "The altar has an enchantment of its own to give."
             : run.ShipRules.FreeEnchants > 0 ? "The altar's own enchantment is used."
             : "The altar gives nothing of its own.";
-        return $"A story about {run.StoryRow.Word}. {chest} {altar}";
+        string edge = run.ShipSharpensLeft > 0 ? (run.ShipSharpensLeft == 1 ? "The whetstone and the anvil have one sharpening between them." : $"The whetstone and the anvil have {run.ShipSharpensLeft} sharpenings between them.")
+            : run.ShipRules.Sharpens > 0 ? "The ship's sharpening is used."
+            : "The whetstone and the anvil are cold.";
+        return $"A story about {run.StoryRow.Word}. {chest} {altar} {edge}";
     }
 
     /// <summary>Re-show the stations without recomputing the visit (the walker moved).</summary>
@@ -412,6 +437,10 @@ public partial class ShelterController : Node2D
             return;
         }
         StationOffer offer = _current.Offer;
+        // Under the status line, however many lines it takes (the ship's says three things, and wraps).
+        float pushed = Mathf.Max(0, _status.GetLineCount() - 1) * _status.GetLineHeight();
+        _promptBox.OffsetTop = PromptTopPx + pushed;
+        _promptBox.OffsetBottom = PromptTopPx + 64f + pushed;
         _promptBox.Visible = true;
         _prompt.Text = offer.Enabled ? $"[{FirstKey(InputDefaults.Interact)}]  {_current.Def.Name}: {offer.Line}" : $"{_current.Def.Name}: {offer.Line}";
         _prompt.Modulate = offer.Enabled ? Colors.White : new Color(0.7f, 0.7f, 0.72f);
@@ -433,20 +462,23 @@ public partial class ShelterController : Node2D
 
     /// <summary>
     /// Which ways out a shelter offers (NODES §1.2) — the one rule; the stations only show it.
-    /// A hub: the Blessing's actions while blessed, Finish the Day, and Back while stamina lasts.
-    /// An Eidolon Shelter: its Blessing is its exit — it carries you across — so Back and
-    /// Finish are closed while it can; once it is spent, or the crossing can no longer happen,
-    /// Back opens, because the map always has Finish the Day (audit v0.11.1 #16). Pure: the
-    /// check runs every case.
+    /// A hub: the Blessing's actions while blessed and while the day has the stamina a Blessing asks
+    /// for (<paramref name="blessingStamina"/>: the story's <c>blessing.staminaNeeded</c>; since
+    /// 2026-12-14 — a Blessing takes the day's stamina, and until then it could be used with none left),
+    /// Finish the Day, and Back while stamina lasts. Finish is always open there, so no stamina is never
+    /// a dead end. An Eidolon Shelter: its Blessing is its exit — it carries you across and takes no
+    /// stamina — so Back and Finish are closed while it can; once it is spent, or the crossing can no
+    /// longer happen, Back opens, because the map always has Finish the Day (audit v0.11.1 #16). Pure:
+    /// the check runs every case.
     /// </summary>
-    public static (bool Back, bool Finish, bool Blessings) Exits(bool eidolon, bool blessed, bool canCross, int stamina) =>
+    public static (bool Back, bool Finish, bool Blessings) Exits(bool eidolon, bool blessed, bool canCross, int stamina, int blessingStamina) =>
         eidolon
             ? (Back: !canCross, Finish: false, Blessings: blessed && canCross)
-            : (Back: stamina > 0, Finish: true, Blessings: blessed);
+            : (Back: stamina > 0, Finish: true, Blessings: blessed && stamina >= blessingStamina);
 
     // ---- what stations ask of the screen (ShelterStations) ----
 
-    /// <summary>A Blessing (Rest, Sharpen Weapon, Sharpen Armor), confirmed: at a hub or the
+    /// <summary>A sharpening's Blessing (Sharpen Weapon, Sharpen Armor), confirmed: at a hub or the
     /// Last Shelter it uses all stamina and ends the day; at an Eidolon Shelter it carries the
     /// player across the bridge without ending the day.</summary>
     public void RequestBlessing(string effectLine, System.Action apply)
@@ -473,6 +505,110 @@ public partial class ShelterController : Node2D
         {
             apply?.Invoke();
             RunState.Instance?.ConsumeBlessing(_nodeId);
+        });
+    }
+
+    /// <summary>
+    /// The campfire (NODES §5.5; the owner, 2026-12-14): confirmed as any Blessing, it gives its fire
+    /// spirits and opens their window, where each is given to a fighter of the team. They are given
+    /// there and then: closing the window with one in hand loses it, and the window says so first. Only
+    /// then is the Blessing spent and the day ended (a hub, the Last Shelter) or the bridge crossed (an
+    /// Eidolon Shelter). Nothing is saved while the window is open: a game closed there wakes before
+    /// the fire was used.
+    /// </summary>
+    public void RequestCampfire(string effectLine)
+    {
+        var rs = RunState.Instance;
+        if (_isEidolonShelter)
+        {
+            ConfirmWithoutEnding($"{effectLine}\n\nSpend this shelter's Blessing and cross the Bridge of Eidolon?", () =>
+            {
+                string reason = null;
+                if (rs == null || !rs.CanCrossEidolonShelter(_nodeId, out reason))
+                {
+                    _status.Text = reason ?? "The bridge cannot be crossed.";
+                    return;
+                }
+                OpenFireSpirits(gifts =>
+                {
+                    // Across first, then the spirits: the crossing writes the run before a fight on the
+                    // far shore, and that save must hold neither the healing nor a Blessing unspent.
+                    if (!rs.TryCrossEidolonShelter(_nodeId, out reason))
+                    {
+                        _leaving = false;
+                        _status.Text = reason ?? "The bridge cannot be crossed.";
+                        return;
+                    }
+                    GiveFireSpirits(rs, gifts);
+                });
+            });
+            return;
+        }
+
+        ConfirmThen($"{effectLine}\n\n{BlessingConfirm}", () => OpenFireSpirits(gifts =>
+        {
+            GiveFireSpirits(rs, gifts);
+            rs?.ConsumeBlessing(_nodeId);
+            rs?.EndDay();
+        }));
+    }
+
+    /// <summary>Hands the window's split to the run. The window offers only what the run allows, so a
+    /// refusal here is a fault to be told, not a case to play through.</summary>
+    private static void GiveFireSpirits(RunState rs, IReadOnlyDictionary<string, int> gifts)
+    {
+        if (rs != null && !rs.TryGiveFireSpirits(gifts, out string reason))
+            GD.PushError($"[Shelter] The fire's spirits were not given: {reason}");
+    }
+
+    /// <summary>The fire spirits' window, over the room; <paramref name="afterwards"/> gets how they were
+    /// given once the window is done with. With no run there is nobody to give them to: it is skipped.</summary>
+    private void OpenFireSpirits(System.Action<IReadOnlyDictionary<string, int>> afterwards)
+    {
+        if (RunState.Instance?.Graph == null)
+        {
+            _leaving = true;
+            afterwards?.Invoke(new Dictionary<string, int>());
+            return;
+        }
+        FireSpiritPanel panel = null;
+        panel = FireSpiritPanel.Create(_visit, gifts =>
+        {
+            _leaving = true;
+            afterwards?.Invoke(gifts);
+            if (panel != null && IsInstanceValid(panel)) panel.Visible = false;
+        });
+        ShowPanel(panel);
+    }
+
+    /// <summary>
+    /// The ship's whetstone or anvil (NODES §11.3): one of the ship's own sharpenings. Where its story
+    /// makes it cost the day it asks as a Blessing does and ends the day; where it is free it asks, is
+    /// saved at once and the day goes on.
+    /// </summary>
+    public void RequestShipSharpening(string effectLine, System.Action apply)
+    {
+        var rs = RunState.Instance;
+        bool takesTheDay = rs?.Graph == null || rs.ShipRules.SharpenTakesTheDay;
+        if (takesTheDay)
+        {
+            Confirm($"{effectLine}\n\n{ShipSharpeningConfirm}", () =>
+            {
+                if (rs != null && rs.TryUseShipSharpening(out _)) apply?.Invoke();
+            });
+            return;
+        }
+        ConfirmWithoutEnding($"{effectLine}\n\nThe ship gives this sharpening for nothing: no stamina is spent and the day goes on.", () =>
+        {
+            string reason = null;
+            if (rs == null || !rs.TryUseShipSharpening(out reason))
+            {
+                _status.Text = reason ?? "The ship has no sharpening to give.";
+                return;
+            }
+            apply?.Invoke();
+            if (!rs.SaveActiveRun(out string saveError))
+                GD.PushError($"[Shelter] The ship's sharpening was not saved: {saveError}");
         });
     }
 
@@ -525,7 +661,7 @@ public partial class ShelterController : Node2D
         // whose towns fall — that ends the run, and the room says so as the map does (NODES §7.4): until
         // v0.22 it did not, and a day finished indoors there killed without a word.
         if (RunState.Instance?.GroundFallsTonight == true) text += "\n\n" + RunState.VoidTonightWarning;
-        var dlg = new ConfirmationDialog { DialogText = text, Title = "Shelter" };
+        var dlg = new ConfirmationDialog { DialogText = text, Title = _isShip ? "The Ship" : "Shelter" };
         _ui.AddChild(dlg);
         OpenModal(dlg);
         dlg.TreeExiting += () => CloseModal(dlg);
@@ -540,9 +676,28 @@ public partial class ShelterController : Node2D
         dlg.PopupCentered();
     }
 
+    /// <summary>The same question as <see cref="Confirm"/>, with the same warning on ground that falls
+    /// tonight, for an action that ends the day only once something of its own is done: on Yes it runs
+    /// <paramref name="next"/>, which ends the day when it is (the campfire: after its spirits are given).</summary>
+    private void ConfirmThen(string text, System.Action next)
+    {
+        if (RunState.Instance?.GroundFallsTonight == true) text += "\n\n" + RunState.VoidTonightWarning;
+        var dlg = new ConfirmationDialog { DialogText = text, Title = "Shelter" };
+        _ui.AddChild(dlg);
+        OpenModal(dlg);
+        dlg.TreeExiting += () => CloseModal(dlg);
+        dlg.Confirmed += () =>
+        {
+            dlg.QueueFree();
+            next?.Invoke();
+        };
+        dlg.Canceled += dlg.QueueFree;
+        dlg.PopupCentered();
+    }
+
     private void ConfirmWithoutEnding(string text, System.Action onYes)
     {
-        var dlg = new ConfirmationDialog { DialogText = text, Title = "Eidolon Shelter" };
+        var dlg = new ConfirmationDialog { DialogText = text, Title = _isShip ? "The Ship" : "Eidolon Shelter" };
         _ui.AddChild(dlg);
         OpenModal(dlg);
         dlg.TreeExiting += () => CloseModal(dlg);

@@ -123,7 +123,7 @@ by" says where the value comes from in a real run; the last column is what Testi
 | **HP** | 1–100 % of max (a fight starts with the HP the last left) | `HpRatio` | fights, rests | spin box |
 | **ATK bonus** | +0 … (+10 per Sharpen / Slaughter choice) | `BonusAtk` | Blessings (global) | spin box |
 | **DEF bonus** | +0 … | `BonusDef` | Blessings (global) | spin box |
-| **Max HP bonus** | percentage points (+10 per full-HP Rest's excess, +20 per eaten Weird Mushroom) | `MaxHpPercentPoints` | Rests, the mushroom | spin box |
+| **Max HP bonus** | percentage points (+10 per fire spirit given at full HP, +20 per eaten Weird Mushroom; a fight remembered from a run rounds what its spirits grew to whole points) | `MaxHpPercentPoints` | the campfire's fire spirits (`NODES.gdd` §5.5; Rests until 2026-12-14), the mushroom | spin box |
 | **Ult ring** | 0–100 % of that fighter's ring (each kit's own size) | `UltCharge` (v0.12.13: per fighter, carried fight to fight) | the fights it played | spin box |
 | **Held item** | one of the 14 catalog items, or none | `HeldItemDefId` (one held slot, ITEMS.gdd §1.1) | Team Build | dropdown |
 | Held item's cooldowns | combat seconds left; days left | `HeldItemSecondCooldownRemaining`, `HeldItemDayCooldownRemaining` | use | spin boxes (an *Advanced* row, default 0 = ready) |
@@ -405,7 +405,7 @@ could meet). A refused file is left off the list with a warning, never a crash; 
   own hero — except at a run's home capital, which is a mirror fight. Each battle says which run it
   stands for.
 - **A build a run could have by then.** ATK and DEF are the shelter's Sharpen Weapon and Sharpen
-  Armor (+10 each, one a day spent; global, so the whole team has the same); max HP +10 a Rest's excess,
+  Armor (+10 each, one a day spent; global, so the whole team has the same); max HP +10 a fire spirit given at full HP,
   +20 a Weird Mushroom eaten; one wonder item held each where it suits the kit — Pome's Bravery
   (Pomegraknight's OnFire), Yukai's Rope (Cleopastar's and Pixolotl's time in the air), FanChen's Heart
   (PumpKing's tank, Cleopastar's guard), The Forgotten Kashaya (Sifu Pangda's melee); rings part full,

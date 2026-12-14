@@ -184,14 +184,15 @@ public partial class RunState
     public MushroomOutcome MushroomToday(string protagonistId) =>
         protagonistId != null && Ledger.MushroomToday.TryGetValue(protagonistId, out MushroomOutcome outcome) ? outcome : MushroomOutcome.None;
 
-    /// <summary>The max-HP percentage points a body is hydrated with today: the permanent pool,
-    /// less a Weird Mushroom's one-day −40 (ITEMS.gdd §7.13 (a)) — never below −90.</summary>
-    public int EffectiveMaxHpPoints(ProtagonistState p)
+    /// <summary>The max-HP percentage points a body is hydrated with today: the permanent pool and what
+    /// fire spirits grew (NODES §5.5; not whole, so neither is this), less a Weird Mushroom's one-day −40
+    /// (ITEMS.gdd §7.13 (a)) — never below −90.</summary>
+    public float EffectiveMaxHpPoints(ProtagonistState p)
     {
-        if (p == null) return 0;
-        int points = p.MaxHpPercentPoints;
+        if (p == null) return 0f;
+        float points = p.MaxHpPercentPoints + p.SpiritMaxHpPoints;
         if (MushroomToday(p.Id) == MushroomOutcome.Frail) points -= ItemLedger.MushroomFrailPoints;
-        return Math.Max(-90, points);
+        return Math.Max(-90f, points);
     }
 
     /// <summary>Eat the held Weird Mushroom (its single-use skill): +20 pp max HP for good, and a

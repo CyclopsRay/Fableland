@@ -29,23 +29,45 @@ public sealed class ShelterVisit
 
     public int Stamina { get; init; }
     public (bool Back, bool Finish, bool Blessings) Exits { get; init; }
+
+    /// <summary>What a Blessing asks and gives here: the run's story's, or the gentlest story's in a
+    /// shelter with no run (F5, and a check's bare visit).</summary>
+    public BlessingNumbers Blessing => Run?.BlessingRules ?? StoryTable.OrDefault(StoryTable.Default).Numbers.Blessing;
+
+    /// <summary>Whether the player has the stamina a station that takes the day's stamina asks for.</summary>
+    public bool HasStaminaForABlessing => Stamina >= Blessing.StaminaNeeded;
 }
 
 /// <summary>What a station offers now: whether it can be used, the line that says what
-/// using it does, and — when it cannot — why not.</summary>
-public readonly record struct StationOffer(bool Enabled, string Line, string Reason = "")
+/// using it does, and — when it cannot — why not. <see cref="TakesStamina"/> says that using it
+/// here takes the day's stamina, open or closed: an open one wears the sign of that cost (stars
+/// and dust circling it), a closed one — no stamina left, or already used — is drawn pale
+/// (NODES §5.0; the owner, 2026-12-14).</summary>
+public readonly record struct StationOffer(bool Enabled, string Line, string Reason = "", bool TakesStamina = false)
 {
     public static StationOffer Open(string line) => new(true, line);
     public static StationOffer Closed(string line, string reason) => new(false, line, reason);
+
+    /// <summary>The same offer, of a station whose use takes the day's stamina here.</summary>
+    public StationOffer TakingStamina(bool takes = true) => this with { TakesStamina = takes };
+
+    /// <summary>It can be used and will cost the day's stamina: it wears the sign.</summary>
+    public bool ShowsCost => Enabled && TakesStamina;
+
+    /// <summary>It would cost the day's stamina and cannot be used: drawn pale, with no sign.</summary>
+    public bool Pale => !Enabled && TakesStamina;
 }
 
 /// <summary>What a station does: what it offers in this visit, and what using it does.
-/// <see cref="LeavesScreen"/> marks the way out (its use sounds like a Back button).</summary>
+/// <see cref="LeavesScreen"/> marks the way out (its use sounds like a Back button).
+/// <see cref="Stands"/>, when given, says whether the station stands in this shelter at all (the
+/// run, the shelter's node): a hub's chest stands only where the run's seed put one.</summary>
 public sealed class ShelterStationBehaviour
 {
     public Func<ShelterVisit, StationOffer> Offer { get; init; }
     public Action<ShelterVisit> Use { get; init; }
     public bool LeavesScreen { get; init; }
+    public Func<RunState, string, bool> Stands { get; init; }
 }
 
 /// <summary>
@@ -59,6 +81,9 @@ public static class ShelterStations
 {
     public const string BlessingEndsTheDay = "uses the Blessing and ends the day";
     public const string BlessingCrosses = "uses the Blessing and crosses the bridge";
+    public const string ShipSharpeningEndsTheDay = "uses the ship's sharpening and ends the day";
+    public const string ShipSharpeningIsFree = "the ship's own sharpening, free";
+    public const string NoStaminaForABlessing = "No stamina left today: this takes the day's stamina. Finish the day at the lantern and come back in the morning.";
 
     private static readonly Dictionary<string, ShelterStationBehaviour> Builtins = new(StringComparer.Ordinal)
     {
@@ -74,9 +99,16 @@ public static class ShelterStations
                 : StationOffer.Closed("Finish the Day", "The day cannot end here."),
             Use = visit => visit.Shelter?.RequestFinishDay(),
         },
-        [ShelterTable.Campfire] = Blessing("Rest — restore 30% max HP (excess → permanent max HP)", run => run.RestBlessing()),
-        [ShelterTable.Whetstone] = Blessing("Sharpen Weapon — permanently +10 ATK", run => run.AddAtk(10)),
-        [ShelterTable.Anvil] = Blessing("Sharpen Armor — permanently +10 DEF", run => run.AddDef(10)),
+        // The Blessing's three (NODES §5.5). The campfire gives fire spirits, handed out in a window of
+        // their own (2026-12-14; it was Rest); the whetstone and the anvil sharpen, at a shelter with
+        // its Blessing and aboard the ship with the ship's own.
+        [ShelterTable.Campfire] = new()
+        {
+            Offer = visit => OfferBlessing(visit, CampfireLine(visit.Blessing)),
+            Use = visit => visit.Shelter?.RequestCampfire(CampfireLine(visit.Blessing)),
+        },
+        [ShelterTable.Whetstone] = Sharpening(rules => $"Sharpen Weapon — permanently +{rules.SharpenAtk} ATK", run => run.SharpenWeapon()),
+        [ShelterTable.Anvil] = Sharpening(rules => $"Sharpen Armor — permanently +{rules.SharpenDef} DEF", run => run.SharpenArmor()),
         // The wonder items' stations (ITEMS.gdd §4.3, §7.1; v0.12.9): each opens a screen of its
         // own over the room; neither spends the Blessing or ends the day.
         [ShelterTable.Plantation] = new()
@@ -95,29 +127,51 @@ public static class ShelterStations
         [ShelterTable.Gangway] = new() { Offer = OfferRoad, Use = visit => visit.Shelter?.RequestLeave(), LeavesScreen = true },
         [ShelterTable.SeaChest] = new()
         {
-            Offer = OfferSeaChest,
+            Offer = OfferChest,
             Use = visit => visit.Shelter?.ShowPanel(SeaChestPanel.Create(visit)),
+        },
+        // A hub's chest (2026-12-14): the sea chest's rules, in the hubs the run's seed gave one.
+        [ShelterTable.HubChest] = new()
+        {
+            Offer = OfferChest,
+            Use = visit => visit.Shelter?.ShowPanel(SeaChestPanel.Create(visit)),
+            Stands = (run, nodeId) => run != null && run.HubHasChest(nodeId),
         },
     };
 
-    /// <summary>The sea chest: open while it still has something to give. What it shows and how many may
-    /// be taken are the run's story's (<c>RunState.ShipRules</c>); its line says which.</summary>
-    private static StationOffer OfferSeaChest(ShelterVisit visit)
+    /// <summary>What the campfire does, in a player's words, from the story's numbers.</summary>
+    public static string CampfireLine(BlessingNumbers rules) =>
+        $"Call {Count(rules.FireSpirits)} fire spirit{(rules.FireSpirits == 1 ? "" : "s")} for your team — {(rules.FireSpirits == 1 ? "it" : "each")} heals {Percent(rules.FireSpiritHealShare)} of a fighter's own max HP";
+
+    /// <summary>A share as a player reads it: 0.3 → "30%".</summary>
+    public static string Percent(float share) => (share * 100f).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private static string Count(int n) => n switch
     {
-        const string line = "Open the sea chest";
+        1 => "one", 2 => "two", 3 => "three", 4 => "four", 5 => "five", 6 => "six",
+        _ => n.ToString(System.Globalization.CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>A chest: the ship's sea chest or a hub's, open while it still has something to give. What it
+    /// shows and how many may be taken are the run's story's (<c>RunState.ShipRules</c>, for both); its
+    /// line says which.</summary>
+    private static StationOffer OfferChest(ShelterVisit visit)
+    {
+        bool aboard = visit.Kind == ShelterKind.Ship;
+        string chestName = aboard ? "sea chest" : "chest";
+        string line = $"Open the {chestName}";
         RunState run = visit.Run;
         if (run == null) return StationOffer.Closed(line, "There is no run.");
-        List<string> offer = run.ShipChestOffer();
-        if (offer.Count == 0) return StationOffer.Closed(line, $"A story about {run.StoryRow.Word} fills no chest.");
-        int left = run.ShipChestPicksLeft;
-        if (left <= 0)
+        ChestView chest = run.ChestAt(visit.NodeId);
+        if (chest == null || chest.Offer.Count == 0) return StationOffer.Closed(line, $"A story about {run.StoryRow.Word} fills no chest.");
+        if (chest.PicksLeft <= 0)
         {
             var taken = new List<string>();
-            foreach (string id in run.ShipChestTaken) taken.Add(Fableland.Items.ItemCatalog.DisplayName(id));
-            return StationOffer.Closed("The sea chest stands open", $"It gave you {string.Join(", ", taken)}.");
+            foreach (string id in chest.Taken) taken.Add(Fableland.Items.ItemCatalog.DisplayName(id));
+            return StationOffer.Closed($"The {chestName} stands open", $"It gave you {string.Join(", ", taken)}.");
         }
-        return StationOffer.Open(run.ShipChestIsAChoice
-            ? $"{line} — choose {left} of the {offer.Count - run.ShipChestTaken.Count} items in it"
+        return StationOffer.Open(chest.IsAChoice
+            ? $"{line} — choose {chest.PicksLeft} of the {chest.Offer.Count - chest.Taken.Count} items in it"
             : $"{line} — what it holds is yours");
     }
 
@@ -193,23 +247,65 @@ public static class ShelterStations
             : visit.Kind == ShelterKind.Ship ? "Go ashore — back to the map" : "Back to the map";
         if (visit.Exits.Back) return StationOffer.Open(line);
         return StationOffer.Closed(line, visit.Kind == ShelterKind.Eidolon
-            ? "This bridge's Blessing is the way across — rest or sharpen."
+            ? "This bridge's Blessing is the way across — light the fire or sharpen."
             : "No stamina left — finish the day at the lantern.");
     }
 
-    /// <summary>Rest and both Sharpens: the shelter's Blessing. At a hub or the Last Shelter it
-    /// ends the day; at an Eidolon Shelter it carries you across (the screen decides which).</summary>
-    private static ShelterStationBehaviour Blessing(string effect, Action<RunState> apply) => new()
+    /// <summary>
+    /// What a station of the shelter's Blessing offers (the campfire and both sharpenings; NODES §5.5).
+    /// At a hub or the Last Shelter it takes the day's stamina and ends the day, so it needs the stamina
+    /// the story asks for and says so on its face (<see cref="StationOffer.TakesStamina"/>); at an Eidolon
+    /// Shelter it carries you across and takes no stamina (the screen decides which).
+    /// </summary>
+    private static StationOffer OfferBlessing(ShelterVisit visit, string effect)
     {
-        Offer = visit =>
+        bool crossing = visit.Kind == ShelterKind.Eidolon;
+        string line = $"{effect} · {(crossing ? BlessingCrosses : BlessingEndsTheDay)}";
+        StationOffer offer;
+        if (visit.Exits.Blessings) offer = StationOffer.Open(line);
+        else
         {
-            string line = $"{effect} · {(visit.Kind == ShelterKind.Eidolon ? BlessingCrosses : BlessingEndsTheDay)}";
-            if (visit.Exits.Blessings) return StationOffer.Open(line);
-            string reason = visit.Kind != ShelterKind.Eidolon ? "This shelter's Blessing is spent."
-                : visit.Blessed ? visit.CrossBlocked ?? "The bridge cannot be crossed."
-                : "The bridge has been crossed.";
-            return StationOffer.Closed(line, reason);
+            string reason = crossing
+                ? (visit.Blessed ? visit.CrossBlocked ?? "The bridge cannot be crossed." : "The bridge has been crossed.")
+                : !visit.Blessed ? "This shelter's Blessing is spent."
+                : NoStaminaForABlessing;
+            offer = StationOffer.Closed(line, reason);
+        }
+        return offer.TakingStamina(!crossing);
+    }
+
+    /// <summary>
+    /// The ship's whetstone and anvil (NODES §11.3). The ship has no Blessing: it has sharpenings of its
+    /// own, as many as its story gives between the two stations (<c>ship.sharpens</c>), at the cost its
+    /// story sets (<c>ship.sharpenTakesTheDay</c>: the day and its stamina, as a hub's Blessing, or nothing).
+    /// </summary>
+    private static StationOffer OfferShipSharpening(ShelterVisit visit, string effect)
+    {
+        RunState run = visit.Run;
+        if (run == null) return StationOffer.Closed(effect, "There is no run.");
+        ShipNumbers ship = run.ShipRules;
+        int left = run.ShipSharpensLeft;
+        string line = $"{effect} · {(ship.SharpenTakesTheDay ? ShipSharpeningEndsTheDay : ShipSharpeningIsFree)}"
+                      + (ship.Sharpens > 1 && left > 0 ? $" ({left} left)" : "");
+        StationOffer offer =
+            ship.Sharpens <= 0 ? StationOffer.Closed(line, $"A story about {run.StoryRow.Word} leaves the ship's whetstone and anvil cold.")
+            : left <= 0 ? StationOffer.Closed(line, ship.Sharpens == 1 ? "The ship's one sharpening is used." : "The ship's sharpenings are used.")
+            : ship.SharpenTakesTheDay && !visit.HasStaminaForABlessing ? StationOffer.Closed(line, NoStaminaForABlessing)
+            : StationOffer.Open(line);
+        return offer.TakingStamina(ship.SharpenTakesTheDay);
+    }
+
+    /// <summary>The whetstone or the anvil: the shelter's Blessing on land, the ship's own sharpening aboard.</summary>
+    private static ShelterStationBehaviour Sharpening(Func<BlessingNumbers, string> effect, Action<RunState> apply) => new()
+    {
+        Offer = visit => visit.Kind == ShelterKind.Ship
+            ? OfferShipSharpening(visit, effect(visit.Blessing))
+            : OfferBlessing(visit, effect(visit.Blessing)),
+        Use = visit =>
+        {
+            Action sharpen = () => { if (visit.Run != null) apply(visit.Run); };
+            if (visit.Kind == ShelterKind.Ship) visit.Shelter?.RequestShipSharpening(effect(visit.Blessing), sharpen);
+            else visit.Shelter?.RequestBlessing(effect(visit.Blessing), sharpen);
         },
-        Use = visit => visit.Shelter?.RequestBlessing(effect, () => { if (visit.Run != null) apply(visit.Run); }),
     };
 }

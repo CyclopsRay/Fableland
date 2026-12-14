@@ -42,7 +42,7 @@ public sealed class ShelterStationDef
     /// <summary>The place, as the player reads it above the station ("Campfire").</summary>
     public string Name { get; init; }
 
-    /// <summary>The action it offers, as the old button said it ("Rest").</summary>
+    /// <summary>The action it offers, as the old button said it ("Sharpen Weapon").</summary>
     public string Action { get; init; }
 
     /// <summary>The kinds of shelter that have this station.</summary>
@@ -120,6 +120,8 @@ public static class ShelterTable
     // The ship a run starts on (NODES §11): its way ashore and its sea chest.
     public const string Gangway = "gangway";
     public const string SeaChest = "sea_chest";
+    // A hub's chest (2026-12-14): it stands only in the hubs the run's seed gave one.
+    public const string HubChest = "hub_chest";
 
     private static readonly ShelterStationDef[] StationRows =
     {
@@ -131,15 +133,19 @@ public static class ShelterTable
         new() { Id = Lantern, Name = "Lantern", Action = "Finish the Day", WidthM = 2.5f,
             OfferedAt = ShelterKinds.Hub | ShelterKinds.Last | ShelterKinds.Ship,
             Placeholder = "a lantern hung on a post (drawn in code)" },
-        new() { Id = Campfire, Name = "Campfire", Action = "Rest", WidthM = 3.5f,
+        new() { Id = Campfire, Name = "Campfire", Action = "Call the fire spirits", WidthM = 3.5f,
             Placeholder = "two crossed logs, a flame of three triangles and a bedroll (drawn in code)" },
+        // The ship has no Blessing, but since 2026-12-14 it has a whetstone and an anvil of its own
+        // (NODES §11.3): what they cost there is its story's.
         new() { Id = Whetstone, Name = "Whetstone", Action = "Sharpen Weapon", WidthM = 3f,
+            OfferedAt = ShelterKinds.All | ShelterKinds.Ship,
             Placeholder = "a grinding wheel on a wooden frame (drawn in code)" },
         new() { Id = Anvil, Name = "Anvil", Action = "Sharpen Armor", WidthM = 3f,
+            OfferedAt = ShelterKinds.All | ShelterKinds.Ship,
             Placeholder = "an anvil on a stump (drawn in code)" },
         new() { Id = Plantation, Name = "Plantation", Action = "Tend the plots", WidthM = 5f,
             OfferedAt = ShelterKinds.Hub,
-            Placeholder = "two plots of tilled earth (drawn in code once its behaviour exists)" },
+            Placeholder = "a planter box for each plot, side by side: a hollow for a seed, or what grows in it (drawn in code)" },
         new() { Id = EnchantingAltar, Name = "Enchanting altar", Action = "Enchant", WidthM = 3f,
             OfferedAt = ShelterKinds.Hub | ShelterKinds.Ship,
             Placeholder = "a stone altar with a glyph (drawn in code once its behaviour exists)" },
@@ -152,16 +158,20 @@ public static class ShelterTable
         new() { Id = SeaChest, Name = "Sea chest", Action = "Open the chest", WidthM = 3f,
             OfferedAt = ShelterKinds.Ship,
             Placeholder = "an iron-bound chest, its lid up once it has given what it had (drawn in code)" },
+        new() { Id = HubChest, Name = "Chest", Action = "Open the chest", WidthM = 3f,
+            OfferedAt = ShelterKinds.Hub,
+            Placeholder = "the sea chest's own picture, bound in brass (drawn in code); it stands only where the seed put one" },
     };
 
-    /// <summary>The default room: 48 m by 16 m, entered by the road on the left. The everyday
-    /// stations sit in the first half (the road, the team board, the lantern, then the three
-    /// Blessings); the reserved spots fill the right half.</summary>
+    /// <summary>The default room: 52 m by 16 m (48 until 2026-12-14, when the chest's spot came), entered
+    /// by the road on the left. The everyday stations sit in the first half (the road, the team board, the
+    /// lantern, then the three Blessings); then the chest's spot, which stands empty in a hub the seed gave
+    /// none, and the plantation, the altar and the wanderer's reserved spot.</summary>
     public static readonly ShelterLayoutDef Default = new()
     {
         Id = "shelter_default",
         WorldAbbr = "",
-        WidthM = 48f,
+        WidthM = 52f,
         HeightM = 16f,
         SpawnXM = 5.5f,
         Spots = new ShelterSpot[]
@@ -172,21 +182,23 @@ public static class ShelterTable
             new(Campfire, 17f),
             new(Whetstone, 22f),
             new(Anvil, 27f),
-            new(Plantation, 33f),
-            new(EnchantingAltar, 39f),
-            new(Wanderer, 44f),
+            new(HubChest, 31.5f),
+            new(Plantation, 37f),
+            new(EnchantingAltar, 43f),
+            new(Wanderer, 48f),
         },
     };
 
-    /// <summary>The ship's hold (NODES §11): 30 m by 16 m, entered by the gangway on the left. In the
-    /// order a run's first minute uses them: the sea chest, the altar that enchants what it gave, the
-    /// team board, the lantern.</summary>
+    /// <summary>The ship's hold (NODES §11): 40 m by 16 m (30 until 2026-12-14, when the whetstone and the
+    /// anvil came aboard), entered by the gangway on the left. In the order a run's first minute uses them:
+    /// the sea chest, the altar that enchants what it gave, the team board, then what may end the day: the
+    /// whetstone, the anvil, the lantern.</summary>
     public static readonly ShelterLayoutDef Ship = new()
     {
         Id = "shelter_ship",
         WorldAbbr = "",
         Only = ShelterKind.Ship,
-        WidthM = 30f,
+        WidthM = 40f,
         HeightM = 16f,
         SpawnXM = 5.5f,
         Spots = new ShelterSpot[]
@@ -195,7 +207,9 @@ public static class ShelterTable
             new(SeaChest, 9.5f),
             new(EnchantingAltar, 15f),
             new(TeamBoard, 20.5f),
-            new(Lantern, 25.5f),
+            new(Whetstone, 26f),
+            new(Anvil, 31f),
+            new(Lantern, 35.5f),
         },
     };
 
@@ -233,7 +247,7 @@ public static class ShelterTable
 
     /// <summary>The stations a room must have: every way out and every action of its kind of shelter.</summary>
     public static IReadOnlyList<string> RequiredStations(ShelterLayoutDef layout) => layout?.Only == ShelterKind.Ship
-        ? new[] { Gangway, TeamBoard, Lantern, SeaChest, EnchantingAltar }
+        ? new[] { Gangway, TeamBoard, Lantern, SeaChest, EnchantingAltar, Whetstone, Anvil }
         : new[] { Road, TeamBoard, Lantern, Campfire, Whetstone, Anvil };
 
     /// <summary>Boot validation (T10 §5): every violation, not just the first.</summary>

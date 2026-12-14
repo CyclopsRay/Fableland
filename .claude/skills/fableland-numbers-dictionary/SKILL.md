@@ -19,6 +19,17 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### A number that stops being whole, and a story's rule proved by patching its file — two caveats (v0.22.10, the `hub` agent of the `game-start` session: `Shared/Story.json`'s `blessing`, `hub`, `ship`)
+
+- **A number that stops being whole: widen the reader, keep the int where a sheet holds one**
+  (`fableland-numbers-dictionary` / `fableland-run-saves`). `EffectiveMaxHpPoints` became a float (a third of an
+  overflow is rarely whole); `HydrateRun` takes a float; every caller compiled unchanged. The Testing sheet
+  (`TestFighter.MaxHpPoints`) holds whole points, so a fight remembered from a run rounds what its spirits grew.
+- **A story's rule is proved by patching its file in memory** (`fableland-numbers-dictionary`). `Balance.ReadText`
+  can be wrapped and `Balance.Forget()` called: `CheckAStoryChangesTheNumbers` writes a story's file as a designer
+  would and holds the game to follow it. Put both back in `finally`, and assert the files' own numbers are read
+  again afterwards.
+
 ### A thing in the dictionary has a numeric file — one caveat (v0.17.28, the `kh-art` session: the dragon entered)
 
 - **A map behaviour's balance numbers do not live in its object kind.** Symptom: the mechanism dragon could not be

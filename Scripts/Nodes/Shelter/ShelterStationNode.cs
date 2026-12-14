@@ -9,7 +9,10 @@ namespace Fableland.Shelter;
 /// the player uses it, and — until its art exists — a picture drawn in code. Its origin is
 /// its centre on the floor. The shelter screen tells it what it offers now and whether the
 /// player stands at it; it draws a closed station dimmed and the station in reach lit, with
-/// the interact key over it.
+/// the interact key over it. A station whose use takes the day's stamina says so (the owner,
+/// 2026-12-14): open, it wears stars and dust circling it (<see cref="StationCostSign"/>);
+/// with no stamina left, or once used, the stars are gone and it is drawn pale
+/// (<see cref="StationPale"/>).
 ///
 /// TODO(art): every picture below is a placeholder (the list is in NODES §5.0); a world's
 /// own shelter replaces them station by station, keeping each station's width.
@@ -36,7 +39,18 @@ public partial class ShelterStationNode : Node2D
     private Color _accent = Colors.White;
     private string _keyGlyph = "E";
     private IReadOnlyList<Texture2D> _faces = System.Array.Empty<Texture2D>();
+    private IReadOnlyList<PlotView> _plots = System.Array.Empty<PlotView>();
     private float _time;
+    private StationCostSign _sign;
+
+    /// <summary>The sign of the stamina it will cost, once it has worn one (null until then).</summary>
+    public StationCostSign CostSign => _sign;
+
+    /// <summary>True while it wears the sign: it can be used, and using it takes the day's stamina.</summary>
+    public bool CostSignShown => _sign != null && _sign.Visible;
+
+    /// <summary>True while it is drawn pale: it would take the day's stamina and cannot be used.</summary>
+    public bool Pale { get; private set; }
 
     public static ShelterStationNode Create(ShelterStationDef def, ShelterStationBehaviour behaviour, float xPx, Color accent)
     {
@@ -59,15 +73,64 @@ public partial class ShelterStationNode : Node2D
         Offer = offer;
         Current = current;
         _keyGlyph = string.IsNullOrEmpty(keyGlyph) ? "E" : keyGlyph;
-        Modulate = Reserved || offer.Enabled ? Colors.White : new Color(0.62f, 0.62f, 0.66f, 0.85f);
+        // What its use will cost (NODES §5.0): the sign while it can be paid, pale when it cannot.
+        bool costs = !Reserved && offer.ShowsCost;
+        Pale = !Reserved && offer.Pale;
+        if (costs && _sign == null)
+        {
+            _sign = StationCostSign.Create(WidthPx, PictureHeightM * M);
+            AddChild(_sign.Far);    // the ring's far half, drawn behind this station's picture
+            AddChild(_sign);        // …and its near half, in front of it
+        }
+        _sign?.Wear(costs);
+        Material = Pale ? StationPale.Material : null;
+        Modulate = Reserved || offer.Enabled || Pale ? Colors.White : new Color(0.62f, 0.62f, 0.66f, 0.85f);
         QueueRedraw();
     }
+
+    /// <summary>How tall the station's picture stands, in metres: the ring of its sign turns round
+    /// its middle.</summary>
+    private float PictureHeightM => Def?.Id switch
+    {
+        ShelterTable.Campfire => 2.1f,
+        ShelterTable.Whetstone => 2.3f,
+        ShelterTable.Anvil => 1.9f,
+        _ => 2.2f,
+    };
 
     /// <summary>The team board's faces: the next battle's team, in order (empty slots as +).</summary>
     public void ShowFaces(IReadOnlyList<Texture2D> faces)
     {
         _faces = faces ?? System.Array.Empty<Texture2D>();
         QueueRedraw();
+    }
+
+    /// <summary>The plantation's plots: one slot for each, side by side.</summary>
+    public void ShowPlots(IReadOnlyList<PlotView> plots)
+    {
+        _plots = plots ?? System.Array.Empty<PlotView>();
+        QueueRedraw();
+    }
+
+    /// <summary>What the plantation's slots show now (read-only, for checks).</summary>
+    public IReadOnlyList<PlotView> Plots => _plots;
+
+    /// <summary>Where the plantation's slots stand, in this station's own space, left to right: boxes of
+    /// one size on one floor, in a row. Empty for any other station.</summary>
+    public IReadOnlyList<Rect2> SlotRects
+    {
+        get
+        {
+            if (Def?.Id != ShelterTable.Plantation || _plots.Count == 0) return System.Array.Empty<Rect2>();
+            // As many slots as fit the station's stretch of floor, as big as 2.2 m.
+            float gap = 0.4f * M;
+            float side = Mathf.Min(2.2f * M, (WidthPx - 0.2f * M - gap * (_plots.Count - 1)) / _plots.Count);
+            float row = side * _plots.Count + gap * (_plots.Count - 1);
+            var rects = new Rect2[_plots.Count];
+            for (int i = 0; i < rects.Length; i++)
+                rects[i] = new Rect2(-row / 2f + i * (side + gap), -side, side, side);
+            return rects;
+        }
     }
 
     public override void _Process(double delta)
@@ -83,6 +146,7 @@ public partial class ShelterStationNode : Node2D
     private static readonly Color Wood = new(0.45f, 0.30f, 0.18f);
     private static readonly Color DarkWood = new(0.28f, 0.18f, 0.11f);
     private static readonly Color Iron = new(0.30f, 0.31f, 0.36f);
+    private static readonly Color Brass = new(0.72f, 0.56f, 0.24f);
     private static readonly Color Stone = new(0.55f, 0.55f, 0.58f);
 
     public override void _Draw()
@@ -104,7 +168,8 @@ public partial class ShelterStationNode : Node2D
             case ShelterTable.Plantation: DrawPlantation(); break;
             case ShelterTable.EnchantingAltar: DrawAltar(); break;
             case ShelterTable.Gangway: DrawGangway(); break;
-            case ShelterTable.SeaChest: DrawSeaChest(); break;
+            case ShelterTable.SeaChest: DrawSeaChest(Iron); break;
+            case ShelterTable.HubChest: DrawSeaChest(Brass); break;
             default: DrawRect(new Rect2(-WidthPx / 2f, -1.5f * M, WidthPx, 1.5f * M), Wood); break;
         }
         DrawName();
@@ -242,16 +307,16 @@ public partial class ShelterStationNode : Node2D
         DrawColoredPolygon(arrow, new Color(0.95f, 0.88f, 0.70f));
     }
 
-    /// <summary>An iron-bound sea chest: shut while it has something to give, its lid up and its inside
-    /// dark once it has given it.</summary>
-    private void DrawSeaChest()
+    /// <summary>A bound chest — the ship's in iron, a hub's in brass: shut while it has something to give,
+    /// its lid up and its inside dark once it has given it.</summary>
+    private void DrawSeaChest(Color bands)
     {
         bool open = !Offer.Enabled;
         var box = new Rect2(-1.15f * M, -1.25f * M, 2.3f * M, 1.25f * M);
         DrawRect(box, Wood);
-        DrawRect(new Rect2(box.Position.X, box.Position.Y + 0.42f * M, box.Size.X, 0.14f * M), Iron);
+        DrawRect(new Rect2(box.Position.X, box.Position.Y + 0.42f * M, box.Size.X, 0.14f * M), bands);
         foreach (float x in new[] { -0.8f, 0.8f })
-            DrawRect(new Rect2((x - 0.09f) * M, box.Position.Y, 0.18f * M, box.Size.Y), Iron);
+            DrawRect(new Rect2((x - 0.09f) * M, box.Position.Y, 0.18f * M, box.Size.Y), bands);
         if (open)
         {
             DrawRect(new Rect2(box.Position.X + 0.12f * M, box.Position.Y - 0.05f * M, box.Size.X - 0.24f * M, 0.3f * M), new Color(0.10f, 0.07f, 0.05f));
@@ -273,13 +338,14 @@ public partial class ShelterStationNode : Node2D
         }
     }
 
+    /// <summary>The plantation: a slot for each plot, side by side on the floor (the owner, 2026-12-14:
+    /// "real slots, horizontally aligned"). An empty one is a place to put a seed; a planted one shows
+    /// what grows and how far along it is (<see cref="PlotSlotPainter"/>, the panel's own painter).</summary>
     private void DrawPlantation()
     {
-        foreach (float x in new[] { -1.3f, 1.3f })
-        {
-            DrawRect(new Rect2((x - 1f) * M, -0.5f * M, 2f * M, 0.5f * M), new Color(0.36f, 0.24f, 0.14f));
-            DrawLine(new Vector2(x * M, -0.5f * M), new Vector2(x * M, -1.1f * M), new Color(0.35f, 0.62f, 0.25f), Units.ViewPx(3f));
-        }
+        IReadOnlyList<Rect2> slots = SlotRects;
+        for (int i = 0; i < slots.Count; i++)
+            PlotSlotPainter.Draw(this, slots[i], _plots[i], Units.ViewPx(2f), _time);
     }
 
     private void DrawAltar()

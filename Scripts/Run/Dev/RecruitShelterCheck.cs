@@ -99,6 +99,9 @@ public partial class RecruitShelterCheck : Node
             if (arg.StartsWith("--shots=")) _shots = arg["--shots=".Length..].Trim('"');
         if (_shots != null && DisplayServer.GetName() == "headless") _shots = null;   // nothing is drawn headless
         if (_shots != null) Directory.CreateDirectory(_shots);
+        // The debug overlay's DBG button is in every picture otherwise.
+        bool debugShown = DebugManager.Instance?.Visible ?? false;
+        if (_shots != null && DebugManager.Instance is { } overlay) overlay.Visible = false;
         try
         {
             Directory.CreateDirectory(scratch);
@@ -114,6 +117,8 @@ public partial class RecruitShelterCheck : Node
             CheckDebugRoster();
             CheckShelterTable();
             CheckStationsAgreeWithExits();
+            CheckFireSpiritRules();
+            CheckHubChests();
 
             Engine.PhysicsTicksPerSecond = ticksPerSecond * SpeedUp;
             Engine.TimeScale = SpeedUp;
@@ -121,8 +126,12 @@ public partial class RecruitShelterCheck : Node
             await RecruitAtTheCapitals();
             await WalkTheHub();
             await SpentHubAndNoStamina();
+            await TheCostSign();
+            await TheFireSpirits();
             await CrossTheEidolonShelter();
+            await TheFireAtTheBridge();
             await TheLastShelter();
+            await AHubsChest();
             await TendThePlantation();
             await EnchantAtTheAltar();
             spareStation = await AStationAddedLater();
@@ -138,6 +147,7 @@ public partial class RecruitShelterCheck : Node
             SaveGameService.DirectoryOverride = savesBefore;
             CombatMapCatalog.UserMapsEnabled = true;
             RunState.DebugAllProtagonistsOnNewRun = allBefore;
+            if (_shots != null && DebugManager.Instance is { } shown) shown.Visible = debugShown;
             if (spareStation != null) ShelterStations.Unregister(spareStation);
             try { if (Directory.Exists(scratch)) Directory.Delete(scratch, true); }
             catch { /* a leftover scratch folder in the temp directory is harmless */ }
@@ -503,7 +513,7 @@ public partial class RecruitShelterCheck : Node
                     foreach (int stamina in new[] { 0, 3 })
                     {
                         if (canCross && !blessed) continue;   // a spent Blessing cannot cross
-                        var exits = ShelterController.Exits(kind == ShelterKind.Eidolon, blessed, canCross, stamina);
+                        var exits = ShelterController.Exits(kind == ShelterKind.Eidolon, blessed, canCross, stamina, StoryTable.OrDefault(StoryTable.Default).Numbers.Blessing.StaminaNeeded);
                         var visit = new ShelterVisit { Kind = kind, Blessed = blessed, CanCross = canCross, Stamina = stamina, Exits = exits, CrossBlocked = canCross ? null : "far shore devoured" };
                         string tag = $"stations: {kind} blessed={blessed} cross={canCross} stamina={stamina}";
                         bool wayOut = false;
@@ -521,12 +531,19 @@ public partial class RecruitShelterCheck : Node
                             Expect(offer.Enabled == expected, $"{tag}: the {id} is {(offer.Enabled ? "open" : "closed")}; the exits rule says {(expected ? "open" : "closed")}");
                             Expect(offer.Enabled || !string.IsNullOrWhiteSpace(offer.Reason), $"{tag}: the closed {id} does not say why");
                             Expect(!string.IsNullOrWhiteSpace(offer.Line), $"{tag}: the {id} says nothing");
+                            // What takes the day's stamina (2026-12-14): the Blessing's three where the Blessing ends the
+                            // day, a hub and the Last Shelter. An Eidolon Shelter's carry you across and take none.
+                            bool takes = Array.IndexOf(BlessingStations, id) >= 0 && kind != ShelterKind.Eidolon;
+                            Expect(offer.TakesStamina == takes && offer.ShowsCost == (takes && expected) && offer.Pale == (takes && !expected),
+                                $"{tag}: the {id} takes stamina: {offer.TakesStamina}, shows its cost: {offer.ShowsCost}, is pale: {offer.Pale}; it {(takes ? "takes" : "does not take")} the day's stamina here");
+                            if (takes && blessed && stamina == 0)
+                                Expect(!offer.Enabled && offer.Reason.Contains("stamina"), $"{tag}: with its Blessing and no stamina the {id} must be closed for want of stamina ('{offer.Reason}')");
                             if (offer.Enabled && id != ShelterTable.TeamBoard) wayOut = true;
                         }
                         Expect(wayOut, $"{tag}: no station leads out — a dead end (#16)");
                         cases++;
                     }
-        GD.Print($"  shelter  exits          {cases} cases of the three kinds: every station shows the one rule (road = Back, lantern = Finish, the three = the Blessing), every closed one says why, none is a dead end");
+        GD.Print($"  shelter  exits          {cases} cases of the three kinds: every station shows the one rule (road = Back, lantern = Finish, the three = the Blessing, which asks for stamina where it ends the day), every closed one says why, none is a dead end");
     }
 
     // ---------------------------------------------------------------- the shelter: in the room
@@ -611,7 +628,7 @@ public partial class RecruitShelterCheck : Node
 
         Expect(shelter.Kind == ShelterKind.Hub, $"{where}: opened as {shelter.Kind}");
         var built = Built(shelter);
-        Expect(built.SetEquals(HubStations()), $"{where}: built [{string.Join(", ", built)}]; a hub has the road, the team board, the lantern, the campfire, the whetstone, the anvil, the plantation and the enchanting altar — and no reserved spot without a behaviour");
+        Expect(built.SetEquals(HubStations(run, hub)), $"{where}: built [{string.Join(", ", built)}]; a hub has the road, the team board, the lantern, the campfire, the whetstone, the anvil, the plantation and the enchanting altar, a chest where the seed gave it one ({run.HubHasChest(hub.Id)}) — and no reserved spot without a behaviour");
         foreach (ShelterSpot spot in shelter.Layout.Spots)
         {
             ShelterStationNode node = shelter.Station(spot.StationId);
@@ -714,6 +731,8 @@ public partial class RecruitShelterCheck : Node
         Expect(await WalkTo(shelter, pad, ShelterTable.Campfire), $"{where}: could not walk to the campfire");
         Expect(!shelter.CurrentStation.Offer.Enabled && shelter.CurrentStation.Offer.Reason.Contains("spent") && !shelter.TryUseStation() && shelter.OpenDialog() == null,
             $"{where}: the campfire of a spent hub must be closed and say why ('{shelter.CurrentStation?.Offer.Reason}')");
+        // Used: the three have lost their stars and are drawn pale (the owner, 2026-12-14).
+        ExpectCostSigns(where, shelter, blessed: false, stamina: run.Stamina >= run.BlessingRules.StaminaNeeded);
         await Shot("hub-spent-campfire");
         Expect(shelter.Station(ShelterTable.Road).Offer.Enabled, $"{where}: with stamina the road must be open");
         int day = run.Day;
@@ -777,9 +796,17 @@ public partial class RecruitShelterCheck : Node
         ConfirmationDialog dialog = shelter.OpenDialog();
         Expect(dialog != null && dialog.Title == "Eidolon Shelter", $"{where}: the campfire asked '{dialog?.Title}'");
         dialog?.EmitSignal(AcceptDialog.SignalName.Confirmed);
+        await Ticks(4);
+        // The fire's window first (2026-12-14): one spirit to the lone fighter, and across.
+        FireSpiritPanel fire = PanelOf<FireSpiritPanel>(shelter);
+        Expect(fire != null && run.IsShelterBlessed(bridge.Id) && GetTree().CurrentScene == shelter, $"{where}: confirmed, the campfire must open the fire spirits' window before it crosses");
+        Press(fire, "Give0");
+        Press(fire, "Done");
+        Press(fire, "LetGo");
+        float healed = 0.5f + run.BlessingRules.FireSpiritHealShare;
         Expect(await SceneIs<MapController>(600) != null && run.CurrentNodeId == b.Id && run.Day == day && !run.IsShelterBlessed(bridge.Id)
-               && run.Owned.TrueForAll(p => Mathf.IsEqualApprox(p.HpRatio, 0.8f)),
-            $"{where}: Rest must cross to {b.Id} without ending the day and heal (on {run.CurrentNodeId}, day {day} → {run.Day}, HP [{string.Join(", ", run.Owned.ConvertAll(p => p.HpRatio))}])");
+               && run.Owned.TrueForAll(p => Mathf.IsEqualApprox(p.HpRatio, healed)),
+            $"{where}: the fire must cross to {b.Id} without ending the day and heal the fighter its one spirit was given to (on {run.CurrentNodeId}, day {day} → {run.Day}, HP [{string.Join(", ", run.Owned.ConvertAll(p => p.HpRatio))}], for {healed})");
 
         // Spent, and no stamina left: the road opens and takes you to the map (#16, v0.12.9).
         run.Stamina = 0;
@@ -793,7 +820,7 @@ public partial class RecruitShelterCheck : Node
         Expect(await WalkTo(shelter, pad, ShelterTable.Road) && shelter.TryUseStation(), $"{where}: the road could not be used");
         Expect(await SceneIs<MapController>(600) != null, $"{where}: the road did not lead to the map — the room was a dead end");
         run.Stamina = RunState.MaxStamina;
-        GD.Print($"  shelter  eidolon        no lantern; the road shut while the Blessing can carry you; Rest crosses to the far shore, heals, keeps the day; spent with no stamina, the road still leads out");
+        GD.Print($"  shelter  eidolon        no lantern; the road shut while the Blessing can carry you; the fire gives its spirits, crosses to the far shore, heals, keeps the day; spent with no stamina, the road still leads out");
     }
 
     /// <summary>The Last Shelter (a Shelter node that is no bridge): the road into the VOID, the
@@ -860,32 +887,68 @@ public partial class RecruitShelterCheck : Node
         ShelterController shelter = hub == null ? null : await EnterShelter(where, hub);
         if (shelter == null) return;
         VirtualPad pad = Pad(shelter);
+        Expect(await WalkTo(shelter, pad, ShelterTable.EnchantingAltar), $"{where}: could not walk past the plantation");
+        await Shot("hub-plantation-room-empty");     // from beside it: the lead would stand in front of a slot
         Expect(await WalkTo(shelter, pad, ShelterTable.Plantation) && shelter.TryUseStation(), $"{where}: the plantation could not be used");
         PlantationPanel panel = PanelOf<PlantationPanel>(shelter);
         Expect(panel != null && shelter.WalkerFrozen, $"{where}: using the plantation must open its panel and hold the walker still");
+        // Its plots are slots in a row (the owner, 2026-12-14), in the room and in the panel; empty, each is
+        // a place to put a seed.
+        ShelterStationNode plantation = shelter.Station(ShelterTable.Plantation);
+        await Frames(3);
+        ExpectSlotsInARow(where, plantation, ItemLedger.PlotsPerHub);
+        ExpectPanelSlotsInARow(where, panel, ItemLedger.PlotsPerHub);
+        Expect(plantation.Plots.Count == ItemLedger.PlotsPerHub && plantation.Plots[0].Empty && plantation.Plots[1].Empty && panel.Slot(0)?.Plot.Empty == true && panel.Slot(1)?.Plot.Empty == true,
+            $"{where}: with nothing sown every slot must be empty, in the room and in the panel");
+        await Shot("hub-plantation-empty");
         Press(panel, "Plant0_rotten_mushroom");
         PlotState plot = run.Ledger.PlotsAt(hub.Id)[0];
         Expect(plot.DefId == "rotten_mushroom" && plot.DaysLeft == 4 && !run.Items.Exists(item => item.DefId == "rotten_mushroom"),
             $"{where}: the panel's Plant must sow the backpack's Rotten Mushroom for 4 days ({plot.DefId}, {plot.DaysLeft})");
+        await Frames(3);
+        ExpectPanelSlotsInARow(where + " (sown)", panel, ItemLedger.PlotsPerHub);
+        PlotView sown = panel.Slot(0)?.Plot ?? default;
+        Expect(sown.DefId == "rotten_mushroom" && sown.DaysTotal == 4 && sown.DaysLeft == 4 && sown.Growth == 0f && !sown.Ripe && panel.Slot(1)?.Plot.Empty == true,
+            $"{where}: sown, the panel's first slot must show the Rotten Mushroom just planted and the second stay empty ({sown})");
         Press(panel, "Done");
         await Ticks(2);
         Expect(!shelter.WalkerFrozen, $"{where}: Done must free the walker");
+        // …and the room's slot shows it too, as far along as it is: two days of four.
+        for (int day = 0; day < 2; day++) run.RunItemDay();
+        Expect(await WalkTo(shelter, pad, ShelterTable.Plantation) && shelter.TryUseStation(), $"{where}: the plantation could not be used after two days");
+        panel = PanelOf<PlantationPanel>(shelter);
+        await Frames(3);
+        PlotView half = plantation.Plots[0];
+        Expect(half.DefId == "rotten_mushroom" && half.DaysGrown == 2 && Mathf.IsEqualApprox(half.Growth, 0.5f) && !half.Ripe && plantation.Plots[1].Empty && panel.Slot(0)?.Plot == half,
+            $"{where}: two days on, the room's first slot must show the mushroom half grown, as the panel's does ({half}; the panel's {panel.Slot(0)?.Plot})");
+        ExpectSlotsInARow(where + " (growing)", plantation, ItemLedger.PlotsPerHub);
+        await Shot("hub-plantation-growing");
+        Press(panel, "Done");
+        await Ticks(2);
+        Expect(await WalkTo(shelter, pad, ShelterTable.EnchantingAltar), $"{where}: could not walk past the plantation");
+        await Shot("hub-plantation-room-growing");
 
-        for (int day = 0; day < 4; day++) run.RunItemDay();
+        for (int day = 0; day < 2; day++) run.RunItemDay();
         Expect(await WalkTo(shelter, pad, ShelterTable.Plantation) && shelter.TryUseStation(), $"{where}: the plantation could not be used again");
         string line = shelter.Station(ShelterTable.Plantation).Offer.Line;
         Expect(line.Contains("1 ripe"), $"{where}: after four days the station must say a plot is ripe ('{line}')");
         panel = PanelOf<PlantationPanel>(shelter);
+        await Frames(3);
+        Expect(plantation.Plots[0].Ripe && Mathf.IsEqualApprox(plantation.Plots[0].Growth, 1f) && panel.Slot(0)?.Plot.Ripe == true, $"{where}: after four days the slot must show its crop ripe ({plantation.Plots[0]})");
+        await Shot("hub-plantation-ripe");
         Press(panel, "Harvest0");
         int mushrooms = run.Items.FindAll(item => item.DefId == "weird_mushroom").Count;
         Expect(mushrooms == 4 && run.Ledger.PlotsAt(hub.Id)[0].Empty && panel.NewsText.Contains("Harvested"),
             $"{where}: Harvest must give four Weird Mushrooms and free the plot ({mushrooms}; '{panel?.NewsText}')");
+        await Frames(3);
+        Expect(panel.Slot(0)?.Plot.Empty == true, $"{where}: harvested, the panel's slot must be empty again");
         await Shot("hub-plantation");
         Press(panel, "Done");
         await Ticks(2);
+        Expect(plantation.Plots[0].Empty, $"{where}: harvested, the room's slot must be empty again");
         run.ReturnToMap();
         await SceneIs<MapController>(600);
-        GD.Print("  shelter  plantation     walked to and used: a Rotten Mushroom sown from the panel, ripe after four day ends, harvested as four Weird Mushrooms");
+        GD.Print($"  shelter  plantation     walked to and used: {ItemLedger.PlotsPerHub} slots in a row, in the room and in the panel; a Rotten Mushroom sown from the panel, shown half grown after two day ends and ripe after four, harvested as four Weird Mushrooms");
     }
 
     /// <summary>The enchanting altar (ITEMS §7.1, v0.12.10): closed, and saying why, until a team

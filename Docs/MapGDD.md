@@ -247,7 +247,7 @@ Higher level ⇒ stronger enemies and harder survival tasks, but better rewards.
   and node id.
 - Building the bridge creates two violet `RealityBridge` legs with a generated **Eidolon Shelter**
   at their midpoint. The player remains at the origin when it is made. The Shelter's Blessing is
-  the only crossing action: after Rest or either Sharpen, it automatically transfers the player
+  the only crossing action: after the campfire's fire spirits (Rest until 2026-12-14) or either Sharpen, it automatically transfers the player
   to the other endpoint. Team Build is free preparation and does not cross. A zone-6 transfer
   crosses the singularity and devours the outer ring as normal. The skill costs no stamina and has
   a **4-day** held-item cooldown; failure to find a destination spends neither cooldown nor state.
@@ -278,10 +278,13 @@ Runtime ids remain realm-prefixed (`ABBR-H-n` for hubs and `ABBR-E-n` for events
 state is unambiguous. Runtime Eidolon Shelters use a bridge-derived id (`TR-<origin>-<target>`)
 and are persisted as part of the corresponding reality bridge, not as seeded map content.
 
-**Hub service contract:** Transportation Hubs are deliberately narrow: **Rest**, **Sharpen
-Weapon**, **Sharpen Armor**, **Team Build**, and leaving/finishing the day. They do not roll or
-host plantations, traders, jousting, or other optional functions. Event nodes retain the existing
-question-mark event contract.
+**Hub service contract:** Transportation Hubs are deliberately narrow: the campfire's **fire
+spirits** (`NODES.gdd` §5.5; **Rest** until 2026-12-14), **Sharpen Weapon**, **Sharpen Armor**,
+**Team Build**, and leaving/finishing the day; every hub also has a plantation and an enchanting
+altar (v0.12.10). They do not host traders, jousting, or other optional functions. **One thing is
+rolled per hub (2026-12-14): a chest**, in half of them, by the run's seed on a stream named by the
+hub's own node (`seed:hub:chest:<node>`, `NODES.gdd` §5.0b), so the generator's map and every other
+draw are what they were. Event nodes retain the existing question-mark event contract.
 
 ### 6a. The ship (v0.22.0)
 
@@ -511,8 +514,8 @@ These were resolved to keep the map functional; flag any you want changed:
   Distance to the VOID ranks cities as LV4, LV3, `2-B`, `2-A`, `1-B`, then `1-A`.
 - **(v0.9.1) Realm-local roads and functions:** roads remain inside their realm and cannot cross
   or cover another path. Every realm has 3–5 Transportation Hubs (including the mandatory
-  LV3→LV4 hub) and 4–6 degree-two Event nodes. Hubs offer only Rest, both Sharpen actions, and
-  Team Build.
+  LV3→LV4 hub) and 4–6 degree-two Event nodes. Hubs offer only Rest (since 2026-12-14 the
+  campfire's fire spirits), both Sharpen actions, and Team Build.
 - **(v0.10.0) TwistedReality travel:** the first realm's LV4 victory grants the unique possession.
   Its held **Bridge of Eidolon** skill has a 4-day cooldown, costs no stamina, and builds from a
   completed VOID-river peripheral city to the closest eligible foreign realm (or nearest LV5 from

@@ -13,6 +13,9 @@ namespace Fableland.Shelter;
 /// (<see cref="RunState.TryTakeFromShipChest"/>). An item taken goes to the lead's hand when it is empty,
 /// else to the backpack. Nothing here names a count: a story that leaves no choice shows its one item
 /// with the same button. Buttons are named (<c>Take_{itemId}</c>, <c>Done</c>) so a check can press them.
+/// Since 2026-12-14 it is also the screen of a hub's chest (the owner: "The normal transportation hub
+/// should also have a chance to have a chest"): the same rules, the chest of the shelter the panel was
+/// opened in (<see cref="RunState.ChestAt"/>, <see cref="RunState.TryTakeFromChest"/>).
 /// TODO(art): the chest's inside.
 /// </summary>
 public partial class SeaChestPanel : PanelContainer
@@ -34,7 +37,7 @@ public partial class SeaChestPanel : PanelContainer
         var layout = new VBoxContainer();
         layout.AddThemeConstantOverride("separation", 10);
         AddChild(layout);
-        layout.AddChild(ShelterPanels.Title("SEA CHEST"));
+        layout.AddChild(ShelterPanels.Title(_visit?.Kind == Fableland.Data.ShelterKind.Ship ? "SEA CHEST" : "CHEST"));
         _lead = ShelterPanels.Line("");
         layout.AddChild(_lead);
         _rows = new VBoxContainer();
@@ -63,19 +66,20 @@ public partial class SeaChestPanel : PanelContainer
             _lead.Text = "No run.";
             return;
         }
-        List<string> offer = run.ShipChestOffer();
-        int left = run.ShipChestPicksLeft;
+        ChestView chest = run.ChestAt(_visit.NodeId);
+        IReadOnlyList<string> offer = chest?.Offer ?? System.Array.Empty<string>();
+        int left = chest?.PicksLeft ?? 0;
         string story = $"A story about {run.StoryRow.Word}";
         _lead.Text = offer.Count == 0 ? $"{story} fills no chest."
             : left <= 0 ? "The chest has given what it had."
-            : run.ShipChestIsAChoice ? $"{story}: take {Count(left)} of these. It goes to your lead's hand if it is empty, else to the backpack."
+            : chest.IsAChoice ? $"{story}: take {Count(left)} of these. It goes to your lead's hand if it is empty, else to the backpack."
             : $"{story}: what the chest holds is yours, and not yours to choose.";
 
         foreach (string id in offer)
         {
             if (!ItemCatalog.TryGet(id, out ItemDef item)) continue;
             bool taken = false;
-            foreach (string had in run.ShipChestTaken) if (had == id) taken = true;
+            foreach (string had in chest.Taken) if (had == id) taken = true;
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 12);
             var icon = new TextureRect
@@ -115,7 +119,7 @@ public partial class SeaChestPanel : PanelContainer
         RunState run = _visit?.Run;
         if (run == null) return;
         string line;
-        if (run.TryTakeFromShipChest(defId, out string reason))
+        if (run.TryTakeFromChest(_visit.NodeId, defId, out string reason))
         {
             ProtagonistState holder = null;
             foreach (ProtagonistState fighter in run.Owned)

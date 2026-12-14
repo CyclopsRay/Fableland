@@ -28,6 +28,9 @@ using Fableland.UI;
 /// from its town, once; the VOID takes the ship with its town, and the map warns of it.</item>
 /// <item><b>The sea chest and the altar</b>, by story: what the chest shows and how many may be taken, the
 /// same for a seed; an item taken goes to the lead's hand; the altar enchants free while the story allows.</item>
+/// <item><b>The ship's whetstone and anvil</b> (2026-12-14): as many sharpenings between them as the story
+/// gives, at the cost the story sets (the day and its stamina, or nothing); used, both stand cold; a story's
+/// file can take them away, make them free, or change any other shelter number, with no code.</item>
 /// <item><b>Saves</b>: the story and the ship are kept (at sea, moored, what was taken); a save from before
 /// the ship loads with none and plays on; a story this build does not know is kept and told as the gentlest.</item>
 /// <item><b>A save never holds a fight</b>: every load opens on the map; a fight quit before its goal
@@ -56,6 +59,7 @@ public partial class GameStartCheck : Node
     private static readonly string[] ShipStations =
     {
         ShelterTable.Gangway, ShelterTable.SeaChest, ShelterTable.EnchantingAltar, ShelterTable.TeamBoard, ShelterTable.Lantern,
+        ShelterTable.Whetstone, ShelterTable.Anvil,     // the owner, 2026-12-14: "The initial boat also should have the whetstone and the anvil"
     };
 
     public override void _Ready()
@@ -110,6 +114,8 @@ public partial class GameStartCheck : Node
             CheckTheShipOnTheMap();
             CheckLanding();
             CheckChestAndAltar();
+            CheckTheShipsSharpening();
+            CheckAStoryChangesTheNumbers();
             CheckSaves();
             CheckTheVoidTakesTheShip();
             CheckASaveFromInsideAFight();
@@ -122,6 +128,7 @@ public partial class GameStartCheck : Node
             ShelterController ship = await TheMapAsksWhereToLand();
             MapController map = ship == null ? null : await AboardTheShip(ship);
             if (map != null) await AFightQuitUnfinished(map);
+            await TheShipsWhetstone();
         }
         catch (Exception e)
         {
@@ -179,6 +186,10 @@ public partial class GameStartCheck : Node
                 $"stories: {id}'s ship gives {ship?.ChestPicks} of {ship?.ChestChoices} and {ship?.FreeEnchants} enchantment(s); it is {picks} of {choices} and {enchants}");
             Expect(ship != null && ship.ChestPool.Length >= 3 && Array.TrueForAll(ship.ChestPool, ItemCatalog.Contains),
                 $"stories: {id}'s chest pool must hold three items or more, every one in the catalog");
+            // The whetstone and the anvil aboard (2026-12-14): one sharpening between them, at a Blessing's
+            // cost, in every story so far.
+            Expect(ship != null && ship.Sharpens == 1 && ship.SharpenTakesTheDay,
+                $"stories: {id}'s ship gives {ship?.Sharpens} sharpening(s), taking the day: {ship?.SharpenTakesTheDay}; it is one, at a Blessing's cost");
         }
         Expect(StoryTable.Of(StoryTable.Friendship).Written && StoryTable.Of(StoryTable.Tribulation).Written
                && !StoryTable.Of(StoryTable.Catastrophe).Written && !StoryTable.Of(StoryTable.Annihilation).Written,
@@ -481,6 +492,154 @@ public partial class GameStartCheck : Node
         GD.Print($"  start    chest & altar  five stories: the chest shows its story's count, the same every time; from the shore it gives nothing; an item taken is in the lead's hand; no second one; the altar enchants free while the story allows, then asks for the Blessing; {bySeed.Count} different chests over six seeds");
     }
 
+    // ================================================================ the ship's whetstone and anvil
+
+    /// <summary>The ship's sharpenings (the owner, 2026-12-14: "The initial boat also should have the whetstone and
+    /// the anvil"): as many as the story gives, between the two; aboard only; at the cost the story sets.</summary>
+    private void CheckTheShipsSharpening()
+    {
+        RunState run = RunState.Instance;
+        foreach (StoryDef story in StoryTable.All)
+        {
+            ShipNumbers rules = story.Numbers.Ship;
+            BlessingNumbers blessing = story.Numbers.Blessing;
+            string where = $"sharpening ({story.Id})";
+            run.NewRun("GSTARTEDGE", "VK", story.Id);
+            Expect(run.ShipSharpensLeft == rules.Sharpens && run.ShipSharpensUsed == 0, $"{where}: a new ship has {run.ShipSharpensLeft} sharpening(s) to give; the story gives {rules.Sharpens}");
+            MapNode city = run.LandingChoices()[0];
+            Expect(run.TryLandAt(city.Id, out _), $"{where}: could not land");
+            run.CurrentNodeId = city.Id;
+            Expect(!run.TryUseShipSharpening(out string why) && why.Contains("aboard") && run.ShipSharpensUsed == 0, $"{where}: from the shore the ship's whetstone sharpened ('{why}')");
+            run.CurrentNodeId = run.Ship.Id;
+            if (rules.SharpenTakesTheDay && blessing.StaminaNeeded > 0)
+            {
+                run.Stamina = blessing.StaminaNeeded - 1;
+                Expect(!run.TryUseShipSharpening(out why) && why.Contains("stamina") && run.ShipSharpensUsed == 0,
+                    $"{where}: with {run.Stamina} stamina a sharpening that takes the day's stamina (it asks for {blessing.StaminaNeeded}) was given ('{why}')");
+                run.Stamina = RunState.MaxStamina;
+            }
+            // Bounded: on a build where the sharpenings never run out, the check must fail, not spin.
+            int used = 0;
+            while (used < 8 && run.TryUseShipSharpening(out _)) used++;
+            Expect(used == rules.Sharpens && run.ShipSharpensLeft == 0 && !run.TryUseShipSharpening(out why) && why.Contains("no sharpening"),
+                $"{where}: the ship gave {used} sharpening(s); the story gives {rules.Sharpens} in all, between the whetstone and the anvil ('{why}')");
+            // What a sharpening is: the story's ATK or DEF, to every fighter.
+            run.GrantProtagonist("Pixolotl");
+            run.SharpenWeapon();
+            run.SharpenArmor();
+            run.SharpenArmor();
+            Expect(run.Owned.Count == 2 && run.Owned.TrueForAll(p => p.BonusAtk == blessing.SharpenAtk && p.BonusDef == 2 * blessing.SharpenDef),
+                $"{where}: Sharpen Weapon once and Sharpen Armor twice gave ATK [{string.Join(", ", run.Owned.ConvertAll(p => p.BonusAtk))}] and DEF [{string.Join(", ", run.Owned.ConvertAll(p => p.BonusDef))}]; the story's are +{blessing.SharpenAtk} and +{blessing.SharpenDef} each, to every fighter");
+        }
+        GD.Print("  start    sharpening     five stories: the ship has its story's sharpenings between the whetstone and the anvil; none from the shore; none without the stamina it takes; no more than the story gives; a sharpening is the story's ATK or DEF to every fighter");
+    }
+
+    /// <summary>
+    /// "Don't hard code those options" (the owner, 2026-12-13): every shelter number is a story's, so a story's
+    /// file alone changes it. Three files are patched in memory, as a designer would write them, and the game
+    /// must follow with no code: a ship with no sharpening, a ship whose sharpening is free, a fire with two
+    /// weaker spirits, a Blessing that asks for no stamina, hubs with no chest and hubs that all have one.
+    /// </summary>
+    private void CheckAStoryChangesTheNumbers()
+    {
+        RunState run = RunState.Instance;
+        Func<string, string> read = Balance.ReadText;
+        var patches = new Dictionary<string, (string Key, string Json)[]>
+        {
+            // "Nothing is given twice": no sharpening aboard, no chest in any hub.
+            ["Stories/Tribulation"] = new[] { ("ship", "\"sharpens\": 0"), ("hub", "\"chestShare\": 0") },
+            // A gift, like the enchantment; a smaller fire; every hub with a chest.
+            ["Stories/Adventure"] = new[] { ("ship", "\"sharpenTakesTheDay\": false, \"sharpens\": 2"), ("blessing", "\"fireSpirits\": 2, \"fireSpiritHealShare\": 0.2, \"fireSpiritExcessPerMaxHp\": 2, \"staminaNeeded\": 0, \"sharpenAtk\": 4"), ("hub", "\"chestShare\": 1") },
+        };
+        try
+        {
+            Balance.ReadText = file =>
+            {
+                string text = read(file);
+                foreach (KeyValuePair<string, (string Key, string Json)[]> patch in patches)
+                {
+                    if (text == null || file != Balance.FileOf(patch.Key)) continue;
+                    var tree = System.Text.Json.Nodes.JsonNode.Parse(text).AsObject();
+                    foreach ((string key, string json) in patch.Value)
+                    {
+                        var section = tree[key] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject();
+                        foreach (KeyValuePair<string, System.Text.Json.Nodes.JsonNode> pair in System.Text.Json.Nodes.JsonNode.Parse("{" + json + "}").AsObject())
+                            section[pair.Key] = pair.Value.DeepClone();
+                        tree[key] = section;
+                    }
+                    return tree.ToJsonString();
+                }
+                return text;
+            };
+            Balance.Forget();
+            foreach (string problem in StoryTable.Validate()) Expect(false, "story numbers: a patched story does not read: " + problem);
+
+            // Tribulation, with the sharpening and the chests taken away.
+            run.NewRun("GSTARTDIAL", "VK", StoryTable.Tribulation);
+            MapNode city = run.LandingChoices()[0];
+            run.TryLandAt(city.Id, out _);
+            Expect(run.ShipRules.Sharpens == 0 && run.ShipSharpensLeft == 0 && !run.TryUseShipSharpening(out _), "story numbers: a story whose file gives the ship no sharpening still sharpens aboard");
+            StationOffer cold = ShipOffer(run, ShelterTable.Whetstone, RunState.MaxStamina);
+            Expect(!cold.Enabled && cold.Reason.Contains("tribulation") && cold.Reason.Contains("cold") && !cold.ShowsCost,
+                $"story numbers: with no sharpening in its story the ship's whetstone must be closed and say so ('{cold.Reason}')");
+            Expect(StoryTable.ShipLine(run.ShipRules).Contains("no sharpening"), $"story numbers: the picker's line for a ship with no sharpening is '{StoryTable.ShipLine(run.ShipRules)}'");
+            int hubs = 0, chests = 0;
+            foreach (MapNode node in run.Graph.Nodes)
+                if (node.Kind == NodeKind.TransportHub && !node.IsShip) { hubs++; if (run.HubHasChest(node.Id)) chests++; }
+            Expect(hubs > 5 && chests == 0, $"story numbers: with hub.chestShare 0, {chests} of {hubs} hubs hold a chest");
+
+            // Adventure, with a free sharpening (two of them), a smaller fire and a chest in every hub.
+            run.NewRun("GSTARTDIAL", "VK", StoryTable.Adventure);
+            run.TryLandAt(run.LandingChoices()[0].Id, out _);
+            BlessingNumbers blessing = run.BlessingRules;
+            Expect(run.ShipSharpensLeft == 2 && !run.ShipRules.SharpenTakesTheDay && blessing.FireSpirits == 2 && blessing.StaminaNeeded == 0,
+                $"story numbers: the patched adventure reads {run.ShipSharpensLeft} sharpenings, taking the day {run.ShipRules.SharpenTakesTheDay}, {blessing.FireSpirits} spirits, {blessing.StaminaNeeded} stamina");
+            StationOffer free = ShipOffer(run, ShelterTable.Anvil, stamina: 0);
+            Expect(free.Enabled && !free.TakesStamina && !free.ShowsCost && free.Line.Contains("free") && free.Line.Contains("2 left"),
+                $"story numbers: a sharpening the story gives for nothing must be open with no stamina, and wear no sign of a cost ('{free.Line}', takes stamina {free.TakesStamina})");
+            run.Stamina = 0;
+            Expect(run.TryUseShipSharpening(out _) && run.ShipSharpensLeft == 1, "story numbers: a free sharpening was refused for want of stamina");
+            run.SharpenWeapon();
+            Expect(run.Owned[0].BonusAtk == 4, $"story numbers: Sharpen Weapon gave +{run.Owned[0].BonusAtk} ATK; the patched story says 4");
+            // The fire: two spirits, 20 % each, half of the excess.
+            ProtagonistState lead = run.FindProtagonist(run.ActiveBuild[0]);
+            lead.HpRatio = 1f;
+            Expect(!run.TryGiveFireSpirits(new Dictionary<string, int> { [lead.Id] = 3 }, out _) && run.TryGiveFireSpirits(new Dictionary<string, int> { [lead.Id] = 2 }, out _)
+                   && Mathf.IsEqualApprox(lead.SpiritMaxHpPoints, 2f * 20f / 2f),
+                $"story numbers: a full fighter given the patched fire's two spirits grew {lead.SpiritMaxHpPoints:0.##} points; two of 20, halved, are 20 (and a third spirit is refused)");
+            Expect(Fableland.Shelter.FireSpiritPanel.LeadLine(blessing).Contains("two fire spirits") && Fableland.Shelter.FireSpiritPanel.LeadLine(blessing).Contains("20%") && Fableland.Shelter.FireSpiritPanel.LeadLine(blessing).Contains("half"),
+                $"story numbers: the fire's window would say '{Fableland.Shelter.FireSpiritPanel.LeadLine(blessing)}'");
+            // A Blessing that asks for no stamina is open with none left, as before 2026-12-14.
+            var tired = ShelterController.Exits(eidolon: false, blessed: true, canCross: false, stamina: 0, blessing.StaminaNeeded);
+            Expect(tired.Blessings && run.HasStaminaForABlessing, "story numbers: with blessing.staminaNeeded 0 a hub's Blessing must be open with no stamina left");
+            hubs = chests = 0;
+            foreach (MapNode node in run.Graph.Nodes)
+                if (node.Kind == NodeKind.TransportHub && !node.IsShip) { hubs++; if (run.HubHasChest(node.Id)) chests++; }
+            Expect(hubs > 5 && chests == hubs, $"story numbers: with hub.chestShare 1, {chests} of {hubs} hubs hold a chest");
+        }
+        finally
+        {
+            Balance.ReadText = read;
+            Balance.Forget();
+        }
+        // The files' own numbers are back.
+        Expect(StoryTable.Of(StoryTable.Tribulation).Numbers.Ship.Sharpens == 1 && StoryTable.Of(StoryTable.Adventure).Numbers.Blessing.FireSpirits == 3,
+            "story numbers: the stories' own files were not read again after the patched ones");
+        GD.Print("  start    story numbers  a story's file alone takes the ship's sharpening away (its whetstone says so, and the picker), makes it free (open with no stamina, no sign of a cost), changes the fire's spirits, what a Blessing asks of stamina and how many hubs hold a chest");
+    }
+
+    /// <summary>What a ship's station offers a run standing aboard with that much stamina.</summary>
+    private static StationOffer ShipOffer(RunState run, string stationId, int stamina) =>
+        ShelterStations.Get(stationId).Offer(new ShelterVisit
+        {
+            Run = run,
+            NodeId = run.Ship.Id,
+            Kind = ShelterKind.Ship,
+            Blessed = true,
+            Stamina = stamina,
+            Exits = ShelterController.Exits(eidolon: false, blessed: true, canCross: false, stamina, run.BlessingRules.StaminaNeeded),
+        });
+
     // ================================================================ saves
 
     private void CheckSaves()
@@ -504,8 +663,11 @@ public partial class GameStartCheck : Node
         run.TryTakeFromShipChest(item, out _);
         string held = run.FindProtagonist(run.ActiveBuild[0]).HeldItemInstanceId;
         run.TryEnchantPossession(held, out _);
+        Expect(run.TryUseShipSharpening(out _) && run.SaveActiveRun(out _), "saves: the ship's sharpening could not be used and saved");
         run.NewRun("OTHER");
+        Expect(run.ShipSharpensUsed == 0, "saves: a new run began with the ship's sharpening used");
         Expect(run.TryLoadRunFromSlot(1, out error), "saves: the moored save did not load: " + error);
+        Expect(run.ShipSharpensUsed == 1 && run.ShipSharpensLeft == run.ShipRules.Sharpens - 1, $"saves: loaded, the ship's sharpening must still be used ({run.ShipSharpensUsed} used, {run.ShipSharpensLeft} left)");
         MapNode ship = run.Ship;
         Expect(ship != null && !run.AtSea && run.ShipLandingId == city.Id && ship.Pos.IsEqualApprox(mooring) && run.Graph.HasEdge(ship, run.FindNode(city.Id)),
             $"saves: loaded, the ship must be moored by {city.Id} where it was (by '{run.ShipLandingId}', at {ship?.Pos} for {mooring})");
@@ -526,8 +688,9 @@ public partial class GameStartCheck : Node
         Expect(run.TryLoadRunFromSlot(2, out error), "saves: a save from before the ship did not load: " + error);
         Expect(run.Ship == null && !run.AtSea && run.Graph.Nodes.Count == plain.Nodes.Count && run.CurrentNodeId == plain.StartNode.Id && run.Story == StoryTable.Default,
             $"saves: a save from before the ship must load with none, on the town it stood on, as the gentlest story (ship {run.Ship?.Id}, on {run.CurrentNodeId}, '{run.Story}')");
-        Expect(run.LandingChoices().Count == 0 && run.ShipChestOffer().Count == 0 && run.ShipChestPicksLeft == 0 && run.ShipFreeEnchantsLeft == 0 && !run.EnchantIsFree,
-            "saves: a run with no ship has no landing, no chest and no free enchantment");
+        Expect(run.LandingChoices().Count == 0 && run.ShipChestOffer().Count == 0 && run.ShipChestPicksLeft == 0 && run.ShipFreeEnchantsLeft == 0 && !run.EnchantIsFree
+               && run.ShipSharpensLeft == 0 && !run.TryUseShipSharpening(out _),
+            "saves: a run with no ship has no landing, no chest, no free enchantment and no sharpening of the ship's");
         Expect(run.SaveActiveRun(out error) && SaveGameService.TryRead(2, out RunSaveData rewritten, out _) && rewritten.Map.Ship == null,
             "saves: written again, a run with no ship was given one");
 
@@ -898,9 +1061,17 @@ public partial class GameStartCheck : Node
         var built = new HashSet<string>();
         foreach (ShelterStationNode station in shelter.Stations)
             if (station.Usable) built.Add(station.Def.Id);
-        Expect(built.SetEquals(ShipStations), $"{where}: built [{string.Join(", ", built)}]; the ship has the gangway, the sea chest, the altar, the team board and the lantern");
-        Expect(shelter.StatusText.Contains("friendship") && shelter.StatusText.Contains("sea chest waits") && shelter.StatusText.Contains("enchantment of its own"),
+        Expect(built.SetEquals(ShipStations), $"{where}: built [{string.Join(", ", built)}]; the ship has the gangway, the sea chest, the altar, the team board, the whetstone, the anvil and the lantern");
+        Expect(shelter.StatusText.Contains("friendship") && shelter.StatusText.Contains("sea chest waits") && shelter.StatusText.Contains("enchantment of its own")
+               && shelter.StatusText.Contains("one sharpening between them"),
             $"{where}: the status line says '{shelter.StatusText}'");
+        // What takes the day's stamina wears the sign of it: aboard, the whetstone and the anvil, and nothing else.
+        foreach (ShelterStationNode station in shelter.Stations)
+        {
+            bool edge = station.Def.Id is ShelterTable.Whetstone or ShelterTable.Anvil;
+            Expect(station.CostSignShown == edge && !station.Pale && station.Offer.TakesStamina == edge,
+                $"{where}: the {station.Def.Id} wears the stamina's sign: {station.CostSignShown} (pale: {station.Pale}); aboard, with stamina and a sharpening to give, the whetstone and the anvil do and nothing else");
+        }
         CharacterController walker = shelter.Walker;
         Expect(walker != null && walker.Name == "Pomegraknight" && walker.IsOnFloor() && shelter.CurrentStation == null,
             $"{where}: the lead must stand on the floor, in no station's reach ({walker?.Name} at {walker?.GlobalPosition}, at '{shelter.CurrentStation?.Def.Id}')");
@@ -956,6 +1127,19 @@ public partial class GameStartCheck : Node
         altar = shelter.Station(ShelterTable.EnchantingAltar).Offer;
         Expect(!altar.Enabled && altar.Reason.Contains("spent") && altar.Reason.Contains("Blessing of Shieldon"), $"{where}: used, the altar must close and say why ('{altar.Reason}')");
 
+        // The whetstone: the ship's own sharpening, asked for as a Blessing is; No spends nothing.
+        Expect(await WalkTo(shelter, pad, ShelterTable.Whetstone) && shelter.PromptText.Contains("Sharpen Weapon") && shelter.PromptText.Contains($"+{run.BlessingRules.SharpenAtk} ATK")
+               && shelter.PromptText.Contains(ShelterStations.ShipSharpeningEndsTheDay),
+            $"{where}: at the whetstone the prompt says '{shelter.PromptText}'");
+        await Shot("start_ship_whetstone");
+        Expect(shelter.TryUseStation(), $"{where}: the whetstone could not be used");
+        ConfirmationDialog edgeAsked = shelter.OpenDialog();
+        Expect(edgeAsked != null && edgeAsked.Title == "The Ship" && edgeAsked.DialogText.Contains("Sharpen Weapon") && edgeAsked.DialogText.Contains("all your stamina") && edgeAsked.DialogText.Contains("ship's sharpening"),
+            $"{where}: the whetstone asked '{edgeAsked?.DialogText}'");
+        edgeAsked?.EmitSignal(AcceptDialog.SignalName.Canceled);
+        await Ticks(3);
+        Expect(shelter.OpenDialog() == null && run.ShipSharpensUsed == 0 && run.Day == 1 && run.Owned[0].BonusAtk == 0, $"{where}: No at the whetstone must spend nothing");
+
         // The team board is a shelter's own; the lantern ends the day; the gangway leads ashore.
         Expect(await WalkTo(shelter, pad, ShelterTable.TeamBoard) && shelter.TryUseStation() && shelter.TeamBuildOpen, $"{where}: the team board did not open Team Build");
         shelter.CloseTeamBuild();
@@ -991,8 +1175,74 @@ public partial class GameStartCheck : Node
                 "ship's room: back on the map the island was cut again, or is not shown (the ship or its lane counted as part of its shape)");
             await Shot("start_map_moored");
         }
-        GD.Print($"  start    the ship       five stations; the chest shows three, {wanted} taken to the lead's hand and saved, then it stands open; the altar enchants it free, once; Team Build; the lantern warns on the day the ship's town falls; the gangway leads back to the map");
+        GD.Print($"  start    the ship       seven stations; the chest shows three, {wanted} taken to the lead's hand and saved, then it stands open; the altar enchants it free, once; the whetstone and the anvil wear the stamina's sign, and the whetstone asks before it sharpens; Team Build; the lantern warns on the day the ship's town falls; the gangway leads back to the map");
         return map;
+    }
+
+    /// <summary>The ship's whetstone used (2026-12-14): with no stamina it is pale and closed; with stamina it asks,
+    /// sharpens every fighter's weapon, uses the ship's one sharpening and ends the day; saved; after it the
+    /// whetstone and the anvil both stand cold.</summary>
+    private async Task TheShipsWhetstone()
+    {
+        RunState run = RunState.Instance;
+        const string where = "ship's whetstone";
+        Expect(run.StartNewRunInSlot(1, "GSTARTEDGE", "VK", StoryTable.Friendship, out string error), $"{where}: the run could not start: " + error);
+        Expect(run.TryLandAt(run.LandingChoices()[0].Id, out _), $"{where}: could not land");
+        run.GrantProtagonist("Pixolotl");
+        int atk = run.BlessingRules.SharpenAtk;
+
+        // No stamina: the two cannot be paid for. Pale, no sign, and they say why.
+        run.Stamina = 0;
+        run.BeginAdventure(run.Ship.Id);
+        ShelterController shelter = await SceneIs<ShelterController>(900);
+        Expect(shelter != null && shelter.Kind == ShelterKind.Ship, $"{where}: the ship's room did not open");
+        if (shelter == null) return;
+        await Ticks(40);
+        foreach (string id in new[] { ShelterTable.Whetstone, ShelterTable.Anvil })
+        {
+            ShelterStationNode tired = shelter.Station(id);
+            Expect(tired != null && tired.Pale && !tired.CostSignShown && !tired.Offer.Enabled && tired.Offer.Reason.Contains("stamina"),
+                $"{where}: with no stamina the {id} must be pale, with no sign, closed for want of stamina (pale {tired?.Pale}, sign {tired?.CostSignShown}, '{tired?.Offer.Reason}')");
+        }
+        Expect(shelter.Station(ShelterTable.Lantern).Offer.Enabled && !shelter.Station(ShelterTable.Lantern).Pale, $"{where}: with no stamina the lantern must stay open, and is not pale");
+        run.Stamina = RunState.MaxStamina;
+        run.ReturnToMap();
+        Expect(await SceneIs<MapController>(600) != null, $"{where}: the map did not open");
+
+        // Stamina in hand: it asks, sharpens, uses the ship's sharpening and ends the day.
+        run.BeginAdventure(run.Ship.Id);
+        shelter = await SceneIs<ShelterController>(900);
+        if (shelter == null) return;
+        await Ticks(40);
+        VirtualPad pad = Pad(shelter);
+        Expect(shelter.Station(ShelterTable.Whetstone)?.CostSignShown == true && shelter.Station(ShelterTable.Anvil)?.CostSignShown == true, $"{where}: with stamina the whetstone and the anvil must wear the sign again");
+        Expect(await WalkTo(shelter, pad, ShelterTable.Whetstone) && shelter.TryUseStation(), $"{where}: the whetstone could not be used");
+        shelter.OpenDialog()?.EmitSignal(AcceptDialog.SignalName.Confirmed);
+        Expect(await SceneIs<MapController>(600) != null && run.Day == 2 && run.ShipSharpensUsed == 1 && run.ShipSharpensLeft == 0 && run.Owned.Count == 2 && run.Owned.TrueForAll(p => p.BonusAtk == atk && p.BonusDef == 0),
+            $"{where}: confirmed, every fighter's ATK must be +{atk}, the ship's sharpening used and the day over (day {run.Day}, {run.ShipSharpensUsed} used, ATK [{string.Join(", ", run.Owned.ConvertAll(p => p.BonusAtk))}])");
+        Expect(SaveGameService.TryRead(1, out RunSaveData save, out _) && save.Map.Ship.SharpensUsed == 1 && save.Day == 2 && save.Owned.TrueForAll(p => p.BonusAtk == atk),
+            $"{where}: the sharpening and what it gave were not saved");
+
+        // Used: the whetstone and the anvil both stand cold, and say so.
+        run.BeginAdventure(run.Ship.Id);
+        shelter = await SceneIs<ShelterController>(900);
+        if (shelter == null) return;
+        await Ticks(40);
+        pad = Pad(shelter);
+        foreach (string id in new[] { ShelterTable.Whetstone, ShelterTable.Anvil })
+        {
+            ShelterStationNode cold = shelter.Station(id);
+            Expect(cold != null && cold.Pale && !cold.CostSignShown && !cold.Offer.Enabled && cold.Offer.Reason.Contains("used"),
+                $"{where}: with the ship's sharpening used the {id} must be pale and closed, and say why (pale {cold?.Pale}, sign {cold?.CostSignShown}, '{cold?.Offer.Reason}')");
+        }
+        Expect(shelter.StatusText.Contains("sharpening is used"), $"{where}: the status line says '{shelter.StatusText}'");
+        Expect(shelter.Station(ShelterTable.Anvil) != null && await WalkTo(shelter, pad, ShelterTable.Anvil) && !shelter.TryUseStation() && shelter.OpenDialog() == null && run.Owned[0].BonusDef == 0,
+            $"{where}: the anvil is not there, or sharpened after the ship's one sharpening was used");
+        await Shot("start_ship_used");
+        run.ReturnToMap();
+        await SceneIs<MapController>(600);
+        SaveGameService.DeleteSlot(1, out _);
+        GD.Print($"  start    the whetstone  aboard with no stamina the whetstone and the anvil are pale and say why; with stamina they wear the sign; the whetstone, confirmed, gives every fighter +{atk} ATK, uses the ship's one sharpening and ends the day (saved); after it both stand cold");
     }
 
     /// <summary>A fight entered from the map and quit before its goal resolves leaves the run as it was

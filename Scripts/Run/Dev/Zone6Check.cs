@@ -328,7 +328,7 @@ public partial class Zone6Check : Node
         run.Zone6.RecordLoss("XX-5-4");     // Burden
         run.Zone6.RecordWin("XX-5-2");      // Wrath sealed in Māra
         // Nothing a run does clears a seal: a blessing, a heal, a spent shelter.
-        run.RestBlessing();
+        run.TryGiveFireSpirits(new Dictionary<string, int> { [run.ActiveBuild[0]] = run.BlessingRules.FireSpirits }, out _);
         run.HealParty(1f);
         run.ConsumeBlessing(run.Graph.Nodes.Find(node => node.Kind == NodeKind.Shelter)?.Id);
         Expect(run.Zone6.SealStacks("greed") == 1 && run.Zone6.SealStacks("pride") == 1, "saves: a blessing or a heal cleared a seal; a seal cannot be cleansed");

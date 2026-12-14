@@ -181,11 +181,12 @@ public static class SaveGameService
                 Map = new MapSaveData
                 {
                     DevouredNodeIds = new List<string> { "SL-1-A" },
-                    Ship = new ShipSaveData { LandingNodeId = "VK-1-2", ChestTaken = new List<string> { "dd" }, EnchantsUsed = 1 },
+                    Ship = new ShipSaveData { LandingNodeId = "VK-1-2", ChestTaken = new List<string> { "dd" }, EnchantsUsed = 1, SharpensUsed = 1 },
+                    HubChests = new List<HubChestSaveData> { new() { NodeId = "VK-H-1", Taken = new List<string> { "dd" } } },
                 },
                 Owned = new List<ProtagonistSaveData>
                 {
-                    new() { Id = "Pixolotl", HpRatio = 0.75f, BonusAtk = 10 },
+                    new() { Id = "Pixolotl", HpRatio = 0.75f, BonusAtk = 10, SpiritMaxHpPoints = 8.25f },
                 },
                 Zone6 = new Zone6SaveData
                 {
@@ -208,6 +209,8 @@ public static class SaveGameService
                 || restored.Owned?.Count != 1 || restored.Owned[0].BonusAtk != 10
                 || restored.Map?.DevouredNodeIds?.Count != 1 || restored.Story != "tribulation"
                 || restored.Map.Ship?.LandingNodeId != "VK-1-2" || restored.Map.Ship.ChestTaken?.Count != 1 || restored.Map.Ship.EnchantsUsed != 1
+                || restored.Map.Ship.SharpensUsed != 1 || restored.Map.HubChests?.Count != 1 || restored.Map.HubChests[0].Taken?.Count != 1
+                || restored.Owned[0].SpiritMaxHpPoints != 8.25f
                 || restored.Zone6?.VariantId != "avici" || restored.Zone6.PlayerSeals?.GetValueOrDefault("pride") != 2
                 || restored.Zone6.MaraSealed?.Count != 1 || restored.Zone6.Nodes?.Count != 1 || restored.Zone6.Nodes[0].Losses != 2
                 || restored.ExtensionData == null || !restored.ExtensionData.ContainsKey("futureValue"))
@@ -390,6 +393,9 @@ public sealed class MapSaveData
     /// <summary>The ship the run started on (NODES.gdd §11): the run's own addition to its map. Optional:
     /// null in a save from before the ship, whose map has none and never gets one.</summary>
     public ShipSaveData Ship { get; set; }
+    /// <summary>The hubs' chests that have been opened and taken from (2026-12-14). Optional: null in a save
+    /// from before them, and in one whose chests are all untouched.</summary>
+    public List<HubChestSaveData> HubChests { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement> ExtensionData { get; set; }
@@ -404,6 +410,21 @@ public sealed class ShipSaveData
     public List<string> ChestTaken { get; set; } = new();
     /// <summary>How many of its altar's free enchantments have been used.</summary>
     public int EnchantsUsed { get; set; }
+    /// <summary>How many of its sharpenings (its whetstone's and its anvil's, 2026-12-14) have been used;
+    /// absent from older saves, which load with none used.</summary>
+    public int SharpensUsed { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement> ExtensionData { get; set; }
+}
+
+/// <summary>A Transportation Hub's chest (NODES.gdd §5.0, 2026-12-14): what has been taken from it. Whether a
+/// hub has one, and what it shows, are the seed's and are not saved.</summary>
+public sealed class HubChestSaveData
+{
+    public string NodeId { get; set; } = "";
+    /// <summary>The items taken from it, by id, in the order they were taken.</summary>
+    public List<string> Taken { get; set; } = new();
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement> ExtensionData { get; set; }
@@ -441,6 +462,9 @@ public sealed class ProtagonistSaveData
     public float AmmoAttackCooldownRemaining { get; set; }
     public bool AmmoReloadActive { get; set; }
     public float AmmoReloadRemaining { get; set; }
+    /// <summary>Max HP grown by fire spirits (2026-12-14), in percentage points of the kind's own, on top
+    /// of <see cref="MaxHpPercentPoints"/>; absent from older saves, which load with none.</summary>
+    public float SpiritMaxHpPoints { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement> ExtensionData { get; set; }

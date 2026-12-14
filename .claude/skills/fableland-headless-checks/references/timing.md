@@ -2,6 +2,18 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The room being left still answers, and nothing is on screen headless — two caveats (v0.22.10, the `hub` agent of the `game-start` session: RecruitShelterCheck)
+
+- **`SceneIs<ShelterController>` answers with the room being left** (`fableland-headless-checks`, timing). A
+  scene swap is deferred: a second `BeginAdventure` into a shelter from inside a shelter is answered by the old
+  room for a frame. Go by the map between two visits (`BackToTheMap`), as the arena helper waits for an arena
+  that is not the last one.
+- **Nothing is on screen in a headless run, so a `VisibleOnScreenEnabler2D` never enables** (`fableland-headless-checks`,
+  timing; `fableland-feedback-vfx-audio`). The cost sign's clock stays at 0 headless: a headless check asserts
+  the sign's state (worn, pale, its dust for a setting), never its motion. And today's rooms are less than two
+  screens wide, so no walk takes a station off the screen: the windowed check lifts the campfire 200 m up to see
+  the sign stop, and puts it back.
+
 ### A rule decided at the top of a tick, and a moving volume over a floor — two caveats (v0.22.9, the `groundpoint` agent of the `game-start` session: OverlapRuleCheck)
 
 - **A rule decided at the top of a body's tick can be predicted tick by tick.** Record,

@@ -2,6 +2,18 @@
 
 Part of the `fableland-hud-ui` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The shelter's panels: a line that wraps, a panel that grows — two caveats (v0.22.10, the `hub` agent of the `game-start` session; `Docs/NODES.gdd` §5.0)
+
+- **A status line that wraps runs under the prompt box** (`fableland-hud-ui`; found in the first capture of the
+  ship). The ship's status says three things and is two lines at 1152 px; the prompt box started at a fixed
+  96 px. Rule: place what stands under a wrapping `Label` by its `GetLineCount()` (it shapes the text at once).
+- **A panel that gains a line can leave the screen** (`fableland-hud-ui`; found in captures). The plantation's
+  panel with a three-line hint, and the fire's window with its warning, ran past the foot of a 648 px screen. A
+  station's panel starts at 172 px (under the prompt) and has 476 px; the prompt is put away while a panel is
+  up, so a tall one may start where the prompt stood (the fire's at 92, the plantation's at 104), and a line
+  that appears takes another's place (the warning stands where the news line stood). `TheFireSpirits` asserts
+  the window is inside the screen.
+
 ### The Playtest's statistics window and training puppet — caveats (v0.22.2, the `playtest` agent of the `game-start` session; `Docs/MapCreation.gdd` §7.1a; they also speak to headless checks and the cue bus)
 
 1. **`fableland-headless-checks` — a check that counts through the channel under test can pass by counting nothing.**

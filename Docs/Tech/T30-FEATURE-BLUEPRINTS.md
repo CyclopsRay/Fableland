@@ -32,7 +32,7 @@ public partial class RunState : Node {
 }
 ```
 
-- **Permanent stat changes** (Sharpen, Rest excess, mushroom (e)/(f)) write to
+- **Permanent stat changes** (Sharpen, a fire spirit's excess — Rest's until 2026-12-14 —, mushroom (e)/(f)) write to
   `ProtagonistState.RunBase*` — the *run copy* — never to Data tables, never to the
   live node's exported fields (nodes die with scenes; RunState is the truth).
 - On scene entry, characters hydrate from `ProtagonistState` (HP carries between

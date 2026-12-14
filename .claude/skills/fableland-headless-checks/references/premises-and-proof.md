@@ -2,6 +2,21 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A mutant that changes nothing, and a window freed under the check — two caveats (v0.22.10, the `hub` agent of the `game-start` session: RecruitShelterCheck)
+
+- **A box container's orientation is fixed: a mutant that "turns" an `HBoxContainer` does nothing**
+  (`fableland-headless-checks`, premises). Symptom: to break "the slots stand in a row" I set `Vertical = true` on
+  the panel's `HBoxContainer`; the check stayed green, 4,996 of 4,996. Godot refuses to change the orientation of
+  an `HBoxContainer` or a `VBoxContainer` (an error in the log, and the container stays as it was), so the mutant
+  was the original. Rule: a mutant must be seen to change the thing it breaks before its survival means anything;
+  to stack a row, build the other container (the field is typed `BoxContainer` for it). Why: a mutation that
+  survives is information only if it was a mutation (v0.10.11's rule, from the other side).
+- **A window that lets the player go is freed with its room, and a check that then reads it dies of a throw**
+  (`fableland-headless-checks`, premises; v0.21.2's caveat again). Symptom: with Done's warning removed the fire
+  ended the day at once; the check's next line read the freed panel and the run ended in
+  `ObjectDisposedException`, which names no rule. Rule: after pressing something that may close a screen, ask
+  `IsInstanceValid` and the current scene first, fail with the rule's own line, and leave the walk.
+
 ### A margin no stage visits is not held, and a probe's foe is held from its first tick — two caveats (v0.22.9, the `groundpoint` agent of the `game-start` session: OverlapRuleCheck)
 
 - **A margin no stage visits is not held.** *Symptom:* the mutant "no edge margin" left

@@ -720,7 +720,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// keyed "run:atk" / "run:def" (ATK → +BonusAtk/100 damage-dealt, DEF → flat defense).
 	/// Additive Phase-3 hook. Purely additive to the status pools, so OnFire/Frozen still stack.
 	/// </summary>
-	public void HydrateRun(float baseMaxHp, int maxHpPercentPoints, float hpRatio, int bonusAtk, int bonusDef)
+	public void HydrateRun(float baseMaxHp, float maxHpPercentPoints, float hpRatio, int bonusAtk, int bonusDef)
 	{
 		MaxHP = baseMaxHp * (1f + maxHpPercentPoints / 100f);
 		CurrentHP = Mathf.Clamp(hpRatio, 0f, 1f) * MaxHP;

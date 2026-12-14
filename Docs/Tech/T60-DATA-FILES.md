@@ -45,7 +45,9 @@ Data/
 │   │   ├── FoeMix.json              a world's default foe mix by world code (v0.17.9: KH crab 50, seagull 0, soul 50)
 │   │   ├── Statuses.json            the hazard statuses' own numbers (v0.20.2: Toxic's cap and what it costs its body)
 │   │   ├── Story.json               what every story starts from (v0.22.0: what the ship gives — the gentlest story's numbers;
-│   │   │                            v0.22.5: its bosses' part of their wish to attack, `bosses.aggression`)
+│   │   │                            v0.22.5: its bosses' part of their wish to attack, `bosses.aggression`; 2026-12-14: a shelter's
+│   │   │                            Blessing, `blessing` — the campfire's fire spirits, the sharpenings, the stamina it asks for —,
+│   │   │                            a hub's chest, `hub.chestShare`, and the ship's whetstone and anvil, `ship.sharpens`, `ship.sharpenTakesTheDay`)
 │   │   └── BossAggression.json      a boss's wish to attack (v0.22.5, FOES.gdd §8.4b): the node's and the day's parts, the dial
 │   ├── Stories/                     Friendship · Adventure · Tribulation · Catastrophe · Annihilation (v0.22.0; a run's difficulty, `NODES.gdd` §11:
 │   │                                each lists what it takes away from Shared/Story, or from the story before it)
@@ -72,6 +74,10 @@ Data/
   `chestPool`); a story's own file is `basedOn` it — or on the story before it — and lists only what
   it takes away (`Stories/Adventure.json`: `"ship": { "chestChoices": 1 }`). The typed class is
   `StoryNumbers` (`Scripts/Data/Numbers/Stories/`), the row `StoryTable`, the reader `RunState.ShipRules`.
+  Since 2026-12-14 the shelters' rules are a story's too, in two more sections (`NODES.gdd` §5.0a–§5.5):
+  `blessing` (`staminaNeeded`, `fireSpirits`, `fireSpiritHealShare`, `fireSpiritExcessPerMaxHp`,
+  `sharpenAtk`, `sharpenDef`; `RunState.BlessingRules`) and `hub` (`chestShare`; `RunState.HubRules`);
+  `GameStartCheck` patches a story's file in memory and holds the game to follow it with no code.
   A new rule is a new key in the shared file, its property and its reader: no story's code changes.
   Even the picker's words come from the numbers (`StoryTable.ShipLine`). There is no dictionary
   entry for a story (it is not one of the dictionary's five kinds).

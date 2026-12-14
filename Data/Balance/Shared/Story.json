@@ -18,7 +18,30 @@
       "dd",
       "pixolotls_feather"
     ],
-    "_chestPoolNote": "item ids (ItemCatalog) the chest draws from: the six that do something in a first fight. Not in it: TwistedReality (the home capital's), THE VOID (a curse), the Claw (cracks a realm), the mushrooms (they rot), the seeds and the Wish (to plant), the Blessing of Shieldon (the altar's own)."
+    "_chestPoolNote": "item ids (ItemCatalog) the chest draws from: the six that do something in a first fight. Not in it: TwistedReality (the home capital's), THE VOID (a curse), the Claw (cracks a realm), the mushrooms (they rot), the seeds and the Wish (to plant), the Blessing of Shieldon (the altar's own).",
+    "sharpens": 1,
+    "_sharpensNote": "how many times in all the ship's whetstone and anvil may be used (the owner, 2026-12-14: \"The initial boat also should have the whetstone and the anvil\"). 1: one sharpening, of the weapon or of the armor, as a hub's one Blessing is one choice. 0: both stand cold. (One is mine; the owner's to change.)",
+    "sharpenTakesTheDay": true,
+    "_sharpenTakesTheDayNote": "true: a sharpening aboard costs what a hub's Blessing costs, all the day's stamina (blessing.staminaNeeded of it at least), and ends the day. false: it is a gift, as the altar's enchantment is: no stamina, and the day goes on. (True is mine; the owner's to change.)"
+  },
+  "blessing": {
+    "_about": "What a shelter's Blessing asks and gives (NODES.gdd §5.5): the campfire, the whetstone and the anvil of a Transportation Hub, an Eidolon Shelter and the Last Shelter, and the ship's whetstone and anvil. The owner, 2026-12-14: \"The firecamp change the function to provide 3 fire spirits, each recovers 30% max HP (1/3 excess turns to max HP), the max HP is the original HP (so for pomo it will be 200*30% = 60, always), and you can assign them to the team (the active team build will be listed below), so when you use the campfire you automatically gain 3 fire spirits, and in the open window you need to allocate them to the team. It must be allocated right now or those spirits will be gone.\" A harder story lists here what it takes away.",
+    "staminaNeeded": 1,
+    "_staminaNeededNote": "the least stamina a station that takes the day's stamina needs to be used; it then takes all that is left and the day ends. The owner, 2026-12-14: \"If you don't have stamina or you already used it then the stars will gone and the function gone pale.\" Until then a Blessing could be used with no stamina left; 0 here is that rule again. (Reading the owner's words as a rule, and 1, are mine; the owner's to change.) An Eidolon Shelter's Blessing carries you across and takes no stamina: this does not apply there.",
+    "fireSpirits": 3,
+    "_fireSpiritsNote": "how many fire spirits the campfire gives. Each is given to a fighter of the active team in the fire's window; one not given when the window closes is gone.",
+    "fireSpiritHealShare": 0.3,
+    "_fireSpiritHealShareNote": "what one spirit heals, as a share of the fighter's ORIGINAL max HP: its kind's own body.hp, before anything the run added. Pomegraknight: 200 × 0.3 = 60, always.",
+    "fireSpiritExcessPerMaxHp": 3,
+    "_fireSpiritExcessPerMaxHpNote": "healing past full becomes max HP, for the rest of the run, at this many points of it for one: 3 is the owner's one third. 0: none of it does.",
+    "sharpenAtk": 10,
+    "sharpenDef": 10,
+    "_sharpenNote": "Sharpen Weapon and Sharpen Armor: the ATK and the DEF every fighter gains for the rest of the run (NODES.gdd §5.5). The ship's whetstone and anvil give the same."
+  },
+  "hub": {
+    "_about": "A Transportation Hub's own (NODES.gdd §5.0). The owner, 2026-12-14: \"The normal transportation hub should also have a chance to have a chest (lets set to 50% for now).\"",
+    "chestShare": 0.5,
+    "_chestShareNote": "the share of hubs that hold a chest: decided for each hub by the run's seed, on a stream of that hub's own (no other draw moves). What a chest shows and how many may be taken are the ship's sea chest's rules (ship.chestChoices, ship.chestPicks, ship.chestPool), dealt for each hub by the same stream."
   },
   "bosses": {
     "_about": "How the run's bosses fight (FOES.gdd §8.4b). The owner, 2026-12-13: \"BOSS的攻击欲望太强了 … 在不同的难度和等级天数下，应该给不同的AI逻辑\".",
