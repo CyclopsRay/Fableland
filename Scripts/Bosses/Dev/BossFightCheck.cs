@@ -75,8 +75,17 @@ public partial class BossFightCheck : Node
     /// node runs before the stage it owns, so a tap is seen by the body that same frame.</summary>
     private readonly List<VirtualPad> _pads = new();
 
+    /// <summary>The process frames run so far, and the game time they carried (the sum of their deltas): the clock of
+    /// everything that steps once a frame — a fighter's cooldowns and ult ring, a boss brain's decisions (v0.22.14).
+    /// This node runs before the stage, so a body's cue reads it with its own frame counted, and a probe reading it
+    /// between two physics ticks sees every frame the stage has had.</summary>
+    private long _frames;
+    private double _frameSeconds;
+
     public override void _Process(double delta)
     {
+        _frames++;
+        _frameSeconds += delta;
         foreach (VirtualPad pad in _pads) pad.StepProcess();
     }
 
@@ -155,6 +164,99 @@ public partial class BossFightCheck : Node
     {
         for (int i = 0; i < count; i++)
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+    }
+
+    /// <summary>At least <paramref name="ticks"/> physics ticks and <paramref name="frames"/> process frames, whichever
+    /// is the longer. A <see cref="VirtualPad.Tap"/> is pressed on the pad's next process frame and let go on the one
+    /// after; a second tap of that button before then is read as the same hold and lost — and at a check's 8×, ten
+    /// ticks can hold a single frame (v0.22.14).</summary>
+    private async Task TicksAndFrames(int ticks, int frames)
+    {
+        long until = _frames + frames;
+        await Ticks(ticks);
+        for (int i = 0; i < 600 && _frames < until; i++) await Ticks(1);
+    }
+
+    /// <summary>Returns on the first physics tick after a process frame: whatever steps once a frame has stepped for
+    /// every frame on <see cref="_frameSeconds"/>, and no tick has run since. Between two such edges the ticks and the
+    /// frames have carried the same game time (to within a tick when the pace is not fixed), whichever loop a measured
+    /// thing steps in (v0.22.14).</summary>
+    private async Task FrameEdge()
+    {
+        long seen = _frames;
+        for (int i = 0; i < 600 && _frames == seen; i++) await Ticks(1);
+    }
+
+    /// <summary>A boss's tell clock (its <c>TellProgress</c>: seconds the player has been in her sights, below 0 while
+    /// they are not), read every tick (v0.22.14). It steps once a decision, by the decision's time, and a decision comes
+    /// every <c>decisionSec</c> rounded up to whole process frames: when a frame holds eight ticks, a decision comes
+    /// every 0.27 s and her 0.30 s tell is over at 0.53 s. So a tell is judged on her own clock, never in ticks.</summary>
+    private sealed class TellWatch
+    {
+        /// <summary>The tick she first had the player in her sights; −1 until then.</summary>
+        public int Seen = -1;
+
+        /// <summary>The frames' clock (<see cref="_frameSeconds"/>) when the sighting she is on began.</summary>
+        public double From = -1;
+
+        /// <summary>The clock's last reading and the one before it: each is a decision's.</summary>
+        public float Last = -1f, Before = -1f;
+
+        public void Sample(float progress, int tick, double frameSeconds)
+        {
+            if (progress >= 0f && (Last < 0f || progress < Last))
+            {
+                From = frameSeconds;
+                if (Seen < 0) Seen = tick;
+            }
+            if (progress != Last)
+            {
+                Before = Last;
+                Last = progress;
+            }
+        }
+
+        /// <summary>The reading of the decision before the one that read <paramref name="atStrike"/>.</summary>
+        public float BeforeStrike(float atStrike) => Last < atStrike ? Last : Before;
+    }
+
+    /// <summary>Her tell on her own clock (v0.22.14): when she struck it had run her whole tell; at the decision before,
+    /// it had not, so she struck at the first decision her tell allowed; and it had kept the game's time, the frames'
+    /// clock having moved as far since the sighting began. <paramref name="atStrike"/> and
+    /// <paramref name="strikeFrames"/> are read in her strike's cue.</summary>
+    private void ExpectTell(string who, string verb, float tellSec, TellWatch watch, float atStrike, double strikeFrames)
+    {
+        float before = watch.BeforeStrike(atStrike), passed = (float)(strikeFrames - watch.From);
+        Expect(atStrike + 0.001f >= tellSec,
+            $"{who}: she {verb} when her tell clock read {atStrike:0.00} s; her tell is {tellSec:0.00} s");
+        Expect(before + 0.001f < tellSec,
+            $"{who}: she {verb} a decision late — at the decision before, her tell clock already read {before:0.00} s of her {tellSec:0.00} s");
+        Expect(Mathf.Abs(atStrike - passed) <= 0.02f,
+            $"{who}: her tell clock read {atStrike:0.00} s when she {verb}, but {passed:0.00} s of game time had passed since she first had the player in her sights");
+    }
+
+    /// <summary>A boss's legs through a vault, read every tick (FOES.gdd §8: over the player "for 0.8 s and on until
+    /// she lands"; v0.22.14). Before that version the vault let go of her legs when its 0.8 s ran out, in the air if
+    /// she was still there, and "flee" turned her back toward the wall: past the player or not depended on how her
+    /// decisions fell on the frames.</summary>
+    private sealed class VaultWatch
+    {
+        /// <summary>The vault held her legs in the air.</summary>
+        public bool Flew;
+
+        /// <summary>The rule that took her legs from the vault before she landed; null if none did.</summary>
+        public string LetGoTo;
+
+        private bool _vaulting;
+
+        public void Sample(Node boss)
+        {
+            string legs = boss.GetNode<BossBrain>("BossBrain").Rules.Holding(BossBrain.Move)?.Name;
+            bool air = boss is CharacterController body && !body.IsOnFloor();
+            if (!air) _vaulting = false;
+            else if (legs == "vault") _vaulting = Flew = true;
+            else if (_vaulting) LetGoTo ??= legs ?? "no rule";
+        }
     }
 
     private static string M(float px) => (px / Units.PixelsPerMeter).ToString("0.0");
@@ -1873,7 +1975,8 @@ public partial class BossFightCheck : Node
 
         pad.Aim = centre;
         pad.Tap(ControlAction.Ult);
-        await Ticks(10);
+        // Pressed on the next frame, let go on the one after: until then the next Q is the same hold (v0.22.14).
+        await TicksAndFrames(10, 2);
         Expect(king.Prison == null, "black prison: Q on an empty ring opened a prison");
 
         BlackPrison prison = await CastPrison(king, pad, centre);
@@ -2449,10 +2552,17 @@ public partial class BossFightCheck : Node
         Expect(player.UltChargePerSecond == 0f && Mathf.IsEqualApprox(player.UltChargeDealtRate, 1f) && Mathf.IsEqualApprox(player.UltChargeReceivedRate, 2f),
             $"boss ult: the player's ring keeps its slower rates, +1 dealt and +2 taken, nothing over time (got {player.UltChargePerSecond}/s, ×{player.UltChargeDealtRate}, ×{player.UltChargeReceivedRate})");
 
+        // His ring fills on his process frames, by each frame's time (CharacterController._Process). Timed in ticks, a
+        // second held 7 or 8 frames when a frame held eight ticks, and read 9.3 or 10.7; between two frame edges the
+        // frames' clock and the ticks agree, whichever loop fills it (v0.22.14).
+        await FrameEdge();
         float bossBefore = boss.UltCharge, playerBefore = player.UltCharge;
+        double from = _frameSeconds;
         await Ticks(60);
-        float second = boss.UltCharge - bossBefore;
-        Expect(Mathf.Abs(second - 10f) <= 0.6f, $"boss ult: in a second of nothing his ring rose {second:0.0}; it fills 10 a second");
+        await FrameEdge();
+        float span = (float)(_frameSeconds - from), rose = boss.UltCharge - bossBefore, second = rose / Mathf.Max(span, 0.001f);
+        Expect(span >= 0.9f && Mathf.Abs(second - 10f) <= 0.3f,
+            $"boss ult: in {span:0.00} s of nothing his ring rose {rose:0.0}, {second:0.0} a second; it fills 10 a second");
         Expect(Mathf.IsEqualApprox(player.UltCharge, playerBefore), $"boss ult: in a second of nothing the player's ring rose {player.UltCharge - playerBefore:0.0}; it fills only from damage");
 
         // A point he deals to the player: +5 for him. (HP lost is what the hit dealt: the
@@ -2471,7 +2581,7 @@ public partial class BossFightCheck : Node
         float gainedTaken = boss.UltCharge - before;
         Expect(lost > 0f && Mathf.Abs(gainedTaken - 5f * lost) <= 0.5f,
             $"boss ult: taking {lost:0} must fill his ring by {5f * lost:0} (it rose {gainedTaken:0.0})");
-        GD.Print($"  boss     boss ult       his ring: +{second:0.0} in a second, +{gainedDealt:0} for dealing and +{gainedTaken:0} for taking 10 · the player's: +0 a second, ×1 dealt, ×2 taken");
+        GD.Print($"  boss     boss ult       his ring: +{second:0.0} a second (over {span:0.00} s of frames), +{gainedDealt:0} for dealing and +{gainedTaken:0} for taking 10 · the player's: +0 a second, ×1 dealt, ×2 taken");
     }
 
     private async Task BossCastsAhead(Node2D stage)

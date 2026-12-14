@@ -9,6 +9,29 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.14** — **The boss check passes at every frame pace; a boss's vault holds until she lands; v0.22.13 landed on `main`**
+  (2026-12-14; the owner's "Yes, fix them").
+  - **Seven lines of `BossFightCheck` failed on every run at a fixed pace of 4, 6 or 8 physics ticks a process frame** (v0.22.13's
+    sweep). Six were the check's: each counted ticks to something that steps once a frame. **Three bosses' tells** ("she waited 0.53 s
+    … her tell is 0.30 s") are judged on the boss's own tell clock: when she strikes it has run her whole tell, at the decision before
+    it had not, and it kept the game's time (a decision comes every 0.15 s rounded up to whole frames, so the tell ends at 0.30, 0.33,
+    0.40 or 0.53 s with the pace). **BOSS PumpKing's ring** ("rose 10.7 in a second") is timed by the frames' clock between two frame
+    edges. **Pomegraknight's Blush cooldown** ("read 6.88 s") is read in its cast's cue: her timers run down at the end of the frame
+    she casts in. **Q on a full ring** ("opened no prison") waits two frames after the empty-ring Q, not ten ticks: a tap is let go
+    on the frame after its press, and the second tap had read as the same hold.
+  - **The seventh was a game bug:** BOSS Cleopastar, cornered against a wall, "never got past" the player (4 and 8 ticks a frame), and
+    on other runs needed a second vault. "flee" begins a vault, so her legs in the air were latched as "flee"'s, and when the 0.8 s
+    ran out in mid-air she walked back toward the wall, against `FOES.gdd` §8 ("for 0.8 s and on until she lands"). BOSS Pixolotl
+    has the same line. In both, a vault under way now names her legs in the air and keeps them until she lands; the corner probes
+    hold the vault on her legs until she lands (`VaultWatch`).
+  - **Proof:** `BossFightCheck` passes at the usual pace and at all seven fixed paces from 1 to 8 ticks a frame; the tells read
+    0.30, 0.33, 0.40 or 0.53 s with the pace, each on the first decision the boss's tell allowed. At 8 ticks a frame one line is
+    skipped, as it was written to be, and says so: the plant of a player's Pixolotl rewind (0.12 s) is over inside one frame
+    (0.13 s). Eight deliberate breaks of the game each fail the new lines by name (a tell clock at half speed, a tell a decision
+    late, no tell, a Blush cooldown 10 % short, a ring 10 % fast, Q on an empty ring opening a prison, and the old vault in each
+    boss, at the usual pace too). `BossFightCheck` is 772 checks (was 765); all 40 checks green. Caveats filed in
+    `fableland-headless-checks` (`timing.md`) and `fableland-foes-bosses`; `40-QA.md`.
+  - v0.22.13 (`356bd9ee`) was merged into `main` and `LocalTimeScale` and pushed on the owner's "Merge and push".
 - **0.22.13** — **The boss check's two flaky lines hold, and why they moved; v0.22.9–v0.22.12 landed on `main`** (2026-12-14; the
   owner's "Yes, fix it"; the check only, no game code).
   - **"her fight on The Royal Garden: in the fight she must slash, blush and spin (slash 0 …)"** failed once in a full run and passed

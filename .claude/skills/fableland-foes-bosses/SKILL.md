@@ -19,6 +19,22 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### A vault that ends in the air turns a boss back toward the wall — a caveat (v0.22.14, the `game-start` session: BOSS Cleopastar and BOSS Pixolotl)
+
+- **A leg rule begun inside another rule must name the legs it leaves the floor with.** *Symptom:* BossFightCheck's
+  "cleopastar's rules: cornered against a wall by a player 4 m off, she never got past them" failed on every run with
+  four ticks in a process frame (`--fixed-fps 120`: her feet 2.4 m from the wall at the end) and with eight (1.1 m),
+  and passed at the usual pace; on other runs she needed a second vault ("over them in 5.4 s (2 vault)"). `FOES.gdd` §8
+  says her vault walks over the player "for 0.8 s and on until she lands". *Cause:* "flee" begins the vault (it sets
+  `_vaultLeft` and calls `Vault()`), so "flee" is the rule holding her legs on the decision she jumps; `Sense` latched
+  her legs in the air from that (`_airLegs ??= Rules.Holding(BossBrain.Move)`), and when the 0.8 s ran out in mid-air
+  "flee" took them back and walked her toward the wall. Whether she was past the player by then followed the frame
+  pace: the 0.8 s runs down in `Sense`, once a decision, and a decision comes every 0.15 s rounded up to whole frames.
+  *Rule:* a vault under way names her legs in the air (`_airLegs ??= _vaultLeft > 0f ? "vault" : …`, in both bosses
+  that vault), and BossFightCheck's corner probes hold the vault on her legs until she lands (`VaultWatch`, which also
+  catches the old code at the usual pace). *Why:* "what held at the last decision" names the rule that started a move,
+  not the move; a latch must be set from what the legs are doing.
+
 ### A boss's wish to attack: the measure, the dial, the rest — five caveats (v0.22.5, the `boss` agent of the `game-start` session; `Docs/FOES.gdd` §8.4b)
 
 1. **A rule set with cooldowns alone has no rest in it.** *Symptom (the owner, 2026-12-13):* "BOSS的攻击欲望太强了。比如现在的

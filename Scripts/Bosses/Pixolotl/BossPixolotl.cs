@@ -158,9 +158,12 @@ public partial class BossPixolotl : Pixolotl, IBossFighter
         }
         _ran = false;
         if (_vaultLeft > 0f) _vaultLeft -= dt;
-        // Left the floor: the rule that held her legs keeps them until she is down again.
+        // Left the floor: the rule that held her legs keeps them until she is down again. A vault is begun by
+        // "flee", which still holds when she leaves the floor, so a vault under way names her legs in the air: it
+        // keeps them until she lands (FOES.gdd §8, "for 0.8 s and on until she lands"; before v0.22.14 "flee" took
+        // them back in mid-air when the 0.8 s ran out).
         if (_senses.OnFloor) _airLegs = null;
-        else _airLegs ??= _brain.Rules.Holding(BossBrain.Move)?.Name ?? "";
+        else _airLegs ??= _vaultLeft > 0f ? "vault" : _brain.Rules.Holding(BossBrain.Move)?.Name ?? "";
         ReadGarland();
     }
 

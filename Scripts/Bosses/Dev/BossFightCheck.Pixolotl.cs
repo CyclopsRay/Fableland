@@ -108,14 +108,18 @@ public partial class BossFightCheck
         CharacterController player = StillPlayer(stage, at.X - Units.Px(16f));
         BossPixolotl boss = StagePixo(stage, at);
         float hp = player.CurrentHP;
-        int tick = 0, reached = -1, seen = -1, volley = -1, hurt = -1;
-        float speedAtVolley = -1f, acrossAtVolley = -1f;
+        int tick = 0, reached = -1, volley = -1, hurt = -1;
+        float speedAtVolley = -1f, acrossAtVolley = -1f, clockAtVolley = -1f;
+        double framesAtVolley = -1;
+        var watch = new TellWatch();
         void Heard(Cue cue)
         {
             if (volley >= 0 || !ReferenceEquals(cue.Source, boss) || cue.Action != "ba.volley") return;
             volley = tick;
             speedAtVolley = Mathf.Abs(boss.Velocity.X);
             acrossAtVolley = Mathf.Abs(boss.GlobalPosition.X - player.GlobalPosition.X);
+            clockAtVolley = boss.TellProgress;
+            framesAtVolley = _frameSeconds;
         }
         void Landed(HitCue hit)
         {
@@ -129,7 +133,7 @@ public partial class BossFightCheck
             {
                 await Ticks(1);
                 if (reached < 0 && Mathf.Abs(boss.GlobalPosition.X - player.GlobalPosition.X) <= Units.Px(BossPixolotl.ReachAcrossMetres)) reached = tick;
-                if (seen < 0 && boss.TellProgress >= 0f) seen = tick;
+                if (volley < 0) watch.Sample(boss.TellProgress, tick, _frameSeconds);
             }
         }
         finally
@@ -137,6 +141,7 @@ public partial class BossFightCheck
             CueBus.Raised -= Heard;
             CueBus.HitLanded -= Landed;
         }
+        int seen = watch.Seen;
         int foeSide = 0, mine = 0;
         foreach (Node node in GetTree().GetNodesInGroup("pixolotl_bubble"))
         {
@@ -148,15 +153,13 @@ public partial class BossFightCheck
         Expect(volley >= 0, "pixolotl's rules: with a player in her reach she never fired");
         if (volley >= 0 && seen >= 0)
         {
-            float tell = (volley - seen) * Tick;
-            Expect(tell >= BossPixolotl.TellSeconds - 0.02f && tell <= BossPixolotl.TellSeconds + 0.2f,
-                $"pixolotl's rules: she fired {tell:0.00} s after the player came into her reach; her tell is {BossPixolotl.TellSeconds:0.00} s");
+            ExpectTell("pixolotl's rules", "fired", BossPixolotl.TellSeconds, watch, clockAtVolley, framesAtVolley);
             Expect(acrossAtVolley >= Units.Px(BossPixolotl.KeepAwayMetres),
                 $"pixolotl's rules: she fired from {M(acrossAtVolley)} m; she keeps a player at least {BossPixolotl.KeepAwayMetres} m off");
         }
         Expect(mine > 0 && foeSide == mine, $"pixolotl's rules: her bubbles must fight on the Foe side ({foeSide} of {mine} in the air do)");
         Expect(hurt >= 0 && player.CurrentHP < hp, "pixolotl's rules: her bubbles never hurt a player standing in her reach");
-        GD.Print($"  boss     pixo reach     a player 16 m off: in her reach at {reached * Tick:0.0} s · her first fan {(volley >= 0 && seen >= 0 ? (volley - seen) * Tick : -1f):0.00} s after, from {M(acrossAtVolley)} m, moving {M(speedAtVolley)} m/s · {mine} bubbles in the air, all Foe-side · first bubble hit at {hurt * Tick:0.0} s");
+        GD.Print($"  boss     pixo reach     a player 16 m off: in her reach at {reached * Tick:0.0} s · her first fan {(volley >= 0 && seen >= 0 ? (volley - seen) * Tick : -1f):0.00} s after (her tell clock {clockAtVolley:0.00} s, the decision before {watch.BeforeStrike(clockAtVolley):0.00} s), from {M(acrossAtVolley)} m, moving {M(speedAtVolley)} m/s · {mine} bubbles in the air, all Foe-side · first bubble hit at {hurt * Tick:0.0} s");
         await Strike(stage);
     }
 
@@ -196,13 +199,17 @@ public partial class BossFightCheck
         CharacterController player = StillPlayer(stage, wall - Units.Px(4f));
         player.Invincible = true;
         int over = -1;
-        for (int i = 0; i < 60 * 6 && over < 0; i++)
+        var legs = new VaultWatch();
+        for (int i = 0; i < 60 * 6 && (over < 0 || !boss.IsOnFloor()); i++)
         {
             await Ticks(1);
-            if (boss.Feet.X < player.GlobalPosition.X - Units.Px(1f)) over = i + 1;
+            legs.Sample(boss);
+            if (over < 0 && boss.Feet.X < player.GlobalPosition.X - Units.Px(1f)) over = i + 1;
         }
         Expect(over >= 0, $"pixolotl's rules: cornered against a wall by a player 3 m off, she never got past them (her feet {M(wall - boss.Feet.X)} m from the wall)");
         Expect((Rule(boss, "vault")?.Starts ?? 0) >= 1, "pixolotl's rules: cornered, she must vault (the vault rule never started)");
+        Expect(legs.Flew && legs.LetGoTo == null,
+            $"pixolotl's rules: her vault must hold her legs until she lands (it held them in the air: {legs.Flew}; it let them go in the air to: {legs.LetGoTo ?? "none"})");
         GD.Print($"  boss     pixo corner    a wall at her back, a player 3 m off: over them in {over * Tick:0.0} s ({Rule(boss, "vault")?.Starts ?? 0} vault)");
         await Strike(stage);
     }

@@ -2,6 +2,40 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A line that counts physics ticks to something a process frame does follows the frame pace — five caveats (v0.22.14, the `game-start` session: BossFightCheck's seven paced lines)
+
+- **Judge a boss's tell on her own clock, never in ticks.** *Symptom:* "her rules: she waited 0.53 s with the player in
+  her cone before cutting; her tell is 0.30 s", and the same for Pixolotl and Cleopastar, on every run with eight ticks
+  in a process frame. *Cause:* her tell clock (`TellProgress`) steps once a decision, by the decision's time, and a
+  decision comes every `decisionSec` (0.15 s) rounded up to whole frames. A frame of eight ticks is 0.13 s, so a
+  decision comes every two frames (0.27 s) and a 0.30 s tell is over on the second, at 0.53 s; the probe allowed 0.2 s
+  over. Measured, she strikes at 0.30 s with 1 or 3 ticks a frame, 0.33 s with 2 or 5, 0.40 s with 4 or 6, 0.53 s with
+  8: always on the first decision her tell allowed. *Rule:* `ExpectTell` over a `TellWatch`: when she strikes, her
+  clock has run her whole tell; at the decision before, it had not; and it kept the game's time (the frames' clock moved
+  as far since the sighting began, within 0.02 s). *Why:* a bound in ticks holds only the decision grid it was tuned on;
+  the three facts hold at every pace, and together they still catch a tell clock at half speed or a tell a decision long.
+- **Time a thing a frame steps by the frames' clock, between frame edges.** *Symptom:* "boss ult: in a second of
+  nothing his ring rose 10.7; it fills 10 a second". *Cause:* the ring fills on the body's process frames, by each
+  frame's time, and 60 ticks held 7 or 8 frames of eight ticks (0.93 or 1.07 s of filling). *Rule:* the check keeps
+  the frames' clock (`_frames`, `_frameSeconds`, summed in its own `_Process`, which runs before the stage) and times
+  the ring between two frame edges (`FrameEdge`: the first tick after a frame), where the frames and the ticks have
+  carried the same game time, whichever loop fills it.
+- **Read a timer a cast sets in the cast's own cue.** *Symptom:* "her notch: after Blush its cooldown read 6.88 s; hers
+  is 7" with eight ticks a frame; read on the first tick after the cast instead, it still read 6.87. *Cause:*
+  Pomegraknight's timers run down at the end of the frame she casts in (`Pomegraknight._Process`: the kit's turn, then
+  `TickTimers`), so any read after the cast is a frame short, and a frame can be 0.13 s. *Rule:* read it in the
+  `s1.cast` cue, emitted on the line after the cooldown is set (a cousin of v0.17.8's "read a timer a hit sets inside
+  `CueBus.HitLanded`").
+- **Two taps of one button need a release between them: wait for frames, not ticks.** *Symptom:* "black prison: Q on a
+  full ring opened no prison" with six ticks a frame and with eight. *Cause:* the probe tapped Q on an empty ring and,
+  ten ticks later, on a full one; a tap is pressed on the pad's next process frame and let go on the one after, and ten
+  ticks held a single frame, so the second tap read as the same hold (v0.15.5 said "a few ticks"; it is two frames).
+  *Rule:* `TicksAndFrames(10, 2)`: at least ten ticks and two frames.
+- **A line that fails at one pace on every run can be right.** "cleopastar's rules: cornered against a wall … she never
+  got past them" (4 and 8 ticks a frame) was her vault letting go of her legs in mid-air, a game bug
+  (`fableland-foes-bosses`, v0.22.14): the game was mended, and the corner probes now also hold the vault on her legs
+  until she lands. Sweep the paces, then read the failing line's cause before loosening it.
+
 ### A probe that gives a fight a number of seconds, or times a walk by its count of ticks, fails now and then on a healthy build — four caveats (v0.22.13, the `game-start` session: BossFightCheck)
 
 - **Wait for the moves, bounded; do not give a fight a number of seconds.** *Symptom:* "her fight on The Royal
@@ -24,8 +58,8 @@ Part of the `fableland-headless-checks` skill: caveats moved word for word from 
   checks: no line differing; two runs at the usual pace differ in 18 of 67). Across paces her fight on the Royal
   Garden is three fights: her tornado first after 13.7 s and the rest 5.3 s later (1 and 3 ticks a frame); a seed
   first after 6.5 s and the rest 19.3 s later (2 and 5); her tornado after 9.5 s and the rest 9.9 s later (4). That
-  is the cause above, seen. The same sweep names the other lines of that check that follow the pace, **not mended**:
-  at 4 ticks a frame "cleopastar's rules: cornered against a wall by a player 4 m off, she never got past them"; at 6
+  is the cause above, seen. The same sweep names the other lines of that check that follow the pace (all mended in
+  v0.22.14, the caveats above): at 4 ticks a frame "cleopastar's rules: cornered against a wall by a player 4 m off, she never got past them"; at 6
   "black prison: Q on a full ring opened no prison"; at 8 those two and five more (three bosses' tells read 0.53 s
   against 0.30 s, "in a second of nothing his ring rose 10.7; it fills 10 a second", "after Blush its cooldown read
   6.88 s; hers is 7"). At 8 ticks a frame a process frame is 0.13 s of game time, and whatever steps once a frame (a

@@ -94,12 +94,19 @@ public partial class BossFightCheck
         BossPomegraknight boss = StagePome(stage, at);
         float hp = player.CurrentHP;
         var swings = new List<int>();
-        int tick = 0, reached = -1, seen = -1;
-        float speedAtCut = -1f;
+        int tick = 0, reached = -1;
+        float speedAtCut = -1f, clockAtCut = -1f;
+        double framesAtCut = -1;
+        var watch = new TellWatch();
         void Heard(Cue cue)
         {
             if (!ReferenceEquals(cue.Source, boss) || cue.Action != "ba.swing") return;
-            if (swings.Count == 0) speedAtCut = Mathf.Abs(boss.Velocity.X);
+            if (swings.Count == 0)
+            {
+                speedAtCut = Mathf.Abs(boss.Velocity.X);
+                clockAtCut = boss.TellProgress;
+                framesAtCut = _frameSeconds;
+            }
             swings.Add(tick);
         }
         CueBus.Raised += Heard;
@@ -109,22 +116,19 @@ public partial class BossFightCheck
             {
                 await Ticks(1);
                 if (reached < 0 && boss.GlobalPosition.DistanceTo(player.GlobalPosition) - player.HitRadius <= boss.SlashRange) reached = tick;
-                if (seen < 0 && boss.TellProgress >= 0f) seen = tick;
+                if (swings.Count == 0) watch.Sample(boss.TellProgress, tick, _frameSeconds);
             }
         }
         finally
         {
             CueBus.Raised -= Heard;
         }
+        int seen = watch.Seen;
         Expect(reached >= 0 && reached < 60 * 3, $"her rules: a player 12 m off on the flat was not in her reach within 3 s (reached at {reached * Tick:0.0} s)");
         Expect(swings.Count >= 1, "her rules: with a player in her reach she never cut");
         if (swings.Count >= 1 && seen >= 0)
         {
-            float tell = (swings[0] - seen) * Tick;
-            Expect(tell >= BossPomegraknight.TellSeconds - 0.02f,
-                $"her rules: she cut {tell:0.00} s after she first saw the player in her cone; her tell is {BossPomegraknight.TellSeconds:0.00} s");
-            Expect(tell <= BossPomegraknight.TellSeconds + 0.2f,
-                $"her rules: she waited {tell:0.00} s with the player in her cone before cutting; her tell is {BossPomegraknight.TellSeconds:0.00} s");
+            ExpectTell("her rules", "cut", BossPomegraknight.TellSeconds, watch, clockAtCut, framesAtCut);
             Expect(speedAtCut >= 0f && speedAtCut < Units.Px(2f),
                 $"her rules: she must stand to cut (moving {M(speedAtCut)} m/s at her first swing)");
         }
@@ -132,7 +136,7 @@ public partial class BossFightCheck
         Expect(player.CurrentHP < hp, "her rules: her combo did not hurt a player standing in it");
         var gaps = new List<string>();
         for (int i = 1; i < swings.Count; i++) gaps.Add(((swings[i] - swings[i - 1]) * Tick).ToString("0.00"));
-        GD.Print($"  boss     her tell       reaches a player 12 m off in {reached * Tick:0.0} s · first cut {(swings.Count > 0 && seen >= 0 ? (swings[0] - seen) * Tick : -1f):0.00} s after she sees them in her cone, standing · swings {swings.Count}, gaps {string.Join(" / ", gaps)} s · cost the player {hp - player.CurrentHP:0} HP");
+        GD.Print($"  boss     her tell       reaches a player 12 m off in {reached * Tick:0.0} s · first cut {(swings.Count > 0 && seen >= 0 ? (swings[0] - seen) * Tick : -1f):0.00} s after she sees them in her cone (her tell clock {clockAtCut:0.00} s, the decision before {watch.BeforeStrike(clockAtCut):0.00} s), standing · swings {swings.Count}, gaps {string.Join(" / ", gaps)} s · cost the player {hp - player.CurrentHP:0} HP");
         await Strike(stage);
     }
 
@@ -153,6 +157,10 @@ public partial class BossFightCheck
         {
             if (!ReferenceEquals(cue.Source, boss) || cue.Action != "s1.cast" || blushed >= 0) return;
             blushed = tick;
+            // Read as she casts: her timers run down later in the same frame (Pomegraknight._Process), so a read on
+            // the next tick is a frame short, and a cooldown added to a count of ticks read 6.88 s when a frame held
+            // eight ticks (v0.22.14).
+            cooldown = boss.ShiftCooldown.Remaining;
         }
         void Landed(HitCue hit)
         {
@@ -169,7 +177,6 @@ public partial class BossFightCheck
                 await Ticks(1);
                 if (boss.TornadoSpinning) spun = tick;
             }
-            if (blushed >= 0) cooldown = boss.ShiftCooldown.Remaining + (tick - blushed) * Tick;
             if (spun >= 0)
             {
                 // Set the player down 5 m from her, on her other side: out of the box (4 m either side).
@@ -196,7 +203,7 @@ public partial class BossFightCheck
         }
         Expect(blushed >= 0 && blushed < 60, $"her rules: Blush ready and the player 5 m off, she did not blush within a second (at {blushed * Tick:0.00} s)");
         Expect(spun >= 0 && spun - blushed < 60, $"her rules: after Blush she did not spin the Fire Tornado within a second ({(spun - blushed) * Tick:0.00} s)");
-        Expect(Mathf.Abs(cooldown - 7f) < 0.1f, $"her notch: after Blush its cooldown read {cooldown:0.00} s; hers is 7");
+        Expect(Mathf.Abs(cooldown - 7f) < 0.1f, $"her notch: as she blushed its cooldown read {cooldown:0.00} s; hers is 7");
         Expect(across < Units.Px(1.5f) && spinningWhenBack,
             $"her rules: set down 5 m off mid-spin, she came back to {M(across)} m across (spinning: {spinningWhenBack}); she must walk onto the player");
         Expect(hits.Count >= 2, $"her rules: the Fire Tornado's ticks hurt the player {hits.Count} time(s); a spin on them lands at least two");

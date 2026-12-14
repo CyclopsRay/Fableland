@@ -19,5 +19,5 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read the file below that 
 
 ## Files
 
-- `references/timing.md`: Time in a check: physics ticks and process frames under the x8 speed-up, a fixed frame pace (`--fixed-fps`) to find what follows the pace, VirtualPad taps and holds, real-time limits, flaky waits, measuring physics.
+- `references/timing.md`: Time in a check: physics ticks and process frames under the x8 speed-up, a fixed frame pace (`--fixed-fps`) to find what follows the pace, the frames' clock and frame edges, a boss's tell on her own clock, VirtualPad taps and holds, real-time limits, flaky waits, measuring physics.
 - `references/premises-and-proof.md`: What a check proves: premises read from the state, mutation runs, lookups that must also say none, restored sources, probes that start in the wrong place.

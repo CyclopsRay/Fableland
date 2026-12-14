@@ -130,13 +130,17 @@ public partial class BossFightCheck
         CharacterController player = StillPlayer(stage, at.X - Units.Px(26f));
         BossCleopastar boss = StageCleo(stage, at);
         float hp = player.CurrentHP;
-        int tick = 0, reached = -1, seen = -1, thrown = -1, hurt = -1;
-        float acrossAtThrow = -1f, damage = 0f;
+        int tick = 0, reached = -1, thrown = -1, hurt = -1;
+        float acrossAtThrow = -1f, damage = 0f, clockAtThrow = -1f;
+        double framesAtThrow = -1;
+        var watch = new TellWatch();
         void Heard(Cue cue)
         {
             if (thrown >= 0 || !ReferenceEquals(cue.Source, boss) || cue.Action != "ba.shot") return;
             thrown = tick;
             acrossAtThrow = Mathf.Abs(boss.GlobalPosition.X - player.GlobalPosition.X);
+            clockAtThrow = boss.TellProgress;
+            framesAtThrow = _frameSeconds;
         }
         void Landed(HitCue hit)
         {
@@ -153,7 +157,7 @@ public partial class BossFightCheck
             {
                 await Ticks(1);
                 if (reached < 0 && Mathf.Abs(boss.GlobalPosition.X - player.GlobalPosition.X) <= Units.Px(BossCleopastar.ReachAcrossMetres)) reached = tick;
-                if (seen < 0 && boss.TellProgress >= 0f) seen = tick;
+                if (thrown < 0) watch.Sample(boss.TellProgress, tick, _frameSeconds);
                 if (boss.StarInFlight is { } star)
                 {
                     mine++;
@@ -166,13 +170,12 @@ public partial class BossFightCheck
             CueBus.Raised -= Heard;
             CueBus.HitLanded -= Landed;
         }
+        int seen = watch.Seen;
         Expect(reached >= 0 && reached < 60 * 3, $"cleopastar's rules: a player 26 m off on the flat was not in her reach within 3 s (at {reached * Tick:0.0} s)");
         Expect(thrown >= 0, "cleopastar's rules: with a player in her reach she never threw a star");
         if (thrown >= 0 && seen >= 0)
         {
-            float tell = (thrown - seen) * Tick;
-            Expect(tell >= BossCleopastar.TellSeconds - 0.02f && tell <= BossCleopastar.TellSeconds + 0.2f,
-                $"cleopastar's rules: she threw {tell:0.00} s after the player came into her reach; her tell is {BossCleopastar.TellSeconds:0.00} s");
+            ExpectTell("cleopastar's rules", "threw", BossCleopastar.TellSeconds, watch, clockAtThrow, framesAtThrow);
             Expect(acrossAtThrow >= Units.Px(BossCleopastar.KeepAwayMetres),
                 $"cleopastar's rules: she threw from {M(acrossAtThrow)} m; she keeps a player at least {BossCleopastar.KeepAwayMetres} m off");
         }
@@ -190,7 +193,7 @@ public partial class BossFightCheck
         await Ticks(2);
         Expect(hersOut >= 1 && mirror.Side == CombatSide.Player && mirror.Stars.Count == 0,
             $"cleopastar's sides: a player's Cleopastar set down with {hersOut} of the boss's stars out adopted {mirror.Stars.Count} of them");
-        GD.Print($"  boss     cleo reach     a player 26 m off: in her reach at {reached * Tick:0.0} s · her first star {(thrown >= 0 && seen >= 0 ? (thrown - seen) * Tick : -1f):0.00} s after, from {M(acrossAtThrow)} m · Foe-side in flight · first star hit at {hurt * Tick:0.0} s for {damage:0.0} · a player's Cleopastar adopted {mirror.Stars.Count} of her {hersOut}");
+        GD.Print($"  boss     cleo reach     a player 26 m off: in her reach at {reached * Tick:0.0} s · her first star {(thrown >= 0 && seen >= 0 ? (thrown - seen) * Tick : -1f):0.00} s after (her tell clock {clockAtThrow:0.00} s, the decision before {watch.BeforeStrike(clockAtThrow):0.00} s), from {M(acrossAtThrow)} m · Foe-side in flight · first star hit at {hurt * Tick:0.0} s for {damage:0.0} · a player's Cleopastar adopted {mirror.Stars.Count} of her {hersOut}");
         await Strike(stage);
     }
 
@@ -230,13 +233,17 @@ public partial class BossFightCheck
         CharacterController player = StillPlayer(stage, wall - Units.Px(5f));
         player.Invincible = true;
         int over = -1;
-        for (int i = 0; i < 60 * 6 && over < 0; i++)
+        var legs = new VaultWatch();
+        for (int i = 0; i < 60 * 6 && (over < 0 || !boss.IsOnFloor()); i++)
         {
             await Ticks(1);
-            if (boss.Feet.X < player.GlobalPosition.X - Units.Px(1f)) over = i + 1;
+            legs.Sample(boss);
+            if (over < 0 && boss.Feet.X < player.GlobalPosition.X - Units.Px(1f)) over = i + 1;
         }
         Expect(over >= 0, $"cleopastar's rules: cornered against a wall by a player 4 m off, she never got past them (her feet {M(wall - boss.Feet.X)} m from the wall)");
         Expect((Rule(boss, "vault")?.Starts ?? 0) >= 1, "cleopastar's rules: cornered, she must vault (the vault rule never started)");
+        Expect(legs.Flew && legs.LetGoTo == null,
+            $"cleopastar's rules: her vault must hold her legs until she lands (it held them in the air: {legs.Flew}; it let them go in the air to: {legs.LetGoTo ?? "none"})");
         GD.Print($"  boss     cleo corner    a wall at her back, a player 4 m off: over them in {over * Tick:0.0} s ({Rule(boss, "vault")?.Starts ?? 0} vault)");
         await Strike(stage);
     }

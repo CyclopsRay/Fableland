@@ -153,9 +153,11 @@ public partial class BossCleopastar : Cleopastar, IBossFighter
         if (_vaultLeft > 0f) _vaultLeft -= dt;
         if (_diveLeft > 0f) _diveLeft -= dt;
         // Left the floor: the rule that held her legs keeps them until she is down again. Her Duat has no
-        // floor and its own rule.
+        // floor and its own rule. A vault is begun by "flee", which still holds when she leaves the floor, so a
+        // vault under way names her legs in the air: it keeps them until she lands (FOES.gdd §8, "for 0.8 s and on
+        // until she lands"; before v0.22.14 "flee" took them back in mid-air when the 0.8 s ran out).
         if (_senses.OnFloor || Duat != null) _airLegs = null;
-        else _airLegs ??= _brain.Rules.Holding(BossBrain.Move)?.Name ?? "";
+        else _airLegs ??= _vaultLeft > 0f ? "vault" : _brain.Rules.Holding(BossBrain.Move)?.Name ?? "";
         SeeFromDuat();
     }
 
