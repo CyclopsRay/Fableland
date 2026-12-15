@@ -1,0 +1,135 @@
+{
+  "id": "bm.yinzhu_pavilion",
+  "displayName": "Yinzhu Pavilion",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/yinzhu_pavilion.png",
+    "pivot": [
+      448,
+      1120
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -248,
+          -120
+        ],
+        [
+          -144,
+          -136
+        ],
+        [
+          72,
+          -160
+        ],
+        [
+          216,
+          -184
+        ],
+        [
+          368,
+          -136
+        ]
+      ],
+      "tags": [
+        "balcony"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -400,
+          -488
+        ],
+        [
+          -304,
+          -496
+        ],
+        [
+          -160,
+          -544
+        ],
+        [
+          160,
+          -616
+        ],
+        [
+          288,
+          -512
+        ],
+        [
+          376,
+          -480
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -328,
+          -864
+        ],
+        [
+          -224,
+          -864
+        ],
+        [
+          -24,
+          -944
+        ],
+        [
+          120,
+          -1000
+        ],
+        [
+          224,
+          -912
+        ],
+        [
+          320,
+          -872
+        ],
+        [
+          376,
+          -856
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-L1-gazebo",
+    "piece": 1,
+    "boxInSheet": [
+      35,
+      3,
+      1090,
+      1376
+    ],
+    "scale": 0.81573,
+    "scaleX": 0.84929,
+    "input": "BM-L1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-16",
+    "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY the single light open Chinese two-storey wooden pavilion above the rock, exactly the architectural character of the reference. Vertical 4:5. Reconstruct the complete pavilion from the tip of the upper finials to the feet of the short support piers underneath the lowest deck, fully intact as an independent piece of architecture. Match the large sweep of TWO charcoal blue-grey tiled roofs with lifted corners, the warm raw honey ochre beams, thin posts, thin railings, airy empty floors, the single golden lantern hanging from the far left of the lower eave. Three-quarter side view like original, corner just right of centre, with a subtle diagonal rising to that corner along the lower wooden balcony. Two levels, two roofs only. Supporting wooden stilts extend a short way beneath the lowest deck so it could sit on an uneven hilltop. The building stands alone with bright magenta visible between every column. Absolutely NO stone, mountain, cliff, rock, bushes, trees, vegetation, ground, wall or stairs, no extra building. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the entire subject isolated, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, bamboo, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

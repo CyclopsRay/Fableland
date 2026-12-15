@@ -177,6 +177,11 @@ change workflow and leave a pointer here.*
 
 ## Art direction (the owner's ideas)
 
+- **Wulin as a vertical storybook** (owner, 2026-12-15). Keep the coloured ink and visible strokes
+  of studies A and B. Give each fight one landmark and one use of height. Cross between banks at
+  望月楼, change sides through bamboo at 吟竹阁, recover a fall on the pine at 怀松观.
+  Graduated to [WulinMaps.gdd](WulinMaps.gdd). [Captures and movement studies](WulinMaps/README.md).
+
 - **A palette that sets the battlefield apart from decoration and background.** The owner,
   2026-11-29: "for the standable part it should be lighter, for now. But we also can make future
   edition, for example, create a palate to distinguish the front battlefield and the

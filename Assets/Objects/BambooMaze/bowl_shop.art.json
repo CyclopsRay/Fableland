@@ -1,0 +1,71 @@
+{
+ "kind": "bm.bowl_shop",
+ "category": "prop",
+ "sprite": "bowl_shop.png",
+ "sizePx": [
+  606,
+  397
+ ],
+ "sizeM": [
+  9.47,
+  6.2
+ ],
+ "pivotPx": [
+  303.0,
+  397
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -191.0,
+     -381.0
+    ],
+    [
+     -143.0,
+     -374.0
+    ],
+    [
+     1.0,
+     -370.0
+    ],
+    [
+     129.0,
+     -370.0
+    ],
+    [
+     161.0,
+     -378.0
+    ]
+   ],
+   "tags": [
+    "rooftop"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "BM-S1-east",
+  "piece": 3,
+  "boxInSheet": [
+   1456,
+   266,
+   2100,
+   688
+  ],
+  "scale": 0.94076,
+  "scaleX": 0.94099,
+  "mirrored": true,
+  "input": "BM-S1-C",
+  "model": "OpenAI ImageGen (built-in)",
+  "time": "2026-12-16",
+  "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Extract and complete ONLY THREE separate individual Jiangnan houses from the RIGHT of the concept. Wide landscape frame. Arrange side by side in one row, flat bases aligned, the tall house in the middle, clear 8 percent magenta gaps. One house per third, no connecting elements. LEFT: one slim airy two-storey riverside guesthouse with black tiled roof cantilevering leftward on open wooden stilts, one lantern and a white plaster side wall on right. MIDDLE: One tall whitewashed gabled house with a beautiful stepped horse head firewall on RIGHT, wide slate black tiled eave at top pointing to the left, glowing golden windows. RIGHT: small inviting single storey shop with warm glow, white cloth awning under a dark tile roof, stall with dishes, front facing table and stools. Each single house standing independently, entirely visible. Do not include willow, tower, any trees or attached buildings. Side elevation, very legible near-horizontal sunlit top to each roof. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+  "source": "Codex image generation",
+  "pipeline": "Tools/realm_art/bm_objects.py"
+ }
+}

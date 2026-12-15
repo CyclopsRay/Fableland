@@ -1,0 +1,468 @@
+{
+ "kind": "bm.ancient_pine",
+ "category": "prop",
+ "sprite": "ancient_pine.png",
+ "sizePx": [
+  1152,
+  1408
+ ],
+ "sizeM": [
+  18.0,
+  22.0
+ ],
+ "pivotPx": [
+  0.0,
+  1408
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -384.0,
+     -1184.0
+    ],
+    [
+     -64.0,
+     -1264.0
+    ],
+    [
+     128.0,
+     -1216
+    ],
+    [
+     320.0,
+     -1280
+    ],
+    [
+     672.0,
+     -1200.0
+    ]
+   ],
+   "tags": [
+    "ledge"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -832.0,
+     -2048
+    ],
+    [
+     -448.0,
+     -2224.0
+    ],
+    [
+     -256.0,
+     -2224.0
+    ],
+    [
+     32.0,
+     -2128.0
+    ],
+    [
+     256.0,
+     -2240
+    ],
+    [
+     544.0,
+     -2320.0
+    ],
+    [
+     832.0,
+     -2240
+    ]
+   ],
+   "tags": [
+    "ledge"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -256.0,
+     -3552.0
+    ],
+    [
+     64.0,
+     -3424.0
+    ],
+    [
+     256.0,
+     -3488.0
+    ],
+    [
+     576.0,
+     -3280.0
+    ],
+    [
+     864.0,
+     -3296.0
+    ]
+   ],
+   "tags": [
+    "ledge"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -256.0,
+     -4080.0
+    ],
+    [
+     0.0,
+     -4096
+    ],
+    [
+     256.0,
+     -4048.0
+    ],
+    [
+     512.0,
+     -4096
+    ]
+   ],
+   "tags": [
+    "ledge"
+   ]
+  },
+  {
+   "role": "soft",
+   "geometry": "polygon",
+   "points": [
+    [
+     624.0,
+     -704
+    ],
+    [
+     832.0,
+     -704
+    ],
+    [
+     960.0,
+     -1088
+    ],
+    [
+     960.0,
+     -1408
+    ],
+    [
+     768.0,
+     -1408
+    ],
+    [
+     640.0,
+     -1152
+    ]
+   ],
+   "tags": [
+    "trunk"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  },
+  {
+   "role": "soft",
+   "geometry": "polygon",
+   "points": [
+    [
+     768.0,
+     -1600
+    ],
+    [
+     960.0,
+     -1600
+    ],
+    [
+     1056.0,
+     -2112
+    ],
+    [
+     832.0,
+     -2304
+    ],
+    [
+     640.0,
+     -2240
+    ],
+    [
+     768.0,
+     -2048
+    ]
+   ],
+   "tags": [
+    "trunk"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  },
+  {
+   "role": "soft",
+   "geometry": "polygon",
+   "points": [
+    [
+     768.0,
+     -2496
+    ],
+    [
+     960.0,
+     -2496
+    ],
+    [
+     1088.0,
+     -2816
+    ],
+    [
+     1088.0,
+     -3200
+    ],
+    [
+     832.0,
+     -3328
+    ],
+    [
+     896.0,
+     -2816
+    ]
+   ],
+   "tags": [
+    "trunk"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  },
+  {
+   "role": "soft",
+   "geometry": "ellipse",
+   "centre": [
+    0.0,
+    -1328.0
+   ],
+   "radii": [
+    368.0,
+    96.0
+   ],
+   "tags": [
+    "crown"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  },
+  {
+   "role": "soft",
+   "geometry": "ellipse",
+   "centre": [
+    -704.0,
+    -2256.0
+   ],
+   "radii": [
+    432.0,
+    128
+   ],
+   "tags": [
+    "crown"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  },
+  {
+   "role": "soft",
+   "geometry": "ellipse",
+   "centre": [
+    -192.0,
+    -2448.0
+   ],
+   "radii": [
+    368.0,
+    128
+   ],
+   "tags": [
+    "crown"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  },
+  {
+   "role": "soft",
+   "geometry": "ellipse",
+   "centre": [
+    -128.0,
+    -3616.0
+   ],
+   "radii": [
+    352.0,
+    112.0
+   ],
+   "tags": [
+    "crown"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  },
+  {
+   "role": "soft",
+   "geometry": "ellipse",
+   "centre": [
+    576.0,
+    -3792.0
+   ],
+   "radii": [
+    256,
+    96.0
+   ],
+   "tags": [
+    "crown"
+   ],
+   "tuning": "softvolume.bm_pine",
+   "soft": {
+    "medium": true
+   }
+  }
+ ],
+ "parts": [
+  {
+   "name": "r0c0",
+   "sprite": "pine_crown.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    -1152.0,
+    -4224
+   ],
+   "sizePx": [
+    1152,
+    1408
+   ],
+   "sizeM": [
+    18.0,
+    22.0
+   ]
+  },
+  {
+   "name": "r0c1",
+   "sprite": "ancient_pine_r0c1.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    0.0,
+    -4224
+   ],
+   "sizePx": [
+    1152,
+    1408
+   ],
+   "sizeM": [
+    18.0,
+    22.0
+   ]
+  },
+  {
+   "name": "r1c0",
+   "sprite": "ancient_pine_r1c0.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    -1152.0,
+    -2816
+   ],
+   "sizePx": [
+    1152,
+    1408
+   ],
+   "sizeM": [
+    18.0,
+    22.0
+   ]
+  },
+  {
+   "name": "r1c1",
+   "sprite": "ancient_pine_r1c1.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    0.0,
+    -2816
+   ],
+   "sizePx": [
+    1152,
+    1408
+   ],
+   "sizeM": [
+    18.0,
+    22.0
+   ]
+  },
+  {
+   "name": "r2c0",
+   "sprite": "ancient_pine_r2c0.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    -1152.0,
+    -1408
+   ],
+   "sizePx": [
+    1152,
+    1408
+   ],
+   "sizeM": [
+    18.0,
+    22.0
+   ]
+  }
+ ],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "BM-H1-near",
+  "piece": 1,
+  "boxInSheet": [
+   0,
+   0,
+   887,
+   1774
+  ],
+  "scale": 2.38106,
+  "scaleX": 2.59752,
+  "input": "BM-H1-A",
+  "model": "OpenAI ImageGen (built-in)",
+  "time": "2026-12-15 01:44",
+  "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Layer extraction, identical tall 1:2 portrait. Keep ONLY the majestic ancient dark foreground pine connected to its roots at bottom right with exactly FOUR long gnarled main boughs reaching left at staggered heights and their green flattened needle tufts. Match precise shape and spacing, continue through top edge, trunk runs along right edge. Emphasise warm white lit top surfaces of upper bark and tufts with bold dry brush. Remove gate, walls, stairs, waterfall, mountain, sky, path, mist and all ground. EVERYTHING ELSE including all gaps inside the tree is completely flat vibrant pure magenta #ff00ff chroma key. No cast shadows, no pink on the subject. No text, labels, border, UI, watermark, people or characters.",
+  "source": "Codex image generation",
+  "pipeline": "Tools/realm_art/bm_objects.py"
+ }
+}

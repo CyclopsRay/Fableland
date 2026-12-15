@@ -2,6 +2,35 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Cut a house at one scale, mirror it in the cutter, trace its roofs from the paint (v0.22.15, 望月楼)
+
+- **Symptom** — Three east-bank houses of 望月楼 stood the wrong way round, their white gables to the east, waiting
+  to be flipped in the map. Every house was fitted to a typed width and height at two scales: the high gable stood at
+  0.59 of its painted width. Their landings were typed by eye as flat runs at round heights, off the curved paint.
+  **Rule** — Give `piece()` one measure (`h=` or `w=`) so a painting keeps its proportions. Turn a house with
+  `mirror=True` in the cutter, so its picture, its lines and its provenance turn together; never `FlipX` it in a map.
+  Trace a roof with `roof(obj, tag, x0, x1)`: it follows the edge where air meets paint, a sixteenth of a metre in. Tag
+  a landing by what it is: `rooftop`, `ledge` for a white wall's flat cap, `balcony` for a gallery floor. Measure a
+  gallery's floor beam, not its rail. `eave` is not a standing tag. **Why** — A stretched painting is forbidden
+  (v0.22.6). A flip in the map leaves the editor's library showing the house the other way round. A roof's painted edge
+  curves to its upturned tips; a flat line typed over it floats in one place and sinks in another.
+
+### Draw the crag before laying out the climb (v0.22.15, 吟竹阁)
+
+Evenly spaced horizontal turf bands made the mountain read as stairs. Extract the
+crag and the open pavilion independently from the concept. Check the overlapping
+posts and summit in the renderer, then follow the existing rock shoulders with
+short sloped lines. Keeping platform measurements out of the art prompt preserves
+the irregular washes and lets the editor move the two parts independently.
+
+### A tall landmark needs one pivot and several textures (v0.22.15, Wulin)
+
+A whole pine rendered in Godot but failed the registry's 2048 px limit. Split both axes
+after measuring the whole sprite. Keep its original pivot in the base slice, express each
+part's `at` relative to that point and supply `pivotPx` in its art sidecar. The importer
+reads `pivotPx` before emitting the runtime `pivot`. Changing the origin after measuring
+would move the landings away from the boughs.
+
 ### Fit a painted block by its top's length, at one scale — a caveat (v0.22.6, the `yard` agent of the `game-start` session: the Hollow Yard's 16 m dais)
 
 - **`fableland-realm-art` (cutting): fit a painted block to its cells by its top's length, at one scale.** Symptom:

@@ -1,0 +1,137 @@
+{
+  "id": "bm.east_court",
+  "displayName": "East Court",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/east_court.png",
+    "pivot": [
+      523.5,
+      1024
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -440.3,
+          -1000
+        ],
+        [
+          -424.7,
+          -992
+        ],
+        [
+          -377.7,
+          -992
+        ],
+        [
+          -299.5,
+          -1001
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -241.9,
+          -902
+        ],
+        [
+          -139.5,
+          -914
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -81.9,
+          -828
+        ],
+        [
+          83,
+          -810
+        ],
+        [
+          116,
+          -822
+        ],
+        [
+          132.5,
+          -819
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          164.5,
+          -767
+        ],
+        [
+          308.5,
+          -698
+        ],
+        [
+          420.5,
+          -658
+        ],
+        [
+          452.5,
+          -655
+        ],
+        [
+          468.5,
+          -643
+        ],
+        [
+          484.5,
+          -640
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-S1-east",
+    "piece": 2,
+    "boxInSheet": [
+      716,
+      20,
+      1399,
+      688
+    ],
+    "scale": 1.53293,
+    "scaleX": 1.53294,
+    "mirrored": true,
+    "input": "BM-S1-C",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-16",
+    "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Extract and complete ONLY THREE separate individual Jiangnan houses from the RIGHT of the concept. Wide landscape frame. Arrange side by side in one row, flat bases aligned, the tall house in the middle, clear 8 percent magenta gaps. One house per third, no connecting elements. LEFT: one slim airy two-storey riverside guesthouse with black tiled roof cantilevering leftward on open wooden stilts, one lantern and a white plaster side wall on right. MIDDLE: One tall whitewashed gabled house with a beautiful stepped horse head firewall on RIGHT, wide slate black tiled eave at top pointing to the left, glowing golden windows. RIGHT: small inviting single storey shop with warm glow, white cloth awning under a dark tile roof, stall with dishes, front facing table and stools. Each single house standing independently, entirely visible. Do not include willow, tower, any trees or attached buildings. Side elevation, very legible near-horizontal sunlit top to each roof. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

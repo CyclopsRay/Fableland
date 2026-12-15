@@ -1,0 +1,51 @@
+{
+  "id": "bm.distant_thicket",
+  "displayName": "Distant Thicket",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/distant_thicket.png",
+    "pivot": [
+      352,
+      1216
+    ]
+  },
+  "colliders": [],
+  "parts": [
+    {
+      "name": "r0c0",
+      "at": [
+        -352,
+        -2432
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/distant_thicket_r0c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-L1-fringe",
+    "piece": 2,
+    "boxInSheet": [
+      519,
+      181,
+      1008,
+      1509
+    ],
+    "scale": 1.83133,
+    "scaleX": 1.43967,
+    "input": "BM-L1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-16",
+    "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY two distinct background clusters of bamboo, in a portrait format 2:3 sprite sheet. Two groups separated left and right with a generous fully blank key-colour vertical gutter. These are airy, soft distant silhouettes painted with pale celadon and cool muted blue-green washes with sparse touches of brighter green. Soft graceful tapering pointed green leaves, visible ink texture on the segmented shafts. Left group: slender, very tall, three close-together incredibly tall straight cool green bamboo canes, stems to the left of the silhouette and sprays of long slim curling brushstroke leaves arching out to the right, spreading at the very top. Right group: a wild thicket of 6 much thinner gently leaning stalks with sprays blowing out to the LEFT, denser through the lower half. Irregular spacing and very different heights within each cluster. No rocks, ground, hill, buildings or animals. Show full height to ground of both groups of thin stems, no floor or ground beneath them, continue stems down to a shared baseline. No atmosphere outside the plants. Make the painted leaves and stalks opaque; pure magenta in every space between them. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

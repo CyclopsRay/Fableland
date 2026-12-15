@@ -1,0 +1,58 @@
+# Wulin · the first colour-ink arenas
+
+The first three maps join the existing BM pool for Claim, Protect, Destroy and Slaughter. Keep the boss and existing maps available. Hostile walkers enter on solid ground and selected ledges. Flyers can close from either side at several heights. Existing BM movement rules apply. No mission requires a mobility skill.
+
+| Map | Band | Metres | Walker / flyer | Decision |
+| --- | --- | --- | --- | --- |
+| 望月楼 | sea-level | 68 × 36 | 40 / 60 | Walk across the moon bridge or spend the second jump crossing between roofs. |
+| 吟竹阁 | low-ground | 48 × 48 | 45 / 55 | Climb the central pavilion or transfer through the bamboo while a ledge is occupied. |
+| 怀松观 | high-ground | 36 × 72 | 30 / 70 | Recover a fall at a crown or commit to the next sunlit length of trunk. |
+
+## 望月楼 · west bank
+
+Measure x east from the map edge and height from the riverbank. Every house is cut at one scale with its white gable to the west (v0.22.15). The east bank's three are mirrored in the cutter, never flipped in the map. A white wall's flat cap takes a landing on every house. The turned corners, windows, posts and gallery rails stay clear. The tiers alternate between the river side and the west side as they climb, so each asks for a step sideways. A double jump can skip one.
+
+| Landing | x range in m | Height in m |
+| --- | --- | --- |
+| Tea stall roof, and the gallery house's porch behind it | 12.25–17.25 | 5.8–5.9 |
+| Gallery house roof | 3.9–10.75 | 9.9 |
+| Gallery house white cap | 1.1–2.9 | 11 |
+| High gable roof | 12–17.5 | 15.35 |
+| High gable white caps | 9.9–10.8 and 6.8–9 | 17 and 18.9 |
+| Tower gallery | 3–8.45 | 20 |
+| Tower crown, the top roof's east skirt | 12.2–14.45 | 24.3–25 |
+
+## 望月楼 · the crossing
+
+The high gable's roof ends at x 17.5 m, 15.4 m up. The east court's tall white cap begins at 29.55 m, 15.6 m up: 12.06 m of air over the arch. One jump falls short and the second crosses, for all five fighters, both ways. From every higher top (the gable's caps, the tower's gallery and crown), one press spent at any moment of the fall still lands short. A single 8 m water span sits under the bridge, x 20–28 m. Protect holds the tea stall's roof at the bridge's west foot. Claim asks for the tower and the east roofs. `WangyueCrossingCheck` proves the crossing on the map as built. Score the first landing after takeoff.
+
+## 望月楼 · east bank and quay
+
+| Landing | x range in m | Height in m |
+| --- | --- | --- |
+| East court white caps | 29.55–31.75 and 32.65–34.25 | 15.6 and 14.2 |
+| East court roofs | 35.15–38.5 and 39–44 | 12.8, then 12 falling to 10 |
+| River house white cap | 42.2–44.7 | 12.7 |
+| River house roof | 46–54.5 | 12 falling to 10 |
+| Bowl shop roof | 47.5–53 | 5.85 |
+
+The east court stands at the river so its tall cap faces the west gable's roof. The river house and the bowl shop step down behind it. The willow stands at the east end, x 58.4–66.6 m, with 2 m of air between its canopy and the houses. The spring tree stands behind the tower. Both trees are scenery.
+
+Both solid banks reach under the bridge to x 20 and 28 m. Their stone lips draw in front of the bridge. The water stands 1 m below them from edge to edge. Only the 8 m channel takes swimmers, with a submerged solid at −5 m. The bridge is a one-way deck with a level 1.5 m at each end.
+
+## 吟竹阁 · the crag and the pavilion
+
+Set the two-storey pavilion behind the asymmetric summit so the rock hides part
+of the piers. Preserve the air between the two eaves and the branches on the flanks.
+The stone takes landings along the lit lower-right boulder, the left shoulder under
+the pine and the upper ochre seam. The diagonal brushwork between them stays clear.
+The gallery and both roof lines move with the pavilion. A player can approach the
+gallery from either bamboo stand while the central route is occupied.
+
+## Decisions
+
+- 2026-12-15 · Keep the ink strokes and air of the approved paintings. Fit collision after extraction. Use VK's liquid and mirror for the river. The waterfall behind the pine stays distant so the climb has one focus.
+- 2026-12-16 · The simple west tower let a fighter go straight up. The owner requested at least three layers of houses. Repaint that bank independently and alternate landing zones while preserving the other bank and the arch.
+- 2026-12-16 · The owner requested independent buildings and trees, a walkable quay in front of the arch and water across the foreground. Cut the houses individually and give each its own collision. Review the three arenas in full with DBG and nest markers.
+- 2026-12-16 · For 吟竹阁, the owner requested separate paintings of the rock and pavilion. Assemble the two silhouettes against BM-L1-A before tracing the landing surfaces.
+- 2026-12-16 · The owner found some houses mirrored and their landings and placement off. Every white wall goes on the left. Leave air between the willow and the houses on the right. Cut every house at one scale and mirror the east bank's three in the cutter. Trace each landing from the painted edge and give every white cap one. With the white walls to the west, the east roofs start 5–7 m behind their walls. The east court moves to the river and its tall cap takes the far landing. The willow moves to the east end. The map widens from 44 to 68 m, within the 52–72 m of the VK and KH maps. `WangyueCrossingCheck` holds the crossing.

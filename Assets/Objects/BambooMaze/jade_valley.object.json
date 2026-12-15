@@ -1,0 +1,79 @@
+{
+  "id": "bm.jade_valley",
+  "displayName": "Jade Valley",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/jade_valley.png",
+    "pivot": [
+      0,
+      0
+    ]
+  },
+  "colliders": [],
+  "parts": [
+    {
+      "name": "r0c0",
+      "at": [
+        -1280,
+        -1152
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/jade_valley_r0c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r0c1",
+      "at": [
+        0,
+        -1152
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/jade_valley_r0c1.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r1c0",
+      "at": [
+        -1280,
+        0
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/jade_valley_r1c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-L1-sky",
+    "piece": 1,
+    "boxInSheet": [
+      0,
+      0,
+      1184,
+      1328
+    ],
+    "scale": 1.73494,
+    "scaleX": 2.16216,
+    "input": "BM-L1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:46",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Extract just the far mountains and negative space, wide landscape frame, luminous very airy high-key. Remove grassy ground and plants and all bamboo, tower, near stones, fighter and entire central rock mound. Inpaint what was behind, soft mountains of light azurite blue with streaks of malachite, layered fading along outer thirds, leaving the central half entirely clear white rice paper, no horizon, extremely pale, misty. Full bleed background for a vertical platform game. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+ "kind": "bm.bamboo_sprouts",
+ "category": "prop",
+ "sprite": "bamboo_sprouts.png",
+ "sizePx": [
+  336,
+  184
+ ],
+ "sizeM": [
+  5.25,
+  2.88
+ ],
+ "pivotPx": [
+  168.0,
+  184.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "BM-L1-shoots",
+  "piece": 1,
+  "boxInSheet": [
+   86,
+   109,
+   1046,
+   629
+  ],
+  "scale": 0.35385,
+  "scaleX": 0.35,
+  "input": "BM-L1-A",
+  "model": "OpenAI ImageGen (built-in)",
+  "time": "2026-12-16",
+  "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY a landscape sprite sheet of TWO widely spaced small understory bamboo plants in the same vivid Chinese ink brush style. ONE left, ONE right, completely separate. LEFT: several short young cane tips, playful arch of thin stems and a spray of bright lime and jade bamboo leaves casting down and to the right, growing out of one small squat moss blue boulder like the foot of bamboo in the reference. RIGHT: airy bushy sprig of a few bright fresh green bamboo leaves reaching up and left from three thin little stems and a small cluster of grey blue pebbles. Entire silhouettes. Very different shapes, irregular. Both broader than tall, no tall bamboo canes, no big stone, no architecture. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+  "source": "Codex image generation",
+  "pipeline": "Tools/realm_art/bm_objects.py"
+ }
+}

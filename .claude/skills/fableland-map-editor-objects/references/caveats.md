@@ -2,6 +2,21 @@
 
 Part of the `fableland-map-editor-objects` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Cut a bank by house (v0.22.15, 望月楼)
+
+A single painting carrying several houses and their tree forced every roof to move
+together. Leave a gap between complete buildings on a sheet, export each as a kind
+with its own pivot and landing, and place the tree separately. The editor transforms
+all collision on a kind together, even if the ledges have different tags.
+
+### Plant tuning in a greybox (v0.22.15, Wulin studies)
+
+- **Symptom** — A `core.grey_soft` with only a plant's `Tuning` inherits the template's 0.3 stagnation
+  even when bamboo asks for 0.6 or pine for 0.5. **Rule** — For a climbable plant, pass
+  `soft={"Medium": True}` with the borrowed tuning in `ObjectMap.grey`. Leave the speed to the tile.
+  **Why** — `ObjectPlacement.InstanceGeometry` takes the template's inline `Soft` when the instance
+  omits it. `ObjectKindRegistry.TuningOf` applies those inline fields last.
+
 ### A sail that takes a body must carry it: a soft tuning's drop is data — a caveat (v0.22.9, the `groundpoint` agent of the `game-start` session; `Docs/MapCreation.gdd` §2.2a)
 
 - **Symptom:** by the ground point a sail took a fighter off the windmill's balcony and let it go 0.15 s later: it sank

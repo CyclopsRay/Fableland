@@ -120,6 +120,12 @@ public static class GroundFaces
 
     static GroundFaces()
     {
+        // Wulin's painted maps opt in by apron. Keep the old rock tile on earlier maps.
+        const string bm = "res://Assets/Sprites/Tiles/BambooMaze/Face/";
+        Add(new GroundFaceDef { Id = "bm.stone", Texture = bm + "stone.png" });
+        Add(new GroundFaceDef { Id = "bm.quay", Texture = bm + "quay.png", Open = true, Liquid = "Water", LiquidDepthM = 1f, Steps = "bm.stone" });
+        Add(new GroundFaceDef { Id = "bm.meadow", Texture = bm + "meadow.png", Fx = "sway" });
+
         // The Vanilla Kingdom (v0.21): written beside the art by `Tools/realm_art/vk_front.py`.
         Add(new GroundFaceDef { Id = "vk.strand", Texture = Vk + "vkf_strand.png", Fx = "shore foam_tex=" + VkFoam });
         Add(new GroundFaceDef { Id = "vk.sand", Texture = Vk + "vkf_strand.png" });      // the same sand, still: a sea's bed

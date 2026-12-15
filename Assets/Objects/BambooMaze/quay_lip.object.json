@@ -1,0 +1,35 @@
+{
+  "id": "bm.quay_lip",
+  "displayName": "Quay Lip",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/quay_lip.png",
+    "pivot": [
+      576,
+      0
+    ]
+  },
+  "colliders": [],
+  "provenance": {
+    "sheet": "BM-H1-front",
+    "piece": 1,
+    "boxInSheet": [
+      0,
+      146,
+      1656,
+      330
+    ],
+    "scale": 0.69565,
+    "scaleX": 0.69565,
+    "input": "BM-H1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:46",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Produce a 2D side scrolling game sheet for the ground face. Wide horizontal format. EXACTLY TWO separate long continuous straight rectangular horizontal strips one ABOVE the other with a gap between them. Each strip is 6 times wider than tall, flat horizontal lightest top edge. Upper strip is a stone terrace, pale ink grey Chinese stone paved courtyard top glowing with left dappled sunlight and vertical face made of several rows of shadowed blue grey stones beneath, moss growing through cracks. Lower strip a sunlit grassy meadow top with small flowers, blue green dark ink craggy boulders below. Each strip touches both left and right edges of the canvas, no margins left/right. No gate, no pine, no cliffs above the lines. No scenery or sky. Pure #ff00ff magenta behind and in gap between strips. Flat cutaway side view, never perspective. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

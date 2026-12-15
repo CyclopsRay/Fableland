@@ -176,8 +176,8 @@ the rectangle of the sprite it lives in — give a lamp a footprint big enough f
 
 Whatever the medium, the frame's highest contrast and saturation belong to the actors.
 Each realm states how it keeps that true: Starfield keeps warm light on stone and puts
-characters against a cool sky; Wulin is nearly monochrome and has no warm colour at all, so
-any character pops; Dungeon is dark and desaturated with fire as its only saturated hue;
+characters against a cool sky. Wulin reserves bare paper and pale mist for the spaces
+between its ink silhouettes. Dungeon is dark and desaturated with fire as its only saturated hue,
 Ghost Town is three flat inks on cream; Loong's Nest is all cool blues with pearls its only
 lamps; the Dark Wood is a black board where yellow means light and red means danger; the
 Forgotten City keeps its neon thin; Cloud Court tints its backdrop toward the night so only
@@ -377,6 +377,27 @@ under fire. Stardust is slow and buoyant (stagnation 0.35): a place to hang and 
 | `deco.sl_sun` · `sl_moon` · `sl_constellation` | Decoration | 4×4 · 3×3 · 5×4 | Sky pieces; the five-point constellation is the realm's emblem |
 
 ## 4. Wulin (武林) — Banboo Maze (BM)
+
+### Colour ink · 望月楼, 吟竹阁, 怀松观
+
+Use the [three map designs](../WulinMaps.gdd) and their [painted layers](Realms/BambooMaze/README.md).
+The new arenas use malachite greens and azurite washes, dry dark edges, white paper,
+and a few warm windows or a cinnabar gate. Keep only the brightest stretches of a
+roof or branch playable. Every house of 望月楼 stands with its white gable to the west
+and is cut at one scale: mirror a painting in the cutter, never in a map (v0.22.15).
+A white wall's flat cap is a landing on every house. The west bank's tiers alternate
+between the river side and the west side, then the tower's gallery and crown. Give
+each house its own silhouette, pivot and roof collision. The two trees and tower are separate objects. Keep the quay lips
+in front of the bridge. The VK mirror spans the foreground over the joined water.
+At 吟竹阁 paint the crag and the open pavilion separately. Set the wooden feet
+behind the summit. Trace short one-way slopes on the rounded rock highlights,
+leaving the long diagonals of the ink wash uninterrupted.
+The bamboo and pine crowns borrow the original plant tuning. At 怀松观, four woody
+limbs carry one-way tops and three stretches of sunlit trunk support climbing.
+The distant waterfall stays on the scenery layer. Each landmark moves as one object
+in the editor, including its collision.
+
+### Original ink tile kit and Bamboo Sea
 
 > A scroll painting you climb — and most of the scroll is empty. Height and concealment
 > beat reach, and the landscape is a weapon.

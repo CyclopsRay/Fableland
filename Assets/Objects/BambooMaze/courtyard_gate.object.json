@@ -1,0 +1,82 @@
+{
+  "id": "bm.courtyard_gate",
+  "displayName": "Courtyard Gate",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/courtyard_gate.png",
+    "pivot": [
+      832,
+      640
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -784,
+          -288
+        ],
+        [
+          -448,
+          -288
+        ],
+        [
+          -64,
+          -304
+        ]
+      ],
+      "tags": [
+        "terrace"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          0,
+          -496
+        ],
+        [
+          256,
+          -496
+        ],
+        [
+          448,
+          -528
+        ],
+        [
+          576,
+          -496
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-H1-gate",
+    "piece": 1,
+    "boxInSheet": [
+      64,
+      180,
+      1608,
+      756
+    ],
+    "scale": 1.11111,
+    "scaleX": 1.07772,
+    "input": "BM-H1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:46",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Wide 16:9 free sprite extraction. Isolate ONLY the lovely red gate with golden knockers, pale steps, white courtyard walls and golden sun dappled vegetation from bottom of picture. Fill the frame with the entire gate and its attached lower wing walls, low swept dark indigo tile roofs catching white light. Asymmetric, longer white wall on left. Show entire base and silhouette within generous margins. No pine tree, trunk, roots, distant cliffs or waterfall. Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

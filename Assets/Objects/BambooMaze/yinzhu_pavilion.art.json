@@ -1,0 +1,140 @@
+{
+ "kind": "bm.yinzhu_pavilion",
+ "category": "prop",
+ "sprite": "yinzhu_pavilion.png",
+ "sizePx": [
+  896,
+  1120
+ ],
+ "sizeM": [
+  14.0,
+  17.5
+ ],
+ "pivotPx": [
+  448.0,
+  1120.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -248.0,
+     -120.0
+    ],
+    [
+     -144.0,
+     -136.0
+    ],
+    [
+     72.0,
+     -160.0
+    ],
+    [
+     216.0,
+     -184.0
+    ],
+    [
+     368.0,
+     -136.0
+    ]
+   ],
+   "tags": [
+    "balcony"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -400.0,
+     -488.0
+    ],
+    [
+     -304.0,
+     -496.0
+    ],
+    [
+     -160.0,
+     -544.0
+    ],
+    [
+     160.0,
+     -616.0
+    ],
+    [
+     288.0,
+     -512.0
+    ],
+    [
+     376.0,
+     -480.0
+    ]
+   ],
+   "tags": [
+    "rooftop"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -328.0,
+     -864.0
+    ],
+    [
+     -224.0,
+     -864.0
+    ],
+    [
+     -24.0,
+     -944.0
+    ],
+    [
+     120.0,
+     -1000.0
+    ],
+    [
+     224.0,
+     -912.0
+    ],
+    [
+     320.0,
+     -872.0
+    ],
+    [
+     376.0,
+     -856.0
+    ]
+   ],
+   "tags": [
+    "rooftop"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "BM-L1-gazebo",
+  "piece": 1,
+  "boxInSheet": [
+   35,
+   3,
+   1090,
+   1376
+  ],
+  "scale": 0.81573,
+  "scaleX": 0.84929,
+  "input": "BM-L1-A",
+  "model": "OpenAI ImageGen (built-in)",
+  "time": "2026-12-16",
+  "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY the single light open Chinese two-storey wooden pavilion above the rock, exactly the architectural character of the reference. Vertical 4:5. Reconstruct the complete pavilion from the tip of the upper finials to the feet of the short support piers underneath the lowest deck, fully intact as an independent piece of architecture. Match the large sweep of TWO charcoal blue-grey tiled roofs with lifted corners, the warm raw honey ochre beams, thin posts, thin railings, airy empty floors, the single golden lantern hanging from the far left of the lower eave. Three-quarter side view like original, corner just right of centre, with a subtle diagonal rising to that corner along the lower wooden balcony. Two levels, two roofs only. Supporting wooden stilts extend a short way beneath the lowest deck so it could sit on an uneven hilltop. The building stands alone with bright magenta visible between every column. Absolutely NO stone, mountain, cliff, rock, bushes, trees, vegetation, ground, wall or stairs, no extra building. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the entire subject isolated, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, bamboo, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+  "source": "Codex image generation",
+  "pipeline": "Tools/realm_art/bm_objects.py"
+ }
+}

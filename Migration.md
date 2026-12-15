@@ -9,6 +9,30 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.15** — **Wulin's first three colour-ink maps (GPT's work) land; 望月楼 re-cut and re-laid: every white gable to the west**
+  (2026-12-16; the owner: "some buildings are mirrored, the white walls all go on the left, leave room between the willow and
+  the houses on the right, arrange the rest by your eye, then push and merge").
+  - **GPT's Wulin work, built in the ChatGPT app in the main checkout and never committed, is this commit's base:** 望月楼,
+    吟竹阁 and 怀松观 (`Maps/bm_*.json`, `Tools/realm_maps/build_wulin_maps.py`), their studies in `Maps/Dev`, the BM editor kit
+    (`Tools/realm_art/bm_objects.py`, `Assets/Objects/BambooMaze/`), the bamboo's rustle (`BambooRustleBehaviour`), the
+    captures (`WulinShots`), `Docs/WulinMaps.gdd` and its README, the art ledger and GPT's caveats (retagged v0.22.15). Its
+    scratch probe of the bamboo's rustle (`BambooTrial`) stays untracked in the main checkout.
+  - **Each 望月楼 piece is cut at one scale** (`piece()` takes one measure; the high gable had stood at 0.59 of its painted
+    width). **The east bank's three houses are mirrored in the cutter**, never in the map, so every white gable faces west.
+    **Every landing is traced from the paint** (`roof()`), and a white wall's flat cap is a `ledge` on every house. The
+    quay lip is now 18 m of the sheet's paving at one scale rather than 11.8 m stretched to 18; the far village is at one scale too.
+  - **The map is 68 × 36 m (was 44).** With the white walls to the west the east roofs start 5–7 m behind their walls. The
+    east court stands at the river: its tall cap (15.6 m) faces the west gable's roof (15.35 m) 12.06 m away over the
+    arch. The willow stands at the east end with 2 m of air. The west bank's tiers alternate sides as they climb, from the
+    stall to the gallery house, the gable, the white caps, the tower's gallery and its crown. Goals and nests are re-placed:
+    5 ground and 7 flying nests.
+  - **`WangyueCrossingCheck` (new)** drives the five fighters under the BM law on the map as built, both ways. No single
+    press crosses; two presses always do (the second after 18–34 ticks). From every higher top, one press spent at any
+    moment of the fall lands short. MapContentCheck, GoalPlacesCheck, ForegroundCheck, CollisionOverlayCheck,
+    ObjectEditorCheck and RunWalkCheck pass; `dotnet build` is clean.
+  - Open: 吟竹阁 and 怀松观 still carry stretched pieces from GPT's cut (bamboo_reed 0.73, young_grove 0.74, silver_falls
+    0.65, jade_valley 0.80, distant_thicket 1.27, distant_canes 1.10, and 0.92–1.03 on the pine, the crag, the arch, the
+    pavilion and the gate). Recutting them moves their traced landings and needs those maps re-checked.
 - **0.22.14** — **The boss check passes at every frame pace; a boss's vault holds until she lands; v0.22.13 landed on `main`**
   (2026-12-14; the owner's "Yes, fix them").
   - **Seven lines of `BossFightCheck` failed on every run at a fixed pace of 4, 6 or 8 physics ticks a process frame** (v0.22.13's

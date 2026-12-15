@@ -88,7 +88,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   places a vine) also the obstacle check,
   `res://Scenes/Obstacles/ObstacleCheck.tscn`; for the soul, the spawner's kinds or a map's foe table also the soul check,
   `res://Scenes/Foes/SoulCheck.tscn`; for the Kingdom of Horror's designed maps (`Maps/kh_*.json`,
-  `Tools/realm_maps/build_kh_maps.py`, their dressing) also the reach check, `res://Scenes/MapCreation/KhMapsCheck.tscn`; for
+  `Tools/realm_maps/build_kh_maps.py`, their dressing) also the reach check, `res://Scenes/MapCreation/KhMapsCheck.tscn`; for 望月楼
+  (`Maps/bm_wangyue_lou.json`, its builder, its pieces' landings in `Tools/realm_art/bm_objects.py`, the BM law) also the
+  crossing check, `res://Scenes/MapCreation/WangyueCrossingCheck.tscn`; for
 the liquids (`Scripts/Gameplay/World/Liquids`, a liquid's numeric file in `Data/Balance/Liquids`, a basin, a source such as
 the Lava Dragon's pour, the Hollow Yard) also the liquid check, `res://Scenes/Liquids/LiquidCheck.tscn`; for the lava
 machines (`lavaTrap`, `trapPlate`, their numeric files in `Data/Balance/Obstacles`, a kind or a map that places one) also

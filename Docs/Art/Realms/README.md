@@ -8,7 +8,7 @@ its backdrop. Written by `Tools/style_exploration/realm_homes.py`; the facts are
 |---|---|---|---|---:|---:|
 | **Vanilla Kingdom** — Beach — Pomegraknight's home (`VK`) | [`VanillaKingdom/`](VanillaKingdom/README.md) | **VK-B** — mid-century gouache picture book | [`VK-B.jpg`](VanillaKingdom/concept/VK-B.jpg) | 7 | 98 |
 | **Starland** — Starfield (`SL`) | [`Starland/`](Starland/README.md) | **SL-A** — flat minimalist poster | [`SL-A.jpg`](Starland/concept/SL-A.jpg) | 3 | 0 |
-| **Banboo Maze** — Wulin 武林 (`BM`) | [`BambooMaze/`](BambooMaze/README.md) | **BM-A** — freehand ink 写意 | [`BM-A.jpg`](BambooMaze/concept/BM-A.jpg) | 2 | 0 |
+| **Banboo Maze** — Wulin 武林 (`BM`) | [`BambooMaze/`](BambooMaze/README.md) | **BM-A** — freehand ink 写意 | [`BM-A.jpg`](BambooMaze/concept/BM-A.jpg) | 2 | 51 |
 | **HollowCastle** — Dungeon (`HC`) | [`HollowCastle/`](HollowCastle/README.md) | **HC-C** — dark fairy-tale gouache | [`HC-C.jpg`](HollowCastle/concept/HC-C.jpg) | 7 | 0 |
 | **TheDeserted** — Ghost Town (`TD`) | [`TheDeserted/`](TheDeserted/README.md) | **TD-C** — toy theatre | [`TD-C.jpg`](TheDeserted/concept/TD-C.jpg) | 7 | 0 |
 | **Palace of LOOING** — Loong's Nest 龙宫 (`PL`) | [`PalaceOfLoong/`](PalaceOfLoong/README.md) | **PL-A** — gongbi, fine line and heavy colour 工笔重彩 | [`PL-A.jpg`](PalaceOfLoong/concept/PL-A.jpg) | 2 | 0 |

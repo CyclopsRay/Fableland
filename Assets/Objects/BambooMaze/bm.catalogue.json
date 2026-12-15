@@ -1,0 +1,60 @@
+{
+  "realm": "bm",
+  "name": "Wulin 武林",
+  "areas": [
+    {
+      "id": "s1",
+      "name": "望月楼",
+      "maps": [
+        "S1"
+      ],
+      "kinds": [
+        "bm.moonrise",
+        "bm.far_village",
+        "bm.tea_tower",
+        "bm.tea_stall",
+        "bm.gallery_house",
+        "bm.high_gable",
+        "bm.river_balcony",
+        "bm.east_court",
+        "bm.bowl_shop",
+        "bm.spring_tree",
+        "bm.lantern_willow",
+        "bm.moon_bridge",
+        "bm.quay_lip"
+      ]
+    },
+    {
+      "id": "l1",
+      "name": "吟竹阁",
+      "maps": [
+        "L1"
+      ],
+      "kinds": [
+        "bm.jade_valley",
+        "bm.yinzhu_pavilion",
+        "bm.jade_crag",
+        "bm.distant_canes",
+        "bm.distant_thicket",
+        "bm.bamboo_reed",
+        "bm.bamboo_grove",
+        "bm.bamboo_arch",
+        "bm.young_grove",
+        "bm.bamboo_sprouts",
+        "bm.bamboo_seedling"
+      ]
+    },
+    {
+      "id": "h1",
+      "name": "怀松观",
+      "maps": [
+        "H1"
+      ],
+      "kinds": [
+        "bm.silver_falls",
+        "bm.courtyard_gate",
+        "bm.ancient_pine"
+      ]
+    }
+  ]
+}

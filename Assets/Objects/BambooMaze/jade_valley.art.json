@@ -1,0 +1,101 @@
+{
+ "kind": "bm.jade_valley",
+ "category": "prop",
+ "sprite": "jade_valley.png",
+ "sizePx": [
+  1280,
+  1152
+ ],
+ "sizeM": [
+  20.0,
+  18.0
+ ],
+ "pivotPx": [
+  0.0,
+  0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [
+  {
+   "name": "r0c0",
+   "sprite": "jade_valley_r0c0.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    -1280.0,
+    -1152
+   ],
+   "sizePx": [
+    1280,
+    1152
+   ],
+   "sizeM": [
+    20.0,
+    18.0
+   ]
+  },
+  {
+   "name": "r0c1",
+   "sprite": "jade_valley_r0c1.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    0.0,
+    -1152
+   ],
+   "sizePx": [
+    1280,
+    1152
+   ],
+   "sizeM": [
+    20.0,
+    18.0
+   ]
+  },
+  {
+   "name": "r1c0",
+   "sprite": "jade_valley_r1c0.png",
+   "pivotPx": [
+    0,
+    0
+   ],
+   "at": [
+    -1280.0,
+    0
+   ],
+   "sizePx": [
+    1280,
+    1152
+   ],
+   "sizeM": [
+    20.0,
+    18.0
+   ]
+  }
+ ],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "BM-L1-sky",
+  "piece": 1,
+  "boxInSheet": [
+   0,
+   0,
+   1184,
+   1328
+  ],
+  "scale": 1.73494,
+  "scaleX": 2.16216,
+  "input": "BM-L1-A",
+  "model": "OpenAI ImageGen (built-in)",
+  "time": "2026-12-15 01:46",
+  "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Extract just the far mountains and negative space, wide landscape frame, luminous very airy high-key. Remove grassy ground and plants and all bamboo, tower, near stones, fighter and entire central rock mound. Inpaint what was behind, soft mountains of light azurite blue with streaks of malachite, layered fading along outer thirds, leaving the central half entirely clear white rice paper, no horizon, extremely pale, misty. Full bleed background for a vertical platform game. No text, labels, border, UI, watermark, people or characters.",
+  "source": "Codex image generation",
+  "pipeline": "Tools/realm_art/bm_objects.py"
+ }
+}

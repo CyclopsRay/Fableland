@@ -1,0 +1,116 @@
+{
+ "kind": "bm.jade_crag",
+ "category": "prop",
+ "sprite": "jade_crag.png",
+ "sizePx": [
+  1216,
+  1392
+ ],
+ "sizeM": [
+  19.0,
+  21.75
+ ],
+ "pivotPx": [
+  608.0,
+  1368.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     56.0,
+     -320.0
+    ],
+    [
+     136.0,
+     -376.0
+    ],
+    [
+     280.0,
+     -408.0
+    ],
+    [
+     384.0,
+     -392.0
+    ]
+   ],
+   "tags": [
+    "rock"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -344.0,
+     -616.0
+    ],
+    [
+     -256.0,
+     -680.0
+    ],
+    [
+     -144.0,
+     -736.0
+    ],
+    [
+     -56.0,
+     -800.0
+    ]
+   ],
+   "tags": [
+    "rock"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -24.0,
+     -1032.0
+    ],
+    [
+     88.0,
+     -1080.0
+    ],
+    [
+     216.0,
+     -1120.0
+    ],
+    [
+     272.0,
+     -1120.0
+    ]
+   ],
+   "tags": [
+    "rock"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "BM-L1-crag",
+  "piece": 1,
+  "boxInSheet": [
+   12,
+   31,
+   1110,
+   1386
+  ],
+  "scale": 1.02731,
+  "scaleX": 1.10747,
+  "input": "BM-L1-A",
+  "model": "OpenAI ImageGen (built-in)",
+  "time": "2026-12-16",
+  "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY the central weather-worn mountain outcrop BELOW the pavilion. No architecture whatsoever. Portrait 4:5. Make a majestic natural shanshui scholar landscape rock, an irregular asymmetrical crag with a broad foot and a narrower, softly rounded summit a little to the right. Reproduce the reference’s mountain gesture, rising in powerful diagonal sweeps from lower left to upper right. The granite is built from overlapping rounded masses of very unequal size that flow together, with long slashing white dry brush on the sunny blue-grey faces and deep indigo and mineral turquoise in the shadowed clefts. One organically bulging shoulder at far left and a rounded boulder at the lower right embedded into the big mass. Just a few moss flecks like yellow-green brush dots along the planes, sparse little windswept pines emerging from fissures to either side. The exposed stone must dominate. Avoid horizontal lines, terraces, evenly spaced shelves, grassy stripes, stairs, flat platforms, stacked pancakes or repeating bands. Complete irregular foot on one shared baseline with natural ink-wash tapered edges, no ground strip. Continue the natural rock to its top where the building has been removed. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the entire subject isolated, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, bamboo, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+  "source": "Codex image generation",
+  "pipeline": "Tools/realm_art/bm_objects.py"
+ }
+}

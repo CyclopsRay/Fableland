@@ -1,0 +1,51 @@
+{
+  "id": "bm.moonrise",
+  "displayName": "Moonrise",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/moonrise.png",
+    "pivot": [
+      0,
+      736
+    ]
+  },
+  "colliders": [],
+  "parts": [
+    {
+      "name": "r0c0",
+      "at": [
+        -1280,
+        -736
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/moonrise_r0c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-S1-sky",
+    "piece": 1,
+    "boxInSheet": [
+      0,
+      0,
+      1672,
+      941
+    ],
+    "scale": 1.56429,
+    "scaleX": 1.5311,
+    "input": "BM-S1-D",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:46",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Wide 16:9 full-bleed distant sky plate. Keep ONLY the pale cornflower blue sky with luminous small white moon in upper right, pale blue green mountain range dissolving into white mist and white negative space below that. Colour and brushwork like the original, pale enough to sit behind the fight. Remove ALL buildings and objects, people, bridge, water, islands, nearby rocks and trees and birds; fill in what was behind them. Clean full frame. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

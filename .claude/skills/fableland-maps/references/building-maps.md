@@ -2,6 +2,44 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A crossing is measured between the facing tops, not the houses (v0.22.15, 望月楼)
+
+- **Symptom** — With every white gable turned west, the east houses' roofs began 5–7 m behind their walls. With the
+  willow between the river and the houses, the nearest top across lay 17 m from the west bank's, beyond the slowest
+  fighter's two jumps. **Rule** — Put the far house's white cap (a `ledge`) at the river, about level with the near top
+  and 11–13 m from it. Keep trees out of the gap: scenery at the map's end, with their own air. Run
+  `WangyueCrossingCheck` after any change to the map, its pieces or a fighter's jump. It also runs off every higher top
+  and spends one press at any moment of the fall. **Why** — Under Qinggong one jump carries Pomegraknight about 10.7 m
+  between equal heights, with the coyote grace. Two carry Sifu, the slowest, about 12.5 m. A gable-west house offers
+  only its white cap at the river.
+
+### Show water in front of both banks (v0.22.15, 望月楼)
+
+A pool alone reflected only the arch. A terrain bed left a stripe of dry rock across
+the bottom of the water. Join open quay faces to the pool, run mirrors across the
+whole foreground and use a hidden solid bed inside the channel. Keep the water
+box down to the frame edge. Terrain columns would cut the water picture at their tops.
+
+### Share live water while keeping the bed local (v0.22.15, 望月楼)
+
+Using VK quay terrain under an otherwise BM river failed the realm check. Keep
+`ground.bm_rock` under the channel. Borrow the liquid and the mirror object alone.
+The content check assigns a realm to the terrain cells even when water covers them.
+
+### Start a bridge with a level run on each bank (v0.22.15, 望月楼)
+
+Walkers could miss the bridge and end up in the river when starting inside the painted
+foot. Give the first and last 1.5 m a level top at bank height. Probe from clear ground
+on both sides. A character already below a rising one-way surface passes under it.
+
+### A high roof can bypass a double jump (v0.22.15, 望月楼 study)
+
+- **Symptom** — The facing eaves required two jumps, yet Pomegraknight could run off the 30 m roof
+  and spend a single air jump partway down to reach the opposite gallery. **Rule** — Set the upper
+  eaves back. Test delayed jumps at every height and stop counting when the feet first touch any
+  support, including the bridge. **Why** — Horizontal travel continues during the descent. Qinggong
+  still leaves an air jump after the grace period, and touching a lower surface begins another trip.
+
 ### A thing that only stands in a pool is an object, not ground cells — a caveat (v0.22.6, the `yard` agent of the `game-start` session; the Hollow Yard)
 
 - **See `fableland-liquids-shaders`, v0.22.6:** a bank, a bed or a wall that must HOLD a liquid is ground cells; a tree's

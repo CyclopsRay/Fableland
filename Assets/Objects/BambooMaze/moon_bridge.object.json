@@ -1,0 +1,105 @@
+{
+  "id": "bm.moon_bridge",
+  "displayName": "Moon Bridge",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/moon_bridge.png",
+    "pivot": [
+      704,
+      311
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -704,
+          0
+        ],
+        [
+          -608,
+          0
+        ],
+        [
+          -512,
+          -41.4
+        ],
+        [
+          -384,
+          -93.4
+        ],
+        [
+          -256,
+          -169
+        ],
+        [
+          -128,
+          -248.5
+        ],
+        [
+          -64,
+          -269.6
+        ],
+        [
+          0,
+          -276.1
+        ],
+        [
+          64,
+          -269.6
+        ],
+        [
+          128,
+          -248.5
+        ],
+        [
+          256,
+          -169
+        ],
+        [
+          384,
+          -93.4
+        ],
+        [
+          512,
+          -41.4
+        ],
+        [
+          608,
+          0
+        ],
+        [
+          704,
+          0
+        ]
+      ],
+      "tags": [
+        "deck"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-S1-bridge",
+    "piece": 1,
+    "boxInSheet": [
+      16,
+      72,
+      2156,
+      650
+    ],
+    "scale": 0.65744,
+    "scaleX": 0.65794,
+    "input": "BM-S1-D",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:46",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Wide landscape. Extract ONLY the ONE beautiful grey stone arched bridge in centre of the reference, from foot to foot including both ends. Enlarge uniformly as a single complete standalone sprite with the identical profile and proportions, perfectly symmetrical seen straight from the side, one graceful high round arch, pale bright line on the walk surface with discreet thin low balustrade, each foot tapers down to flat where it meets a bank. Keep its underside open, no river. Remove tower, houses, foliage, boat and quays. Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

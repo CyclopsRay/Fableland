@@ -1,0 +1,91 @@
+{
+  "id": "bm.gallery_house",
+  "displayName": "Gallery House",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/gallery_house.png",
+    "pivot": [
+      535,
+      736
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -496.6,
+          -710
+        ],
+        [
+          -480.2,
+          -695
+        ],
+        [
+          -381.4,
+          -706
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -317.4,
+          -636
+        ],
+        [
+          121,
+          -635
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          313,
+          -380
+        ],
+        [
+          473,
+          -379
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-S1-homes",
+    "piece": 2,
+    "boxInSheet": [
+      736,
+      162,
+      1486,
+      678
+    ],
+    "scale": 1.42636,
+    "scaleX": 1.42667,
+    "input": "BM-S1-C",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-16",
+    "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Extract and complete ONLY THREE different individual houses from the LEFT of the concept, placed SEPARATELY in ONE horizontal row with wide magenta gaps between them. Landscape wide frame. Space them like three columns. Three fully independent Jiangnan whitewashed houses, same scale. Bare flat level bases aligned. From left to right: 1. LOW single-storey white tea shop, clean ivory awning over an open counter with teapot and two stools, wide black tiled roof and small amber lantern. 2. A wider TWO-storey riverside home with a long projecting roof on the right supported by two tall timber posts, golden lattice windows and plaster wall. 3. A TALL slim THREE-storey home with a high stepped white horse-head gable on the left, one long awning of black tile at the top and two or three warm windows. Bold simple dark tile strokes with a nearly horizontal white sunlit upper edge on each main roof that reads as a place to stand. Direct side elevation. No tower, no trees, no adjoining or connected houses. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

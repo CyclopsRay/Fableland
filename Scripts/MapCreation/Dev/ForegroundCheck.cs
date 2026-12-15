@@ -72,6 +72,7 @@ public partial class ForegroundCheck : Node2D
         {
             ProbeFaces();
             ProbeRule();
+            ProbeMoonBridge();
             foreach (var (id, drop) in Maps) ProbeMap(id, drop);
             ProbeBuilt();
         }
@@ -482,6 +483,25 @@ public partial class ForegroundCheck : Node2D
 
     private static MapDocument LoadMap(string id) =>
         MapJson.Load(ProjectSettings.GlobalizePath("res://Maps/" + id + ".json"), out _);
+
+    private void ProbeMoonBridge()
+    {
+        var plan = PlanOf(LoadMap("bm_wangyue_lou"));
+        Expect(plan.PoolBoxes.Count == 1 && plan.Sheets.Count == 2,
+            "望月楼 needs one channel between two walkable quays");
+        if (plan.PoolBoxes.Count != 1 || plan.Sheets.Count != 2) return;
+        var pool = plan.PoolBoxes[0];
+        var west = plan.Sheets[0];
+        var east = plan.Sheets[1];
+        float cell = MapGrid.PixelsPerCell;
+        Expect(west.Joined && east.Joined && west.X0 == 0 && west.X1 == pool.X0
+            && east.X0 == pool.X1 && east.X1 == plan.GridW * cell
+            && west.Top == pool.Top && east.Top == pool.Top && pool.Bottom == plan.GridH * cell,
+            "望月楼 water must reach both edges and the bottom of the frame");
+        Expect(plan.GroundAt(pool.X0 - cell / 2) == plan.Line * cell
+            && plan.GroundAt(pool.X1 + cell / 2) == plan.Line * cell,
+            "望月楼 needs standing room on both sides of the arch");
+    }
 
     private void ProbeMap(string id, int drop)
     {

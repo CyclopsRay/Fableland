@@ -1,0 +1,35 @@
+{
+  "id": "bm.spring_tree",
+  "displayName": "Spring Tree",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/spring_tree.png",
+    "pivot": [
+      329.5,
+      896
+    ]
+  },
+  "colliders": [],
+  "provenance": {
+    "sheet": "BM-S1-trees",
+    "piece": 1,
+    "boxInSheet": [
+      9,
+      28,
+      705,
+      975
+    ],
+    "scale": 0.94615,
+    "scaleX": 0.94684,
+    "input": "BM-S1-C",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-16",
+    "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Isolate and complete the two TREES only from either side of the reference. Wide 3:2 sheet, two separate equally large trees with lots of magenta space between, standing flat on invisible ground. On LEFT a graceful irregular upright gnarled ink-black twisting trunk with airy green rounded clouds of foliage, the little sunlit leafy spring tree between houses on the left bank. On RIGHT a single distinctly different weeping WILLOW with knotted dark trunk and long sweeping drooping malachite and lime willow leaf fronds that hang down almost to the ground and small golden lantern hanging on its trunk like in the concept. Keep both trees complete from root to tip. NO architecture, houses, rocks, pots, soil or platforms. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

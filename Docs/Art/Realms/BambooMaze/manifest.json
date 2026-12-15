@@ -1,0 +1,1216 @@
+{
+ "images": [
+  {
+   "file": "BM-INK-A.jpg",
+   "original": "BM-INK-A.png",
+   "id": "BM-INK-A",
+   "world": "BM",
+   "letter": "A",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 3282990,
+   "generated": "2026-12-15 00:50",
+   "source": "Codex image generation",
+   "prompt": "Use case: stylized-concept. Paint ONE original, finished, wide 16:9 landscape for Wulin 武林, a wuxia world in a 2.5D side-view game. Reinterpret the first image (the earlier BM-A realm painting) in fresh, luminous COLOR ink 写意设色. Inherit its actual brush hand and depth, change the scene completely. Let the ink breathe. Variable pressure strokes, bristle streaks of flying white, inky pools on damp xuan, articulate edges, dots of moss. Clear blue and green pigments laid directly through the ink. Deep near-black accents against generous, genuinely unpainted white paper that becomes atmosphere (留白). Clean contemporary color on fresh paper. Never uniformly tinted or antiqued. One continuous full-bleed picture, straight-on side elevation, a sense of immense vertical space, distinct layers receding into mist. Reserve quiet light air above the ground for movement. Light catches the tops of real architectural or stone footholds. No floating platforms, arrows, diagram, words, inscription, seal, logos, phone UI, bars, border, interface, watermarks or collage. No photorealism or 3D render.\nImage 2 is a composition and scale reference ONLY. Use the art inside it and ignore the interface. Make a wide landscape interpretation. A centuries-old Chinese mountain estate beneath an impossibly tall ancient pine. Hero is the TREE: deeply fissured twisting trunk rises from the extreme right all the way out of frame, its immense crooked limbs thrust out LEFT like three sweeping ink gestures at very different heights, with clear spaces of light between, broad asymmetrical crowns of jade needles and tiny sunlit yellow-green tips. A second pine recedes behind it. In the far BACK, a high continuous white waterfall descends from above the frame against pale mineral blue-green cliffs at left, lost in white spray at the base. Morning sunlight pours in from upper LEFT through gaps, broken honey light across bark, door and flagstones. Let a full third of the picture be untouched bright mist opening from left into center. Lower RIGHT under the tree, fully visible, the imposing entrance gate to a private Jiangnan mansion, heavy faded cinnabar double timber doors with paired brass ring knockers, black tiled swept eaves, pale plaster courtyard wall, three steps. A broad empty sunlit level courtyard spans the bottom, the light flagstones over an ink-dark stone face. One tiny ink-robed visitor, 1/13 image height, in profile in the light gazing toward the doors, just for scale. Use rich pine green, malachite, light indigo, warm ochre bark and restrained vermilion. A moment of luminous stillness.",
+   "kind": "concept",
+   "what": "Pines at the Waterfall brings left-hand sunlight through three sweeping boughs above the mansion gate.",
+   "input": "BM-A",
+   "refs": [
+    "BM-A",
+    "86f0bfe97eb1ca5b2306ebdb8cec8c1c.jpg"
+   ],
+   "kept": null,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-INK-A.jpg"
+  },
+  {
+   "file": "BM-INK-B.jpg",
+   "original": "BM-INK-B.png",
+   "id": "BM-INK-B",
+   "world": "BM",
+   "letter": "B",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 3142627,
+   "generated": "2026-12-15 00:51",
+   "source": "Codex image generation",
+   "prompt": "Use case: stylized-concept. Paint ONE original, finished, wide 16:9 landscape for Wulin 武林, a wuxia world in a 2.5D side-view game. Reinterpret the first image (the earlier BM-A realm painting) in fresh, luminous COLOR ink 写意设色. Inherit its actual brush hand and depth, change the scene completely. Let the ink breathe. Variable pressure strokes, bristle streaks of flying white, inky pools on damp xuan, articulate edges, dots of moss. Clear blue and green pigments laid directly through the ink. Deep near-black accents against generous, genuinely unpainted white paper that becomes atmosphere (留白). Clean contemporary color on fresh paper. Never uniformly tinted or antiqued. One continuous full-bleed picture, straight-on side elevation, a sense of immense vertical space, distinct layers receding into mist. Reserve quiet light air above the ground for movement. Light catches the tops of real architectural or stone footholds. No floating platforms, arrows, diagram, words, inscription, seal, logos, phone UI, bars, border, interface, watermarks or collage. No photorealism or 3D render.\nImages 2 and 3 supply only the architectural vocabulary and layering of a Jiangnan water town. Paint an entirely new composition. Late clear blue hour. Let a teeteringly tall but beautifully built Chinese timber watchtower rise on the LEFT third in five diminishing storeys with projecting galleries, black tiled sweeping eaves and warm exposed chestnut brackets. A dense irregular cascade of Hui-style merchant houses tumbles down around its base and across the lower right bank, limewashed horse-head gables, indigo-black roofs, glimpses of honey-lit lattice windows and a very few tiny persimmon lanterns. A single elegantly arched stone moon bridge spans a narrow canal below, connecting the building clusters. A tiny solitary traveler on the bridge for scale. Give the eye a way to jump from quay to low shop roofs to projecting balconies right up the tower, broad pale ridges, intentional gaps between levels. Keep the entire upper right open with the palest wash of 花青 indigo, an unpainted moon, two strokes of swallows, far silhouettes of karst peaks dissolving mid-stroke into bare paper. A willow at the far bank. Small sliver of cool kingfisher blue water shimmering along bottom. Strong contrast of tender mineral blues, celadon, sumi black and white with amber pinlights. No purple night, no all-over blue filter. The joy is in the uneven overlapping handmade rooflines, towering height and stillness.",
+   "kind": "concept",
+   "what": "Tower Above the Canal stacks projecting galleries and tiled roofs above a moon bridge.",
+   "input": "BM-A",
+   "refs": [
+    "BM-A",
+    "e92fd58ee910a0ad116f97d63f54ba1a.jpg",
+    "dfcc155dc6cf87e8b9a5f2eb781e294f.jpg"
+   ],
+   "kept": null,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-INK-B.jpg"
+  },
+  {
+   "file": "BM-INK-C.jpg",
+   "original": "BM-INK-C.png",
+   "id": "BM-INK-C",
+   "world": "BM",
+   "letter": "C",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 3121295,
+   "generated": "2026-12-15 00:50",
+   "source": "Codex image generation",
+   "prompt": "Use case: stylized-concept. Paint ONE original, finished, wide 16:9 landscape for Wulin 武林, a wuxia world in a 2.5D side-view game. Reinterpret the first image (the earlier BM-A realm painting) in fresh, luminous COLOR ink 写意设色. Inherit its actual brush hand and depth, change the scene completely. Let the ink breathe. Variable pressure strokes, bristle streaks of flying white, inky pools on damp xuan, articulate edges, dots of moss. Clear blue and green pigments laid directly through the ink. Deep near-black accents against generous, genuinely unpainted white paper that becomes atmosphere (留白). Clean contemporary color on fresh paper. Never uniformly tinted or antiqued. One continuous full-bleed picture, straight-on side elevation, a sense of immense vertical space, distinct layers receding into mist. Reserve quiet light air above the ground for movement. Light catches the tops of real architectural or stone footholds. No floating platforms, arrows, diagram, words, inscription, seal, logos, phone UI, bars, border, interface, watermarks or collage. No photorealism or 3D render.\nA completely new scene inside a towering bamboo labyrinth after spring rain. Most graphic and freehand of the set, color as fresh as a young leaf. A scroll you could climb. Stand among colossal clumps of moso bamboo that shoot up beyond the top edge, close and bold on the left, smaller group on the far right, an isolated leaning one crossing a luminous gap at mid height. Each segment a single loaded swelling brush stroke with a hooked ink joint. Blades in slashing calligraphic clusters, some windblown leaves in the sun. Enormous scale variation and irregular spacing. Layer two more half-hidden groves in pale transparent jade and turquoise, interrupt them with a river of UNPAINTED PAPER that runs in an S from upper middle down to the lower middle, almost half the sheet. Through the mist, a distant elevated covered wooden gallery winds between blue karst spires. Near ground: a shallow stream through staggered mossy ledges of black ink rock, a little open-sided weathered Chinese timber lookout on the high right outcrop, its pale roof crest sharply lit. A tiny dark traveler with one small trailing vermilion sash mid-leap across the light gap at middle height, one foot brushing a bending bamboo stem, gives the whole scene scale and lift. Clear leap route upward through the canes. Lush translucent sap green, mineral malachite, dilute azurite and gamboge sunlight from upper left; juicy black ink, sparing and decisive. Avoid even stripes or an all-over forest texture. One breath of wind.",
+   "kind": "concept",
+   "what": "Bamboo Maze After Rain frames a midair crossing with fresh green bamboo and unpainted mist.",
+   "input": "BM-A",
+   "refs": [
+    "BM-A"
+   ],
+   "kept": null,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-INK-C.jpg"
+  },
+  {
+   "file": "BM-INK-D.jpg",
+   "original": "BM-INK-D.png",
+   "id": "BM-INK-D",
+   "world": "BM",
+   "letter": "D",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 2208816,
+   "generated": "2026-12-15 00:52",
+   "source": "Codex image generation",
+   "prompt": "Use case: style-transfer. Repaint image 1 (the new courtyard) as a much more spare, lyrical work of Chinese freehand colored ink on white xuan paper. Same wide 16:9 scene, same scale of traveler, same level stone courtyard, red mansion doors low at right, and waterfall in back at left. Image 2 (BM-A) shows Wulin's brushwork and deep pooled blacks. Image 3 is only the crooked, ancient silhouette of a pine and the sense of light entering from the left. Ignore everything outside that reference artwork.\nMake a deliberately different interpretation of this same place. The framing is asymmetrical, almost half the sheet literally untouched paper, especially the glowing light from the upper left across the middle. Great economy of marks like a Southern Song one-corner composition, bold spontaneous broken ink. Far back to the left, one high vertical cataract is white paper cut into translucent pale washes of azurite and turquoise. Let it fall from out of frame, almost disappear, reappear briefly against a broad brush stroke of blue cliff and vanish in unpainted mist. Eliminate the many small painted mountains, background trees, architectural ornament and fussy detail. At far right the towering pine rises from its roots in one magnificent twisted ink gesture, blunt dark pressure switching to dry frayed streaks of white; TWO utterly irregular sweeping boughs with dramatic elbows reach left at very different heights, distinct clumps of needles captured with an expressive fan brush, gaps between. Broad sensual splashes of deep malachite and blue-green, a few pale chartreuse and golden moss dots where left light hits. One tiny dark-robed visitor standing in the bright space. Keep the quiet, clean, level court and the dark swept tile roof of an old Chinese family mansion gate set in a low white wall, double doors one rich weathered cinnabar rectangle and two ring knockers. The ground is a few dry-brush horizontal marks with scattered patches of warm light and shadow. Inky black, fresh luminous mineral color and white. Let the painting dissolve at its edges into white. No digital fantasy rendering, no sunbeams, no vignette, no uniform paper grain, no sepia, no photorealism. No text, calligraphy, stamps, borders, interface or symbols.",
+   "kind": "concept",
+   "what": "Pines in Mist revisits the same gate with broken ink strokes, two spare boughs and a larger reserve of white paper.",
+   "input": "BM-INK-A",
+   "refs": [
+    "BM-INK-A",
+    "BM-A",
+    "86f0bfe97eb1ca5b2306ebdb8cec8c1c.jpg"
+   ],
+   "kept": null,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-INK-D.jpg"
+  },
+  {
+   "file": "BM-S1-A.jpg",
+   "original": "BM-S1-A.png",
+   "id": "BM-S1-A",
+   "world": "BM",
+   "letter": "A",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1536,
+    1024
+   ],
+   "bytes": 2496493,
+   "generated": "2026-12-15 01:17",
+   "source": "Codex image generation",
+   "prompt": "Use case: stylized-concept. Make ONE finished, original, full-bleed environment painting for a Chinese wuxia storybook, Wulin 武林. An art director's composition study of the entire place viewed side-on like a painted stage, a single moment. The artwork and the feeling of the place come first. Match the references' fresh coloured ink on luminous white xuan paper, 写意设色. Simplify the detailing one meaningful step toward a hand-painted children's storybook for all ages. A few masterful loaded brushstrokes per shape, deliberate tapering black ink, bristle gaps 飞白, edges that bleed into transparent washes, lively broken flecks of pigment. Keep the handmade stroke legible even at thumbnail size. Ink black only at focus, light mineral blue, jade, indigo, small warm accents. Contrasting masses and a big connected shape of untouched paper 留白. No all-over tint. Broad shapes that would read behind a tiny moving figure. Real architecture and natural forms. Strong vertical scale, level eye line, very little perspective, no overhead view. One tiny solitary ink-robed traveler with windblown clothes as a scale mark. No separate game platforms, floating blocks, level diagram, grid, gameplay overlays, UI, labelling, lettering, seals, text, logos, margins, frames, collage or panels. No 3D render, photorealism, airbrush polish or tiny repetitive architectural ornament.\nPaint a fresh, wider recomposition of the first painting. The second reference is for brushwork and light only. Landscape canvas, 3:2 aspect. The defining feeling is the DISTANCE between two inhabited riverbanks, a luminous place full of air at blue dusk. Pull the camera back. The river must be at least HALF THE WHOLE CANVAS WIDTH from bank to bank. Let it breathe all the way back to almost blank blue-white mist. Put the two shores at the extreme edges. On the far left, a single very TALL, slim, dark timber moon-viewing tower with a few generous sweeping tiled roofs and projecting open galleries, lit with just a few golden window strokes. Its full foot on a stone quay and finial are visible, rising to almost the top edge. A couple of low white homes snug against its base. On the opposite distant RIGHT edge, a much shorter cluster of staggered Huizhou white walls with horse-head gables, black roofs, one hanging willow and a tiny boat tucked against the bank. Wide open sky between these unequal silhouettes. Join them low down with ONE graceful very long, low, thin pale stone bridge in strict side profile spanning the full broad river, with three wide open arches, the middle arch slightly higher. Like a long brushstroke. The tiny traveler paused near its center. Show a substantial foreground sweep of pure, calm kingfisher-blue water below the bridge, with a few gold broken reflections, and air above it. An unpainted full moon in a pale, clear flower-indigo wash high on the right. A few barely-there distant mountain gestures. Preserve the deep quiet of the middle half of the sheet, no islands or buildings filling that interval. Strong asymmetry. More breathing room than reference 1.",
+   "kind": "concept",
+   "what": "望月楼 · A broad river separates the tower and the low houses. The long stone bridge is their only low crossing.",
+   "input": "BM-INK-B",
+   "refs": [
+    "BM-INK-B",
+    "BM-INK-A"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-S1-A.jpg"
+  },
+  {
+   "file": "BM-L1-A.jpg",
+   "original": "BM-L1-A.png",
+   "id": "BM-L1-A",
+   "world": "BM",
+   "letter": "A",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1254,
+    1254
+   ],
+   "bytes": 2731201,
+   "generated": "2026-12-15 01:18",
+   "source": "Codex image generation",
+   "prompt": "Use case: stylized-concept. Make ONE finished, original, full-bleed environment painting for a Chinese wuxia storybook, Wulin 武林. An art director's composition study of the entire place viewed side-on like a painted stage, a single moment. The artwork and the feeling of the place come first. Match the references' fresh coloured ink on luminous white xuan paper, 写意设色. Simplify the detailing one meaningful step toward a hand-painted children's storybook for all ages. A few masterful loaded brushstrokes per shape, deliberate tapering black ink, bristle gaps 飞白, edges that bleed into transparent washes, lively broken flecks of pigment. Keep the handmade stroke legible even at thumbnail size. Ink black only at focus, light mineral blue, jade, indigo, small warm accents. Contrasting masses and a big connected shape of untouched paper 留白. No all-over tint. Broad shapes that would read behind a tiny moving figure. Real architecture and natural forms. Strong vertical scale, level eye line, very little perspective, no overhead view. One tiny solitary ink-robed traveler with windblown clothes as a scale mark. No separate game platforms, floating blocks, level diagram, grid, gameplay overlays, UI, labelling, lettering, seals, text, logos, margins, frames, collage or panels. No 3D render, photorealism, airbrush polish or tiny repetitive architectural ornament.\nSquare canvas, 1:1. A wide forest clearing, looking straight at the whole of a solitary mountain pavilion in morning mist after a spring shower. References 1 and 2 are the PAINTING HAND and storybook tone, use the ink and warmth of their architecture. From reference 3 borrow ONLY the small pavilion atop a rock and the fresh bamboo pigment. Make a wholly new, spacious composition with a VERTICAL central subject. At the center a tall, beautifully slender Chinese wooden pavilion, an open airy tower with three widely spaced storeys, sweeping charcoal tile eaves and a few projecting warm wooden balconies, stands directly atop a striking, high irregular outcrop of dark blue-grey scholar's rock rooted in the forest floor. A small ochre hanging lantern tucked under one eave. Visible space and pale sky through the posts. The building and its hill together occupy almost the entire height but barely the middle quarter of the width. No village. Columns of elegant, nearly vertical, rooted bamboo in small distinct groves on BOTH outer sides, left and right. Modest thickness, whole green stalks with obvious dark ink joints and expressive sprays of slashed leaves, some tops disappear out of frame. Different heights. The two sides feel far apart. Between central rock and each grove leave a BROAD luminous lane of paper mist, the voids are as important as the tower. A few distant echoing pale blue karst shoulders, broken mossy shelves at the feet of the bamboo on the sides. Just one tiny windblown ink-robed visitor suspended in a graceful upward leap from the left grove toward the tower, silhouetted against empty paper. Sunlit tender jade, a little golden earth, translucent malachite and strong indigo-ink dry brush. A clear horizontal floor at base. NO giant foreground stalk, NO diagonal bamboo crossing the clearing, no huge leaves in front, no river, bridges, waterfalls, extra towers or pagoda spire.",
+   "kind": "concept",
+   "what": "吟竹阁 · A tall pavilion on ink rock with wide openings between its eaves and the bamboo groves.",
+   "input": "BM-INK-B",
+   "refs": [
+    "BM-INK-B",
+    "BM-INK-A",
+    "BM-INK-C"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-L1-A.jpg"
+  },
+  {
+   "file": "BM-H1-A.jpg",
+   "original": "BM-H1-A.png",
+   "id": "BM-H1-A",
+   "world": "BM",
+   "letter": "A",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    887,
+    1774
+   ],
+   "bytes": 2707890,
+   "generated": "2026-12-15 01:18",
+   "source": "Codex image generation",
+   "prompt": "Use case: stylized-concept. Make ONE finished, original, full-bleed environment painting for a Chinese wuxia storybook, Wulin 武林. An art director's composition study of the entire place viewed side-on like a painted stage, a single moment. The artwork and the feeling of the place come first. Match the references' fresh coloured ink on luminous white xuan paper, 写意设色. Simplify the detailing one meaningful step toward a hand-painted children's storybook for all ages. A few masterful loaded brushstrokes per shape, deliberate tapering black ink, bristle gaps 飞白, edges that bleed into transparent washes, lively broken flecks of pigment. Keep the handmade stroke legible even at thumbnail size. Ink black only at focus, light mineral blue, jade, indigo, small warm accents. Contrasting masses and a big connected shape of untouched paper 留白. No all-over tint. Broad shapes that would read behind a tiny moving figure. Real architecture and natural forms. Strong vertical scale, level eye line, very little perspective, no overhead view. One tiny solitary ink-robed traveler with windblown clothes as a scale mark. No separate game platforms, floating blocks, level diagram, grid, gameplay overlays, UI, labelling, lettering, seals, text, logos, margins, frames, collage or panels. No 3D render, photorealism, airbrush polish or tiny repetitive architectural ornament.\nA VERTICAL hanging scroll composition, aspect ratio exactly 1:2 portrait, twice as tall as wide, representing a 36 m wide by 72 m high slice of a much larger tree. Expand the first painting UPWARDS. Reference 2 gives the dramatic scale, very old irregular pine silhouette and illumination from the LEFT, ignore its interface and all writing. Reference 3 for the family of colours and storybook handling only. A single immense Chinese pine is the subject. A massive deeply fissured trunk twists up along the right side out beyond the TOP frame, impossible to see the crown. Paint only FOUR major widely separated crooked boughs in the entire tall picture. Each is an individual bold brush gesture emerging organically from the trunk, with completely different length and angle, irregular open spaces between. Low short elbow just above the roof, one immense long sweeping reach out into the light, a high curving fork, and a partly cropped uppermost reach. Some foreshortened. Old gnarled thick wood, patches of ochre sunlight on its upper edges, sparse wind-combed fans of blue-green needles with yellow-green tips. No dense secondary branches. No ladder, repeated horizontal steps, balconies or platforms on the tree. Make the air and height between boughs palpable. Far behind on the LEFT a single long vertical white waterfall on pale blue-green ink cliffs, lost in broad unpainted white mist that flows into the center. Warm light entering from the left breaks through the pine and dapples the stone courtyard. Only the LOWEST sixth of the scroll contains the same small warm vermilion double doors and swept tiled roof of the estate gate in a white wall at the roots, a tiny dark visitor standing in the sun to the left of the gate, feet on flat courtyard stone. The tree dwarfs the gate. Almost the entire composition is sky, pine and falling water. Calm, majestic and spare, bold ink-black shapes against bare white paper. No whole tree seen from a distance.",
+   "kind": "concept",
+   "what": "怀松观 · A 1:2 study of the gate and the ancient pine, leaving broad intervals of mist between major boughs.",
+   "input": "BM-INK-A",
+   "refs": [
+    "BM-INK-A",
+    "86f0bfe97eb1ca5b2306ebdb8cec8c1c.jpg",
+    "BM-INK-B"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-H1-A.jpg"
+  },
+  {
+   "file": "BM-S1-B.jpg",
+   "original": "BM-S1-B.png",
+   "id": "BM-S1-B",
+   "world": "BM",
+   "letter": "B",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 2663989,
+   "generated": "2026-12-15 01:19",
+   "source": "Codex image generation",
+   "prompt": "Use case: stylized-concept. Paint one full-bleed 16:9 wide landscape environment for a Chinese ink storybook. Refine the FIRST reference painting of the three-arch bridge across a broad river. Restore the warmth, sense of life and wonderful layered architectural silhouettes of the SECOND painting while keeping that broad river and the three-arch bridge. Aim for a masterfully composed Chinese ink-and-light-color storybook illustration 写意设色. \nPull the camera back horizontally and recompose to allow BOTH shores space in the picture. Give the LEFT 30 percent to the full beautiful dark indigo timber watchtower, set well in from the left edge, with open projecting galleries, three visible stories of graceful eaves rising high above an irregular cascading pile of two-storey whitewashed merchant houses at its foot. Warm gold lights in a few windows. Old tree in ink behind it. The RIGHT 24 percent is a DISTINCT little cluster of closely spaced homes of different heights, white horse-head gables, overlapping dark tiled roofs, one willow overhanging the water, and one moored sampan. The left tower is the single highest point. Keep all the eaves of the tower completely inside the painting. Between the banks the CENTRAL 46 percent of the whole composition is an entirely open, wide, luminous river gap crossed low by a single long pale stone bridge with three bridge arches seen in side elevation, the central arch larger. One very small ink-robed traveler at its highest point against beautiful bare paper. Keep a generous connected void of paper white mist and dilute flower-indigo twilight sky across center and upper right. A round white moon with no halo. Faint blue-green karst mountain shapes dissolve into the mist behind. Water is a shallow band along the bottom fifth with jade-blue horizontal brushstrokes and short broken gold reflections. \nLet big shapes and visible, lively brushstrokes do the work. Loose black pooled ink on white xuan paper, simple roof brush marks, warm windows, an occasional small cinnabar lantern. Keep feeling as peaceful and fresh as the two paintings. Level side-on stage, light and spacious. Do not block the central gap with anything except the low bridge. No ornate filigree, no hyper-detailed tiles, no sharp digital outlines, no 3D, no lettering, stamps, signatures, border, graphic shapes, gameplay elements, UI or floating platforms.",
+   "kind": "concept",
+   "what": "望月楼 · The three-arch span framed by a full timber tower and stepped rooflines on both banks.",
+   "input": "BM-S1-A",
+   "refs": [
+    "BM-S1-A",
+    "BM-INK-B"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-S1-B.jpg"
+  },
+  {
+   "file": "BM-S1-C.jpg",
+   "original": "BM-S1-C.png",
+   "id": "BM-S1-C",
+   "world": "BM",
+   "letter": "C",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 2892103,
+   "generated": "2026-12-15 01:31",
+   "source": "Codex image generation",
+   "prompt": "Use case: precise-object-edit. Edit this ONE attached painting, the chosen original Wulin Moonwatch Tower. Keep its beautiful original 16:9 wide composition, viewpoint, shaded layered Jiangnan buildings, big three-storey timber tower on left, dark expressive tiled eaves, mountain washes, light blue moon sky, flying swallows, lanterns, paper whites, lone small visitor at bridge crest, a willow and clustered houses on right, and fresh coloured Chinese ink brushwork. Make a subtle architectural revision only at the crossing. \nKeep EXACTLY ONE arched stone moon bridge with ONE open arch. Enlarge that one round bridge opening by about one fifth and raise its crown a little, so the near semicircle of lively blue water and its quiet reflection almost describe a full circle. The single stone bridge has one graceful, slightly higher continuous hump with short ramps from the two quays and the same delicate low stone balustrade. No additional spans, no piers in the water. Preserve BOTH dense banks of the original. Maintain a SMALL intimate canal between them, the whole crossing only about the middle third of the canvas. The visible foreground water must remain a THIN horizontal strip about the bottom tenth of the image, same as original. Shift the innermost facing roof edges on each bank just slightly apart, keeping several layers of warm-lit two and three storey waterfront houses on BOTH sides. Let a higher projecting tiled roof on each bank face the other at approximately the same height, above the bridge crest. Leave a clear gap of misty open air between those two opposing eaves. This gap should invite a long flying leap across the bridge. Retain the willow rooted on the right pier but push the trailing leaves slightly to the right to clear the center. Keep the figure small and perfectly silhouetted on the summit of the bridge. Charming quiet early evening in a Chinese picture book, vigorous loose brush marks, warm golden windows against cool ink. Nothing spanning the sky. No game graphics, arrows, gameplay platforms, text, seal, border, labels or UI. Do not turn this into a broad river panorama. No changes to the rest of the style.",
+   "kind": "concept",
+   "what": "望月楼 · A single taller moon arch and a modestly wider gap between the facing eaves. The river uses the Vanilla Kingdom canal treatment in play.",
+   "input": "BM-INK-B",
+   "refs": [
+    "BM-INK-B"
+   ],
+   "kept": null,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-S1-C.jpg"
+  },
+  {
+   "file": "BM-S1-D.jpg",
+   "original": "BM-S1-D.png",
+   "id": "BM-S1-D",
+   "world": "BM",
+   "letter": "D",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 2576539,
+   "generated": "2026-12-15 01:44",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Revise ONLY the architecture on the LEFT side of the bridge. Keep the identical wide 16:9 composition, moon and sky, compact river, single high arch and willow, right bank and colour. Simplify the busy cluster greatly into ONE graceful slender, easy to read timber moon tower standing on one plain white Jiangnan tea house, one adjoining low eave. Remove all overlapping little houses and clutter at left, use bold simple brushwork, ample white walls, few warm lit windows and hints of foliage. ONLY THREE to FOUR clearly separated horizontal landing eaves in total on the left, pale bright strokes on their long tops, staggered, a long projecting roof facing the bridge halfway up, upper ones shorter. No artificial platforms. Keep air between the banks. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "concept",
+   "what": "The simplified moon tower and tea house. Only the lit eaves offer footholds.",
+   "input": "BM-S1-C",
+   "refs": [
+    "BM-S1-C"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/concept/BM-S1-D.jpg"
+  },
+  {
+   "file": "BM-S1-west.jpg",
+   "original": "BM-S1-west.png",
+   "id": "BM-S1-west",
+   "world": "BM",
+   "letter": "west",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1024,
+    1536
+   ],
+   "bytes": 2374623,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. A standalone sprite of ONLY the left wooden tower and its white tea house base, taller than wide, portrait 2:3. Complete including all edges. Simplified, airy and elegant 4-storey tower. There must be FOUR DISTINCT separated storey eaves. From bottom to top: 1) a SHORT little shop roof at the base extending to the LEFT over a white shop, 2) the BIGGEST and widest main overhanging long terrace roof at mid-height extending dramatically to the RIGHT far beyond the other roofs like a wing, supported on two very tall airy stilts which go down to the ground, 3) a short roof on the tower, 4) a short roof crown. Upper tower stands left of centre. Keep this order and proportions. Each of the four roofs has a distinct, clean, long nearly horizontal white sunstroke on top, readable side elevation. White walls, just a few honey windows and lanterns. No right buildings, no bridge, no quays, no plants.undefined No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Four eaves with the middle terrace projecting towards the river. Source for extraction.",
+   "input": "BM-S1-D",
+   "refs": [
+    "BM-S1-D"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-west.jpg"
+  },
+  {
+   "file": "BM-S1-tower.jpg",
+   "original": "BM-S1-tower.png",
+   "id": "BM-S1-tower",
+   "world": "BM",
+   "letter": "tower",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1024,
+    1536
+   ],
+   "bytes": 1796688,
+   "generated": "2026-12-15 01:47",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Exact sprite extraction of this entire tower. Replace ALL white paper background with solid pure flat magenta #ff00ff including all air between the posts, under the eaves and behind lanterns. Preserve every part of the tower precisely including white walls, painted highlights and tiny objects, EXACT same position, proportions, four eaves and style. No gravel or shadow under the base. 2:3 portrait. Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "The simple tower. Replaced by three residential tiers below the moon tower.",
+   "input": "BM-S1-west",
+   "refs": [
+    "BM-S1-west"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-tower.jpg"
+  },
+  {
+   "file": "BM-S1-banks.jpg",
+   "original": "BM-S1-banks.png",
+   "id": "BM-S1-banks",
+   "world": "BM",
+   "letter": "banks",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 1949442,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Wide 16:9 layer extraction keeping ONLY the two separate building groups. ONE left slim wooden tower with tea house attached as pictured, only simplify the roofscape, with broad white-lit horizontal eaves at 1/4, 1/2 and 3/4 of its height, the MIDDLE eave extending most far right toward the bridge. Far right separate group of rising white Jiangnan houses with the willow and shop just as in reference; keep the high left-projecting eave clearly visible to left of willow. Keep location and size but fit both clusters whole inside frame with space on all four sides. Paint in the feet where hidden. Remove bridge, boat, paving, sideways trees and quays.  Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Earlier combined willow and shops, superseded by individual objects.",
+   "input": "BM-S1-D",
+   "refs": [
+    "BM-S1-D"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-banks.jpg"
+  },
+  {
+   "file": "BM-S1-bridge.jpg",
+   "original": "BM-S1-bridge.png",
+   "id": "BM-S1-bridge",
+   "world": "BM",
+   "letter": "bridge",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    2172,
+    724
+   ],
+   "bytes": 1966208,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Wide landscape. Extract ONLY the ONE beautiful grey stone arched bridge in centre of the reference, from foot to foot including both ends. Enlarge uniformly as a single complete standalone sprite with the identical profile and proportions, perfectly symmetrical seen straight from the side, one graceful high round arch, pale bright line on the walk surface with discreet thin low balustrade, each foot tapers down to flat where it meets a bank. Keep its underside open, no river. Remove tower, houses, foliage, boat and quays. Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Single arch, open beneath for live water.",
+   "input": "BM-S1-D",
+   "refs": [
+    "BM-S1-D"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-bridge.jpg"
+  },
+  {
+   "file": "BM-S1-middle.jpg",
+   "original": "BM-S1-middle.png",
+   "id": "BM-S1-middle",
+   "world": "BM",
+   "letter": "middle",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    2172,
+    724
+   ],
+   "bytes": 1834768,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Isolate and enlarge ONLY the pale blue distant village silhouette at a bend of the canal, painted as ONE low wispy horizontal island of tiny white houses, grey blue tile roofs and pale trees. No other banks, tower, bridge, willow, boats, sky, mountain, river or clouds. Desaturated pale blue and white. Widest shape 5 times taller than its height in wide horizontal frame. undefined No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Study of the villages beyond the arch.",
+   "input": "BM-S1-D",
+   "refs": [
+    "BM-S1-D"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-middle.jpg"
+  },
+  {
+   "file": "BM-S1-village.jpg",
+   "original": "BM-S1-village.png",
+   "id": "BM-S1-village",
+   "world": "BM",
+   "letter": "village",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    2172,
+    724
+   ],
+   "bytes": 1363101,
+   "generated": "2026-12-15 01:47",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Key out this pale distant village, on a flat pure magenta background. Keep its quiet and very pale blue colours, white walls and blue-grey trees with loose brushwork, keep the exact same elongated composition and size, only the silhouette of the distant town without the paper or mist.  Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Distant roofs, isolated for parallax.",
+   "input": "BM-S1-middle",
+   "refs": [
+    "BM-S1-middle"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-village.jpg"
+  },
+  {
+   "file": "BM-S1-sky.jpg",
+   "original": "BM-S1-sky.png",
+   "id": "BM-S1-sky",
+   "world": "BM",
+   "letter": "sky",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 1676272,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Wide 16:9 full-bleed distant sky plate. Keep ONLY the pale cornflower blue sky with luminous small white moon in upper right, pale blue green mountain range dissolving into white mist and white negative space below that. Colour and brushwork like the original, pale enough to sit behind the fight. Remove ALL buildings and objects, people, bridge, water, islands, nearby rocks and trees and birds; fill in what was behind them. Clean full frame. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Moon and distant range.",
+   "input": "BM-S1-D",
+   "refs": [
+    "BM-S1-D"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-sky.jpg"
+  },
+  {
+   "file": "BM-L1-sky.jpg",
+   "original": "BM-L1-sky.png",
+   "id": "BM-L1-sky",
+   "world": "BM",
+   "letter": "sky",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1184,
+    1328
+   ],
+   "bytes": 1708822,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Extract just the far mountains and negative space, wide landscape frame, luminous very airy high-key. Remove grassy ground and plants and all bamboo, tower, near stones, fighter and entire central rock mound. Inpaint what was behind, soft mountains of light azurite blue with streaks of malachite, layered fading along outer thirds, leaving the central half entirely clear white rice paper, no horizon, extremely pale, misty. Full bleed background for a vertical platform game. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Clouds in the hollow.",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-L1-sky.jpg"
+  },
+  {
+   "file": "BM-L1-near.jpg",
+   "original": "BM-L1-near.png",
+   "id": "BM-L1-near",
+   "world": "BM",
+   "letter": "near",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1254,
+    1254
+   ],
+   "bytes": 1837416,
+   "generated": "2026-12-15 01:44",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Layer extraction. Same SQUARE frame. Keep ONLY the entire central timber pavilion atop its blue rock spire, lantern and tiny windswept plants on the rock, exactly in place at same scale as reference. Give each of the four sunlit mossy rock steps an especially legible short horizontal shoulder, keep roof edges and balconies light on top. REMOVE sky, mountains, mist, both banks of bamboo and all ground, floor, wash, shadows outside the object. Background everywhere including every open window gap must be absolutely uniform solid bright chroma key magenta #ff00ff. Leave margin on all sides. No pink contamination. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Earlier combined pavilion and crag with level grassy bands. Superseded by two individual paintings.",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-L1-near.jpg"
+  },
+  {
+   "file": "BM-L1-bamboo.jpg",
+   "original": "BM-L1-bamboo.png",
+   "id": "BM-L1-bamboo",
+   "world": "BM",
+   "letter": "bamboo",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1254,
+    1254
+   ],
+   "bytes": 1946661,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Extract the bamboo as TWO separate complete individual tall slim clusters on a square sheet, on left and on right. Upright green bamboo stalks grouped in bundles of 3 with plenty of stylized green leaf fans along their length. Each grows from a small blue mossy boulder with sunlit flat top at bottom. Left clump tall, right clump a little shorter. Fill height, entire tips and bases visible with clear margins, no clipping. Separate pieces well apart. No central pavilion or rocks in the middle, no hills. Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Two climbable stands of bamboo.",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-L1-bamboo.jpg"
+  },
+  {
+   "file": "BM-H1-sky.jpg",
+   "original": "BM-H1-sky.png",
+   "id": "BM-H1-sky",
+   "world": "BM",
+   "letter": "sky",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    887,
+    1774
+   ],
+   "bytes": 1808851,
+   "generated": "2026-12-15 01:44",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Extract the uninterrupted beautiful distant background as a full bleed tall 1:2 portrait painting. Preserve pale BLUE GREEN sheer cliffs with their distant thin WHITE WATERFALL cascading the entire height on the LEFT third, soft streaks of sunlight falling from upper left, inviting subtle glow, subtle layered misty blue mountains dissolving into lots of clean paper WHITE open mist and negative space in the centre and right. Remove every trace of the foreground pine, branches, roots, gate and all buildings, path, courtyard, people, floor and all near objects. Paint in what was behind. Very quiet light and airy, pale washes to the bottom edge. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Sunlit waterfall behind the pine.",
+   "input": "BM-H1-A",
+   "refs": [
+    "BM-H1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-H1-sky.jpg"
+  },
+  {
+   "file": "BM-H1-near.jpg",
+   "original": "BM-H1-near.png",
+   "id": "BM-H1-near",
+   "world": "BM",
+   "letter": "near",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    887,
+    1774
+   ],
+   "bytes": 2082753,
+   "generated": "2026-12-15 01:44",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Layer extraction, identical tall 1:2 portrait. Keep ONLY the majestic ancient dark foreground pine connected to its roots at bottom right with exactly FOUR long gnarled main boughs reaching left at staggered heights and their green flattened needle tufts. Match precise shape and spacing, continue through top edge, trunk runs along right edge. Emphasise warm white lit top surfaces of upper bark and tufts with bold dry brush. Remove gate, walls, stairs, waterfall, mountain, sky, path, mist and all ground. EVERYTHING ELSE including all gaps inside the tree is completely flat vibrant pure magenta #ff00ff chroma key. No cast shadows, no pink on the subject. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "One ancient pine with four limbs.",
+   "input": "BM-H1-A",
+   "refs": [
+    "BM-H1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-H1-near.jpg"
+  },
+  {
+   "file": "BM-H1-gate.jpg",
+   "original": "BM-H1-gate.png",
+   "id": "BM-H1-gate",
+   "world": "BM",
+   "letter": "gate",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1672,
+    941
+   ],
+   "bytes": 2043325,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Wide 16:9 free sprite extraction. Isolate ONLY the lovely red gate with golden knockers, pale steps, white courtyard walls and golden sun dappled vegetation from bottom of picture. Fill the frame with the entire gate and its attached lower wing walls, low swept dark indigo tile roofs catching white light. Asymmetric, longer white wall on left. Show entire base and silhouette within generous margins. No pine tree, trunk, roots, distant cliffs or waterfall. Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Gate and courtyard walls.",
+   "input": "BM-H1-A",
+   "refs": [
+    "BM-H1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-H1-gate.jpg"
+  },
+  {
+   "file": "BM-H1-front.jpg",
+   "original": "BM-H1-front.png",
+   "id": "BM-H1-front",
+   "world": "BM",
+   "letter": "front",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    2172,
+    724
+   ],
+   "bytes": 2456642,
+   "generated": "2026-12-15 01:46",
+   "source": "Codex image generation",
+   "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Produce a 2D side scrolling game sheet for the ground face. Wide horizontal format. EXACTLY TWO separate long continuous straight rectangular horizontal strips one ABOVE the other with a gap between them. Each strip is 6 times wider than tall, flat horizontal lightest top edge. Upper strip is a stone terrace, pale ink grey Chinese stone paved courtyard top glowing with left dappled sunlight and vertical face made of several rows of shadowed blue grey stones beneath, moss growing through cracks. Lower strip a sunlit grassy meadow top with small flowers, blue green dark ink craggy boulders below. Each strip touches both left and right edges of the canvas, no margins left/right. No gate, no pine, no cliffs above the lines. No scenery or sky. Pure #ff00ff magenta behind and in gap between strips. Flat cutaway side view, never perspective. No text, labels, border, UI, watermark, people or characters.",
+   "kind": "layers",
+   "what": "Ground faces for stone paths and the bamboo meadow.",
+   "input": "BM-H1-A",
+   "refs": [
+    "BM-H1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-H1-front.jpg"
+  },
+  {
+   "file": "BM-S1-terraces.jpg",
+   "original": "BM-S1-terraces.png",
+   "id": "BM-S1-terraces",
+   "world": "BM",
+   "letter": "terraces",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1024,
+    1536
+   ],
+   "bytes": 2029242,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Game sprite for a Chinese ink storybook 2D platformer. Isolate and redesign ONLY the LEFT BANK of the first reference in tall portrait 2:3. Single unified architectural cutout. Preserve the delicate visible dry brush and malachite washes of the first reference, rich warm honey window glow, luminous white plaster, deep ink-blue tile, restrained amber beams, small clumps of fresh green leaves. The second reference shows how clean and SIMPLE to keep the details. IMPORTANT: Three DISTINCT clearly stacked layers of Jiangnan residential houses with an elegant two-storey wooden moon tower rising above them. A miniature vertical hillside street built of houses. Five staggered horizontal tiers total, with 3 layers of different stepped white homes below the tower. Asymmetric terraced silhouette with negative space on the upper right. From the ground up: (1) foreground low white tea shop with a broad lit tiled awning on the LEFT; (2) taller middle white house offset RIGHT, its long pale top eave projects out FAR RIGHT toward the river on open posts and is the widest rightward extension in the WHOLE sprite; (3) upper row of white gabled houses receding back LEFT with broad sunlit eave, a little leafy tree beside them; (4) elegant timber moon tower offset slightly to the right above the upper houses with open gallery; (5) final ink-tiled roof with upturned corners and a finial on the LEFT of centre. Leave generous 2D playable horizontal sections of bright white light on each roof, varied in position. Readable and succinct architecture from directly side-on as in the reference, not isometric. No elaborate ornament, no rows of tiny eaves. Flat level base. COMPLETE entire sprite with clear narrow margins, taking up almost full frame. Nothing else at all. Entire background including gaps between posts SOLID CHROMA KEY MAGENTA #FF00FF. No pink light on subject. Absolutely NO ground, no paving, shadow, river, bridge, boats, right bank, mountain backdrop, sky, people, writing, border or labels.",
+   "kind": "layers",
+   "what": "Earlier combined west bank, superseded by individual objects.",
+   "input": "BM-S1-C",
+   "refs": [
+    "BM-S1-C",
+    "BM-S1-D"
+   ],
+   "kept": false,
+   "path": "Docs/Art/Realms/BambooMaze/layers/BM-S1-terraces.jpg"
+  },
+  {
+   "file": "BM-play-S1-bank.jpg",
+   "id": "BM-play-S1-bank",
+   "world": "BM",
+   "letter": "S1-bank",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 383820,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The tea stall, the gallery house and the high gable over the bridge approach.",
+   "input": "Maps/bm_wangyue_lou.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-S1-bank.jpg"
+  },
+  {
+   "file": "BM-play-S1-top.jpg",
+   "id": "BM-play-S1-top",
+   "world": "BM",
+   "letter": "S1-top",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 278330,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The high gable's wall caps under the tower's gallery and crown.",
+   "input": "Maps/bm_wangyue_lou.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-S1-top.jpg"
+  },
+  {
+   "file": "BM-play-S1-crossing.jpg",
+   "id": "BM-play-S1-crossing",
+   "world": "BM",
+   "letter": "S1-crossing",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 364625,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "Both sides of the 12 m second jump: the gable's roof and the court's white cap over the arch, and the VK mirror.",
+   "input": "Maps/bm_wangyue_lou.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-S1-crossing.jpg"
+  },
+  {
+   "file": "BM-play-S1-east.jpg",
+   "id": "BM-play-S1-east",
+   "world": "BM",
+   "letter": "S1-east",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 348645,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The east court's white gables, the river house, the bowl shop and the willow with its own air.",
+   "input": "Maps/bm_wangyue_lou.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-S1-crossing.jpg"
+  },
+  {
+   "file": "BM-play-L1-spire.jpg",
+   "id": "BM-play-L1-spire",
+   "world": "BM",
+   "letter": "L1-spire",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 273795,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The open timber pavilion and the summit at play zoom.",
+   "input": "Maps/bm_yinzhu_ge.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-L1-spire.jpg"
+  },
+  {
+   "file": "BM-play-H1-gate.jpg",
+   "id": "BM-play-H1-gate",
+   "world": "BM",
+   "letter": "H1-gate",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 214150,
+   "generated": "2026-12-15",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The courtyard at the foot of the pine.",
+   "input": "Maps/bm_huaisong_guan.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-H1-gate.jpg"
+  },
+  {
+   "file": "BM-play-H1-limb.jpg",
+   "id": "BM-play-H1-limb",
+   "world": "BM",
+   "letter": "H1-limb",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 187101,
+   "generated": "2026-12-15",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The second branch.",
+   "input": "Maps/bm_huaisong_guan.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-H1-limb.jpg"
+  },
+  {
+   "file": "BM-play-H1-crown.jpg",
+   "id": "BM-play-H1-crown",
+   "world": "BM",
+   "letter": "H1-crown",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    648
+   ],
+   "bytes": 194313,
+   "generated": "2026-12-15",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The upper fork in front of the falls.",
+   "input": "Maps/bm_huaisong_guan.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-H1-crown.jpg"
+  },
+  {
+   "id": "BM-S1-homes",
+   "file": "BM-S1-homes.jpg",
+   "original": "BM-S1-homes.png",
+   "world": "BM",
+   "letter": "homes",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    2172,
+    724
+   ],
+   "bytes": 2002560,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Extract and complete ONLY THREE different individual houses from the LEFT of the concept, placed SEPARATELY in ONE horizontal row with wide magenta gaps between them. Landscape wide frame. Space them like three columns. Three fully independent Jiangnan whitewashed houses, same scale. Bare flat level bases aligned. From left to right: 1. LOW single-storey white tea shop, clean ivory awning over an open counter with teapot and two stools, wide black tiled roof and small amber lantern. 2. A wider TWO-storey riverside home with a long projecting roof on the right supported by two tall timber posts, golden lattice windows and plaster wall. 3. A TALL slim THREE-storey home with a high stepped white horse-head gable on the left, one long awning of black tile at the top and two or three warm windows. Bold simple dark tile strokes with a nearly horizontal white sunlit upper edge on each main roof that reads as a place to stand. Direct side elevation. No tower, no trees, no adjoining or connected houses. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+   "kind": "components",
+   "what": "West bank • tea stall, gallery house, high gable",
+   "input": "BM-S1-C",
+   "refs": [
+    "BM-S1-C"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-S1-homes.jpg"
+  },
+  {
+   "id": "BM-S1-east",
+   "file": "BM-S1-east.jpg",
+   "original": "BM-S1-east.png",
+   "world": "BM",
+   "letter": "east",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    2172,
+    724
+   ],
+   "bytes": 2282016,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Extract and complete ONLY THREE separate individual Jiangnan houses from the RIGHT of the concept. Wide landscape frame. Arrange side by side in one row, flat bases aligned, the tall house in the middle, clear 8 percent magenta gaps. One house per third, no connecting elements. LEFT: one slim airy two-storey riverside guesthouse with black tiled roof cantilevering leftward on open wooden stilts, one lantern and a white plaster side wall on right. MIDDLE: One tall whitewashed gabled house with a beautiful stepped horse head firewall on RIGHT, wide slate black tiled eave at top pointing to the left, glowing golden windows. RIGHT: small inviting single storey shop with warm glow, white cloth awning under a dark tile roof, stall with dishes, front facing table and stools. Each single house standing independently, entirely visible. Do not include willow, tower, any trees or attached buildings. Side elevation, very legible near-horizontal sunlit top to each roof. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+   "kind": "components",
+   "what": "East bank • riverside balcony, courtyard house, bowl shop",
+   "input": "BM-S1-C",
+   "refs": [
+    "BM-S1-C"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-S1-east.jpg"
+  },
+  {
+   "id": "BM-S1-watch",
+   "file": "BM-S1-watch.jpg",
+   "original": "BM-S1-watch.png",
+   "world": "BM",
+   "letter": "watch",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    887,
+    1774
+   ],
+   "bytes": 2512820,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Tall narrow portrait format 1:2. Isolate and paint the ONE tall slim timber tower from the TOP LEFT of the reference painting, as a COMPLETE independent tower stretching right down to its four feet, restore the lower half that was hidden. Dark wooden posts, luminous little golden lanterns, railings, hints of white plaster, deep ink-tiled elegant swooping upturned roof eaves, windows, visible brushwork. Have FIVE stories of graceful open timber galleries. Top two roofs distinct broad pale highlight along their eaves, lower storeys simple and light with some open timber supports. Slight view of one side but mainly straight side elevation. Flat bottom. No attached houses, trees, ground or paving. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+   "kind": "components",
+   "what": "Detached timber watchtower",
+   "input": "BM-S1-C",
+   "refs": [
+    "BM-S1-C"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-S1-watch.jpg"
+  },
+  {
+   "id": "BM-S1-trees",
+   "file": "BM-S1-trees.jpg",
+   "original": "BM-S1-trees.png",
+   "world": "BM",
+   "letter": "trees",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1536,
+    1024
+   ],
+   "bytes": 2247854,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Using the attached Wulin concept as the precise art reference, paint a production game sprite sheet for this Chinese ink storybook 2D side view platformer. Match the brushwork, pigments, simple bright dry brush marks, dark indigo ink and clean white highlights. Isolate and complete the two TREES only from either side of the reference. Wide 3:2 sheet, two separate equally large trees with lots of magenta space between, standing flat on invisible ground. On LEFT a graceful irregular upright gnarled ink-black twisting trunk with airy green rounded clouds of foliage, the little sunlit leafy spring tree between houses on the left bank. On RIGHT a single distinctly different weeping WILLOW with knotted dark trunk and long sweeping drooping malachite and lime willow leaf fronds that hang down almost to the ground and small golden lantern hanging on its trunk like in the concept. Keep both trees complete from root to tip. NO architecture, houses, rocks, pots, soil or platforms. Every asset is isolated from its neighbours, complete within canvas, generous pure magenta separation and margin. Remove ALL background, shadows cast outside the silhouettes, people, sky, distant scenery, river, bridge, mountains and walkway. Absolute FLAT uniform vivid chroma key MAGENTA #ff00ff fills ALL empty space including every gap inside the silhouettes, no white paper outside, no pink in the subjects. No labels, words, text, numbers, arrows, characters, border, grid, watermark or UI.",
+   "kind": "components",
+   "what": "Spring tree and lantern willow",
+   "input": "BM-S1-C",
+   "refs": [
+    "BM-S1-C"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-S1-trees.jpg"
+  },
+  {
+   "file": "BM-full-S1.jpg",
+   "id": "BM-full-S1",
+   "world": "BM",
+   "letter": "S1-full",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    2176,
+    1152
+   ],
+   "bytes": 908140,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "望月楼 · Full arena, 68 × 36 m",
+   "input": "Maps/bm_wangyue_lou.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-full-S1.jpg"
+  },
+  {
+   "file": "BM-dbg-S1.png",
+   "id": "BM-dbg-S1",
+   "world": "BM",
+   "letter": "S1-dbg",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    2176,
+    1152
+   ],
+   "bytes": 3468957,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "望月楼 · DBG with collision, 5 ground and 7 flying nests",
+   "input": "Maps/bm_wangyue_lou.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-dbg-S1.png"
+  },
+  {
+   "file": "BM-full-L1.jpg",
+   "id": "BM-full-L1",
+   "world": "BM",
+   "letter": "L1-full",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1536,
+    1536
+   ],
+   "bytes": 934448,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "吟竹阁 · Full arena",
+   "input": "Maps/bm_yinzhu_ge.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-full-L1.jpg"
+  },
+  {
+   "file": "BM-dbg-L1.png",
+   "id": "BM-dbg-L1",
+   "world": "BM",
+   "letter": "L1-dbg",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1536,
+    1536
+   ],
+   "bytes": 3372122,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "吟竹阁 · DBG with collision, 5 ground and 5 flying nests",
+   "input": "Maps/bm_yinzhu_ge.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-dbg-L1.png"
+  },
+  {
+   "file": "BM-full-H1.jpg",
+   "id": "BM-full-H1",
+   "world": "BM",
+   "letter": "H1-full",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    2304
+   ],
+   "bytes": 945223,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "怀松观 · Full arena",
+   "input": "Maps/bm_huaisong_guan.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-full-H1.jpg"
+  },
+  {
+   "file": "BM-dbg-H1.png",
+   "id": "BM-dbg-H1",
+   "world": "BM",
+   "letter": "H1-dbg",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "size": [
+    1152,
+    2304
+   ],
+   "bytes": 3829263,
+   "generated": "2026-12-16",
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "怀松观 · DBG with collision, 5 ground and 8 flying nests",
+   "input": "Maps/bm_huaisong_guan.json",
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-dbg-H1.png"
+  },
+  {
+   "id": "BM-L1-crag",
+   "file": "BM-L1-crag.jpg",
+   "original": "BM-L1-crag.png",
+   "world": "BM",
+   "letter": "crag",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1122,
+    1402
+   ],
+   "bytes": 2457925,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY the central weather-worn mountain outcrop BELOW the pavilion. No architecture whatsoever. Portrait 4:5. Make a majestic natural shanshui scholar landscape rock, an irregular asymmetrical crag with a broad foot and a narrower, softly rounded summit a little to the right. Reproduce the reference’s mountain gesture, rising in powerful diagonal sweeps from lower left to upper right. The granite is built from overlapping rounded masses of very unequal size that flow together, with long slashing white dry brush on the sunny blue-grey faces and deep indigo and mineral turquoise in the shadowed clefts. One organically bulging shoulder at far left and a rounded boulder at the lower right embedded into the big mass. Just a few moss flecks like yellow-green brush dots along the planes, sparse little windswept pines emerging from fissures to either side. The exposed stone must dominate. Avoid horizontal lines, terraces, evenly spaced shelves, grassy stripes, stairs, flat platforms, stacked pancakes or repeating bands. Complete irregular foot on one shared baseline with natural ink-wash tapered edges, no ground strip. Continue the natural rock to its top where the building has been removed. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the entire subject isolated, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, bamboo, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+   "kind": "components",
+   "what": "吟竹阁 · Weathered blue crag and wind-bent pines",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-L1-crag.jpg"
+  },
+  {
+   "id": "BM-L1-gazebo",
+   "file": "BM-L1-gazebo.jpg",
+   "original": "BM-L1-gazebo.png",
+   "world": "BM",
+   "letter": "gazebo",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1122,
+    1402
+   ],
+   "bytes": 2130014,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY the single light open Chinese two-storey wooden pavilion above the rock, exactly the architectural character of the reference. Vertical 4:5. Reconstruct the complete pavilion from the tip of the upper finials to the feet of the short support piers underneath the lowest deck, fully intact as an independent piece of architecture. Match the large sweep of TWO charcoal blue-grey tiled roofs with lifted corners, the warm raw honey ochre beams, thin posts, thin railings, airy empty floors, the single golden lantern hanging from the far left of the lower eave. Three-quarter side view like original, corner just right of centre, with a subtle diagonal rising to that corner along the lower wooden balcony. Two levels, two roofs only. Supporting wooden stilts extend a short way beneath the lowest deck so it could sit on an uneven hilltop. The building stands alone with bright magenta visible between every column. Absolutely NO stone, mountain, cliff, rock, bushes, trees, vegetation, ground, wall or stairs, no extra building. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the entire subject isolated, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, bamboo, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+   "kind": "components",
+   "what": "吟竹阁 · Open two-storey pavilion with exposed timber feet",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-L1-gazebo.jpg"
+  },
+  {
+   "id": "BM-play-L1-crag",
+   "world": "BM",
+   "letter": "L1-crag",
+   "model": "Godot 4.7",
+   "variant": 0,
+   "source": "CombatMapRuntime capture",
+   "kind": "shots",
+   "what": "The stone and its lower shoulders at play zoom.",
+   "input": "Maps/bm_yinzhu_ge.json",
+   "kept": true,
+   "file": "BM-play-L1-crag.jpg",
+   "bytes": 369159,
+   "size": [
+    1152,
+    648
+   ],
+   "generated": "2026-12-16",
+   "path": "Docs/Art/Realms/BambooMaze/shots/BM-play-L1-crag.jpg"
+  },
+  {
+   "id": "BM-L1-wind",
+   "file": "BM-L1-wind.jpg",
+   "original": "BM-L1-wind.png",
+   "world": "BM",
+   "letter": "wind",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1024,
+    1536
+   ],
+   "bytes": 1875116,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY  2 distinct full-height bamboo plant illustrations SIDE BY SIDE, ONE plant in each half separated by a generous unbroken vertical magenta gap. A portrait sheet in 2:3 format. Rooted in SMALL organic low rounded blue-grey rocks with a touch of moss at the very bottom, like the two on either side of the reference. Leave the delicate, tapered, gestural leaves clean and distinct; let the magenta show through. Thin segmented bamboo canes, green with dark jade brushwork and bright spring-green edges, irregular feathery branches like the original. Both are whole plants with all leaves and bases visible, no cast shadows, no mist, no wash around plants. No pavilion or large rock formation. LEFT: a slender, remarkably tall, sparsely leafed pair of bamboo culms, main cane nearly vertical curving to the RIGHT in a gentle arc, smaller companion is barely two thirds as tall. Leave most of the shaft bare with a few very long falling branches on the right half. RIGHT: a much denser and wider cluster with 4–5 tightly grouped straight varied-width bamboo canes of differing heights and lavish, feathery yellow-green crowns at different levels. A few lower branches reach to the LEFT. Varied heights, asymmetrical silhouette, wild and delicate. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+   "kind": "components",
+   "what": "吟竹阁 · Wind-bent pair and sunlit grove",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-L1-wind.jpg"
+  },
+  {
+   "id": "BM-L1-mist",
+   "file": "BM-L1-mist.jpg",
+   "original": "BM-L1-mist.png",
+   "world": "BM",
+   "letter": "mist",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1024,
+    1536
+   ],
+   "bytes": 1759845,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY  2 distinct full-height bamboo plant illustrations SIDE BY SIDE, ONE plant in each half separated by a generous unbroken vertical magenta gap. A portrait sheet in 2:3 format. Rooted in SMALL organic low rounded blue-grey rocks with a touch of moss at the very bottom, like the two on either side of the reference. Leave the delicate, tapered, gestural leaves clean and distinct; let the magenta show through. Thin segmented bamboo canes, green with dark jade brushwork and bright spring-green edges, irregular feathery branches like the original. Both are whole plants with all leaves and bases visible, no cast shadows, no mist, no wash around plants. No pavilion or large rock formation. LEFT: a single mature thick, rich, DEEP malachite segmented culm with knots, bending slightly to the LEFT, a tiny new shoot alongside its BASE, elegant dark pointed leaves like arcs of ink at very uneven intervals, reaching out mostly to the left in the upper third. Wider, windblown crown. RIGHT: a loose, fan-shaped cluster of three thinner bamboo stems of varying heights, grass green and luminous emerald, mostly arching RIGHT, spidery drooping sprays unfurl mostly from the lower and middle nodes, delicate leaf tips. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+   "kind": "components",
+   "what": "吟竹阁 · Old arched cane and airy fan of young bamboo",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-L1-mist.jpg"
+  },
+  {
+   "id": "BM-L1-shoots",
+   "file": "BM-L1-shoots.jpg",
+   "original": "BM-L1-shoots.png",
+   "world": "BM",
+   "letter": "shoots",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    2172,
+    724
+   ],
+   "bytes": 1385597,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY a landscape sprite sheet of TWO widely spaced small understory bamboo plants in the same vivid Chinese ink brush style. ONE left, ONE right, completely separate. LEFT: several short young cane tips, playful arch of thin stems and a spray of bright lime and jade bamboo leaves casting down and to the right, growing out of one small squat moss blue boulder like the foot of bamboo in the reference. RIGHT: airy bushy sprig of a few bright fresh green bamboo leaves reaching up and left from three thin little stems and a small cluster of grey blue pebbles. Entire silhouettes. Very different shapes, irregular. Both broader than tall, no tall bamboo canes, no big stone, no architecture. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+   "kind": "components",
+   "what": "吟竹阁 · Two low clusters on pebbles",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-L1-shoots.jpg"
+  },
+  {
+   "id": "BM-L1-leaffall",
+   "file": "BM-L1-leaffall.jpg",
+   "original": "BM-L1-leaffall.png",
+   "world": "BM",
+   "letter": "leaffall",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1774,
+    887
+   ],
+   "bytes": 1291249,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY a production sprite sheet of FOUR individual, single, loose bamboo leaves. Wide horizontal 2:1 canvas with four evenly spaced separate leaves in a single row, one centered per quarter. Each leaf is a simple long narrow tapered lance-shaped single brushstroke, slightly curved, with a fine sharp tip, oriented vertically tip down. No twigs, no branches, no clusters, no foliage elsewhere. Varied silhouette. Colors from the reference bamboo in order: rich jade green, golden lime green, middle emerald, light green with blue green tip. Only four isolated leaves, each simple, clear and readable at tiny thumbnail sizes. No stones, architecture, or landscape. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+   "kind": "components",
+   "what": "吟竹阁 · Four loose bamboo leaves for entry bursts",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-L1-leaffall.jpg"
+  },
+  {
+   "id": "BM-L1-fringe",
+   "file": "BM-L1-fringe.jpg",
+   "original": "BM-L1-fringe.png",
+   "world": "BM",
+   "letter": "fringe",
+   "model": "OpenAI ImageGen (built-in)",
+   "variant": 0,
+   "size": [
+    1024,
+    1536
+   ],
+   "bytes": 1771602,
+   "generated": "2026-12-16",
+   "source": "Codex image generation",
+   "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY two distinct background clusters of bamboo, in a portrait format 2:3 sprite sheet. Two groups separated left and right with a generous fully blank key-colour vertical gutter. These are airy, soft distant silhouettes painted with pale celadon and cool muted blue-green washes with sparse touches of brighter green. Soft graceful tapering pointed green leaves, visible ink texture on the segmented shafts. Left group: slender, very tall, three close-together incredibly tall straight cool green bamboo canes, stems to the left of the silhouette and sprays of long slim curling brushstroke leaves arching out to the right, spreading at the very top. Right group: a wild thicket of 6 much thinner gently leaning stalks with sprays blowing out to the LEFT, denser through the lower half. Irregular spacing and very different heights within each cluster. No rocks, ground, hill, buildings or animals. Show full height to ground of both groups of thin stems, no floor or ground beneath them, continue stems down to a shared baseline. No atmosphere outside the plants. Make the painted leaves and stalks opaque; pure magenta in every space between them. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+   "kind": "components",
+   "what": "吟竹阁 · Two pale stands behind the edge canes",
+   "input": "BM-L1-A",
+   "refs": [
+    "BM-L1-A"
+   ],
+   "kept": true,
+   "path": "Docs/Art/Realms/BambooMaze/components/BM-L1-fringe.jpg"
+  }
+ ]
+}

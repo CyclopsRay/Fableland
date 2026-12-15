@@ -1,0 +1,51 @@
+{
+  "id": "bm.far_village",
+  "displayName": "Far Village",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/far_village.png",
+    "pivot": [
+      0,
+      303
+    ]
+  },
+  "colliders": [],
+  "parts": [
+    {
+      "name": "r0c0",
+      "at": [
+        -1184,
+        -303
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/far_village_r0c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-S1-village",
+    "piece": 1,
+    "boxInSheet": [
+      108,
+      232,
+      2048,
+      480
+    ],
+    "scale": 1.22177,
+    "scaleX": 1.22062,
+    "input": "BM-S1-middle",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:47",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Key out this pale distant village, on a flat pure magenta background. Keep its quiet and very pale blue colours, white walls and blue-grey trees with loose brushwork, keep the exact same elongated composition and size, only the silhouette of the distant town without the paper or mist.  Everything else, gaps and margins pure solid #ff00ff chroma magenta. Absolutely no pink in the art itself. No ground, cast shadows, sky, river, people or distant scenery. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

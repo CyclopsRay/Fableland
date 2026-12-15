@@ -26,8 +26,8 @@
    "code": "BM", "folder": "BambooMaze", "name": "Banboo Maze", "also": "Wulin 武林",
    "pick": "BM-A", "pick_title": "freehand ink 写意", "also_liked": ["BM-C"],
    "tiles": "Assets/Sprites/Tiles/BambooMaze/", "overworld_page": "Assets/Sprites/Map/Overworld/BM/",
-   "docs": ["Docs/Art/RealmStyleBible.md §4"],
-   "status": "Shipped kit is code-painted ink (the bible's §4, repainted v0.10.9). The repaint in the picked direction has not started.",
+   "docs": ["Docs/Art/RealmStyleBible.md §4", "Docs/WulinMaps.gdd"],
+   "status": "The first three colour-ink maps are playable. 望月楼 has six separate houses, every white gable facing west, a tower, two trees and a single arch over a continuous river foreground; its two banks meet over the arch at one second jump (v0.22.15). The crag and timber pavilion at 吟竹阁 are separate editor objects. Full arena and DBG views are below (2026-12-16). The editor kit lives in `Assets/Objects/BambooMaze/`.",
    "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-BM-G.jpg, KIT-BM-S.jpg", "run-map page kit sheets"]]
   },
   {

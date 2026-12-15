@@ -1,0 +1,434 @@
+{
+  "id": "bm.ancient_pine",
+  "displayName": "Ancient Pine",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/ancient_pine.png",
+    "pivot": [
+      0,
+      1408
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -384,
+          -1184
+        ],
+        [
+          -64,
+          -1264
+        ],
+        [
+          128,
+          -1216
+        ],
+        [
+          320,
+          -1280
+        ],
+        [
+          672,
+          -1200
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -832,
+          -2048
+        ],
+        [
+          -448,
+          -2224
+        ],
+        [
+          -256,
+          -2224
+        ],
+        [
+          32,
+          -2128
+        ],
+        [
+          256,
+          -2240
+        ],
+        [
+          544,
+          -2320
+        ],
+        [
+          832,
+          -2240
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -256,
+          -3552
+        ],
+        [
+          64,
+          -3424
+        ],
+        [
+          256,
+          -3488
+        ],
+        [
+          576,
+          -3280
+        ],
+        [
+          864,
+          -3296
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -256,
+          -4080
+        ],
+        [
+          0,
+          -4096
+        ],
+        [
+          256,
+          -4048
+        ],
+        [
+          512,
+          -4096
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "soft",
+      "shape": "polygon",
+      "points": [
+        [
+          624,
+          -704
+        ],
+        [
+          832,
+          -704
+        ],
+        [
+          960,
+          -1088
+        ],
+        [
+          960,
+          -1408
+        ],
+        [
+          768,
+          -1408
+        ],
+        [
+          640,
+          -1152
+        ]
+      ],
+      "tags": [
+        "trunk"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    },
+    {
+      "role": "soft",
+      "shape": "polygon",
+      "points": [
+        [
+          768,
+          -1600
+        ],
+        [
+          960,
+          -1600
+        ],
+        [
+          1056,
+          -2112
+        ],
+        [
+          832,
+          -2304
+        ],
+        [
+          640,
+          -2240
+        ],
+        [
+          768,
+          -2048
+        ]
+      ],
+      "tags": [
+        "trunk"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    },
+    {
+      "role": "soft",
+      "shape": "polygon",
+      "points": [
+        [
+          768,
+          -2496
+        ],
+        [
+          960,
+          -2496
+        ],
+        [
+          1088,
+          -2816
+        ],
+        [
+          1088,
+          -3200
+        ],
+        [
+          832,
+          -3328
+        ],
+        [
+          896,
+          -2816
+        ]
+      ],
+      "tags": [
+        "trunk"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    },
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        0,
+        -1328
+      ],
+      "size": [
+        736,
+        192
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    },
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        -704,
+        -2256
+      ],
+      "size": [
+        864,
+        256
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    },
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        -192,
+        -2448
+      ],
+      "size": [
+        736,
+        256
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    },
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        -128,
+        -3616
+      ],
+      "size": [
+        704,
+        224
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    },
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        576,
+        -3792
+      ],
+      "size": [
+        512,
+        192
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_pine"
+    }
+  ],
+  "parts": [
+    {
+      "name": "r0c0",
+      "at": [
+        -1152,
+        -4224
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/pine_crown.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r0c1",
+      "at": [
+        0,
+        -4224
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/ancient_pine_r0c1.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r1c0",
+      "at": [
+        -1152,
+        -2816
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/ancient_pine_r1c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r1c1",
+      "at": [
+        0,
+        -2816
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/ancient_pine_r1c1.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r2c0",
+      "at": [
+        -1152,
+        -1408
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/ancient_pine_r2c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-H1-near",
+    "piece": 1,
+    "boxInSheet": [
+      0,
+      0,
+      887,
+      1774
+    ],
+    "scale": 2.38106,
+    "scaleX": 2.59752,
+    "input": "BM-H1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:44",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Layer extraction, identical tall 1:2 portrait. Keep ONLY the majestic ancient dark foreground pine connected to its roots at bottom right with exactly FOUR long gnarled main boughs reaching left at staggered heights and their green flattened needle tufts. Match precise shape and spacing, continue through top edge, trunk runs along right edge. Emphasise warm white lit top surfaces of upper bark and tufts with bold dry brush. Remove gate, walls, stairs, waterfall, mountain, sky, path, mist and all ground. EVERYTHING ELSE including all gaps inside the tree is completely flat vibrant pure magenta #ff00ff chroma key. No cast shadows, no pink on the subject. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "bm.bamboo_reed",
+  "displayName": "Bamboo Reed",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/bamboo_reed.png",
+    "pivot": [
+      272,
+      1376
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -168,
+          -48
+        ],
+        [
+          -112,
+          -64
+        ],
+        [
+          -56,
+          -56
+        ]
+      ],
+      "tags": [
+        "rock"
+      ]
+    },
+    {
+      "role": "soft",
+      "shape": "polygon",
+      "points": [
+        [
+          -224,
+          -56
+        ],
+        [
+          -80,
+          -56
+        ],
+        [
+          -88,
+          -896
+        ],
+        [
+          -24,
+          -1120
+        ],
+        [
+          128,
+          -1312
+        ],
+        [
+          8,
+          -1312
+        ],
+        [
+          -144,
+          -1152
+        ],
+        [
+          -232,
+          -896
+        ]
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "medium": true
+      },
+      "tuning": "softvolume.bm_bamboo_tall"
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "bambooRustle",
+      "collider": 1
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-L1-wind",
+    "piece": 1,
+    "boxInSheet": [
+      17,
+      30,
+      440,
+      1492
+    ],
+    "scale": 0.94118,
+    "scaleX": 1.28605,
+    "input": "BM-L1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-16",
+    "prompt": "Use the attached original art of 吟竹阁 as the sole visual source. Extract and lovingly repaint ONLY  2 distinct full-height bamboo plant illustrations SIDE BY SIDE, ONE plant in each half separated by a generous unbroken vertical magenta gap. A portrait sheet in 2:3 format. Rooted in SMALL organic low rounded blue-grey rocks with a touch of moss at the very bottom, like the two on either side of the reference. Leave the delicate, tapered, gestural leaves clean and distinct; let the magenta show through. Thin segmented bamboo canes, green with dark jade brushwork and bright spring-green edges, irregular feathery branches like the original. Both are whole plants with all leaves and bases visible, no cast shadows, no mist, no wash around plants. No pavilion or large rock formation. LEFT: a slender, remarkably tall, sparsely leafed pair of bamboo culms, main cane nearly vertical curving to the RIGHT in a gentle arc, smaller companion is barely two thirds as tall. Leave most of the shaft bare with a few very long falling branches on the right half. RIGHT: a much denser and wider cluster with 4–5 tightly grouped straight varied-width bamboo canes of differing heights and lavish, feathery yellow-green crowns at different levels. A few lower branches reach to the LEFT. Varied heights, asymmetrical silhouette, wild and delicate. Preserve this Chinese picturebook watercolor style faithfully: loose, simple visible strokes, broken dry edges, ample luminous paper highlights INSIDE each painted form, blue-black ink pools, little dabs of pigment and watery bleeds. Same angle and scale of brushwork as the reference. Keep the separate sprites completely isolated with wide uninterrupted pure magenta gutters between them, occupying nearly the full frame with a small clear safety margin all around. Background for production keying: flat SOLID bright magenta RGB #FF00FF in every unpainted space and inside every gap. Magenta must NOT tint the subject. No background scene, sky, distant hills, people, figure, text, calligraphy, signature, swatches, game UI, labels, outlines around the cutout, canvas border or cast shadow on the background.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "bm.silver_falls",
+  "displayName": "Silver Falls",
+  "realm": "bm",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/BambooMaze/silver_falls.png",
+    "pivot": [
+      0,
+      0
+    ]
+  },
+  "colliders": [],
+  "parts": [
+    {
+      "name": "r0c0",
+      "at": [
+        -1184,
+        -1536
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/silver_falls_r0c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r0c1",
+      "at": [
+        0,
+        -1536
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/silver_falls_r0c1.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r1c0",
+      "at": [
+        -1184,
+        0
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/BambooMaze/silver_falls_r1c0.png",
+        "pivot": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "provenance": {
+    "sheet": "BM-H1-sky",
+    "piece": 1,
+    "boxInSheet": [
+      0,
+      0,
+      887,
+      1774
+    ],
+    "scale": 1.73168,
+    "scaleX": 2.66967,
+    "input": "BM-H1-A",
+    "model": "OpenAI ImageGen (built-in)",
+    "time": "2026-12-15 01:44",
+    "prompt": "Edit the attached approved Chinese ink storybook game art. Preserve its fresh white paper, lively textured visible ink brush strokes, azurite and malachite washes and high value contrast. Extract the uninterrupted beautiful distant background as a full bleed tall 1:2 portrait painting. Preserve pale BLUE GREEN sheer cliffs with their distant thin WHITE WATERFALL cascading the entire height on the LEFT third, soft streaks of sunlight falling from upper left, inviting subtle glow, subtle layered misty blue mountains dissolving into lots of clean paper WHITE open mist and negative space in the centre and right. Remove every trace of the foreground pine, branches, roots, gate and all buildings, path, courtyard, people, floor and all near objects. Paint in what was behind. Very quiet light and airy, pale washes to the bottom edge. No text, labels, border, UI, watermark, people or characters.",
+    "source": "Codex image generation",
+    "pipeline": "Tools/realm_art/bm_objects.py"
+  },
+  "tags": [
+    "background"
+  ]
+}

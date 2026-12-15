@@ -99,6 +99,7 @@ public static class MapBehaviourRegistry
         [LavaDragonBehaviour.Type] = ctx => new LavaDragonBehaviour(ctx),
         [LavaTrapBehaviour.Type] = ctx => new LavaTrapBehaviour(ctx),
         [TrapPlateBehaviour.Type] = ctx => new TrapPlateBehaviour(ctx),
+        [BambooRustleBehaviour.Type] = ctx => new BambooRustleBehaviour(ctx),
         [SpoutBehaviour.Type] = ctx => new SpoutBehaviour(ctx),
     };
 
